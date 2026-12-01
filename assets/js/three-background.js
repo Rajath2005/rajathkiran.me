@@ -120,11 +120,16 @@ document.addEventListener('mousemove', (e) => {
 });
 
 let isPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let raf = 0;
+const startLoop = () => { if (!raf && !isPaused && !document.hidden) raf = requestAnimationFrame(tick); };
 window.pauseThreeBackground = () => { isPaused = true; };
-window.resumeThreeBackground = () => { isPaused = false; };
+window.resumeThreeBackground = () => { isPaused = false; startLoop(); };
+// No frames while the tab is hidden or the visitor asked for less motion.
+document.addEventListener('visibilitychange', startLoop);
 
 const tick = () => {
-  if (!isPaused) {
+  raf = 0;
+  if (!isPaused && !document.hidden) {
     // Update node drift
     const posArr = pointsGeo.attributes.position.array;
     for (let i = 0; i < NODE_COUNT; i++) {
@@ -169,10 +174,10 @@ const tick = () => {
 
     renderer.render(scene, camera);
   }
-  requestAnimationFrame(tick);
+  startLoop();
 };
 
-tick();
+startLoop();
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;

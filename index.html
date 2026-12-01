@@ -515,6 +515,24 @@
       pointer-events: none;
     }
 
+    .pl-skip {
+      margin-top: 14px;
+      padding: 6px 12px;
+      min-height: 32px;
+      background: transparent;
+      border: 1.5px dashed currentColor;
+      border-radius: 999px;
+      color: inherit;
+      opacity: 0.75;
+      font: 600 13px 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+    }
+    .pl-skip:hover { opacity: 1; }
+    .pl-skip:focus-visible { outline: 3px solid #6c5ce7; outline-offset: 3px; opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      #premium-preloader { display: none !important; }
+    }
+
     @media (max-width: 480px) {
       .pl-studio-card {
         padding: 28px 22px 22px;
@@ -539,6 +557,12 @@
         var saved = localStorage.getItem('rk_theme_mode') || 'light';
         document.getElementById('premium-preloader').setAttribute('data-pl-theme', saved);
         document.body.setAttribute('data-theme', saved);
+        // Repeat visits in this session and reduced-motion visitors never see the intro.
+        var seen = false;
+        try { seen = sessionStorage.getItem('rk_boot_seen') === '1'; } catch (e) {}
+        if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.getElementById('premium-preloader').style.display = 'none';
+        }
       })();
     </script>
     <div class="pl-studio-card">
@@ -562,6 +586,7 @@
       <div class="pl-bar-track">
         <div class="pl-bar-fill" id="orbit-progress"></div>
       </div>
+      <button type="button" class="pl-skip" id="pl-skip">Skip intro</button>
     </div>
   </div>
 
@@ -2241,7 +2266,14 @@
     - custom js link
   -->
   <script src="./assets/js/script.js?v=1.1" type="module"></script>
-  <script src="./assets/js/three-background.js" type="module"></script>
+  <script type="module">
+    // The 3D backdrop is decoration: load it after the page is usable, and not at all for reduced motion.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const go = () => import('./assets/js/three-background.js').catch(() => {});
+      const later = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500));
+      if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+    }
+  </script>
   <script src="./assets/js/animations.js?v=1.1" type="module"></script>
   <script src="./assets/js/os-intelligence.js" type="module"></script>
   <script src="./assets/js/editorial-craft.js?v=2.0" type="module"></script>
@@ -2299,11 +2331,14 @@
         requestAnimationFrame(step);
       }
 
-      updateProgress(40, 500);
-      setTimeout(() => { if (!loaded) updateProgress(85, 1800); }, 550);
+      updateProgress(70, 450);
 
+      let exiting = false;
       function triggerWarpExit() {
+        if (exiting) return;
+        exiting = true;
         loaded = true;
+        try { sessionStorage.setItem('rk_boot_seen', '1'); } catch (e) {}
         const preloader = document.getElementById('premium-preloader');
         if (!preloader) return;
 
@@ -2315,15 +2350,24 @@
           preloader.classList.add('warp-exit');
           setTimeout(() => {
             preloader.classList.add('fade-out');
-            setTimeout(() => {
-              preloader.style.display = 'none';
-            }, 750);
-          }, 250);
-        }, 250);
+            setTimeout(() => { preloader.style.display = 'none'; }, 750);
+          }, 150);
+        }, 100);
       }
 
-      window.addEventListener('load', () => {
-        setTimeout(triggerWarpExit, 700);
+      // Ready = this inline script is running (DOM parsed) and fonts settled; never the CDN scripts. Show the intro for at least
+      // 450 ms so it reads as a title card, and give up waiting on fonts after 0.8 s no matter what.
+      const minShow = new Promise((r) => setTimeout(r, 450));
+      const fontsReady = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
+      Promise.all([minShow, Promise.race([fontsReady, new Promise((r) => setTimeout(r, 800))])])
+        .then(triggerWarpExit);
+      setTimeout(triggerWarpExit, 1500); // hard ceiling
+
+      // Skip: button, Escape, Enter, Space or a click on the card backdrop.
+      const skip = document.getElementById('pl-skip');
+      if (skip) skip.addEventListener('click', triggerWarpExit);
+      document.addEventListener('keydown', (e) => {
+        if (!exiting && ['Escape', 'Enter', ' '].includes(e.key)) triggerWarpExit();
       });
     })();
   </script>

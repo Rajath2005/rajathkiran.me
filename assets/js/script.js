@@ -375,7 +375,7 @@ navigationLinks.forEach(link => {
     window.scrollTo(0, 0);
     if (fromIndex === toIndex) return; // already on this page: just return to the top
 
-    if (document.startViewTransition) {
+    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const root = document.documentElement;
       root.dataset.vtDir = toIndex > fromIndex ? "forward" : "back";
       const transition = document.startViewTransition(doNavigation);

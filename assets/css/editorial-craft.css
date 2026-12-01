@@ -3476,3 +3476,17 @@ body[data-theme="dark"] .craft-cta-pill span {
 
 /* Ask-AI bubble must not cover the Contacts sheet on phones */
 body:has(.sidebar.active) #ai-chat-btn { opacity: 0; pointer-events: none; }
+
+/* REDUCED MOTION SWEEP: one blanket rule so no decorative loop or entrance survives the OS setting.
+   Animations still end in their final state, so nothing is left hidden. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .craft-marquee-track, [class*="marquee"] { animation: none !important; transform: none !important; }
+}
