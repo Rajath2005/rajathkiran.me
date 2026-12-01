@@ -47,6 +47,8 @@ export function initEditorialCraft() {
   initCursorGlowCanvas();
   initGurjotCursor();
   enhanceHeroAndProofBento();
+  initHintNote();
+  initIdentityBar();
   mountHeroBuilderDeck();
   decorateHeroProjectBadges();
   numberProjectCaseStudies();
@@ -54,7 +56,7 @@ export function initEditorialCraft() {
   initStickyStackDepthEffect();
   initCopyEmailAndLiveClock();
   injectHandwrittenFooter();
-  upgradeResumeToExecutiveDossier();
+  // Resume tab is now rendered by resume-studio.js (the legacy dossier is retired).
   initSpringSlidingPills();
   initMagneticButtons();
   initProjectCardSpecFlip();
@@ -72,6 +74,7 @@ function mountLightDarkDock(initialTheme) {
   const dock = document.createElement('div');
   dock.id = 'theme-toggle-dock';
   dock.className = 'theme-toggle-dock';
+  dock.setAttribute('role', 'region');
   dock.setAttribute('aria-label', 'Theme Mode Switcher');
   dock.innerHTML = `
     <button type="button" class="theme-pill-btn ${initialTheme === 'light' ? 'active' : ''}" data-set-theme="light">
@@ -122,6 +125,7 @@ function initCursorGlowCanvas() {
 
   const canvas = document.createElement('canvas');
   canvas.id = 'cursor-glow-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
 
   const ctx = canvas.getContext('2d');
@@ -294,6 +298,15 @@ function initGurjotCursor() {
     // Services
     { selector: '.service-item', label: 'Learn more' },
 
+    // Identity bar, palette, hero extras, case-study sheet
+    { selector: '.info_more-btn', label: 'Contacts' },
+    { selector: '.craft-pal-trigger', label: 'Search ⌘K' },
+    { selector: '.craft-cta-row .craft-ghost-pill', label: 'Ask AI 🤖' },
+    { selector: '.cs-sheet-links .craft-ghost-pill', label: 'View source ↗' },
+    { selector: '.cs-nav-btn', label: 'Flip ↔' },
+    { selector: '.craft-story summary', label: 'Read more' },
+    { selector: '.craft-hint-note', label: 'Drag me ✋' },
+
     // AI Chat
     { selector: '#ai-chat-btn', label: 'Ask AI 🤖' },
 
@@ -359,12 +372,142 @@ function initGurjotCursor() {
 // ============================================================================
 // 3. HERO, MARQUEE & PROOF-OF-WORK BENTO GRID
 // ============================================================================
+// Draggable sticky note in the empty right half of the hero. It carries one real
+// hint (the palette), can be dragged around, and stays dismissed once closed.
+function initHintNote() {
+  const about = document.querySelector('article.about');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('rk_hint_dismissed') === '1'; } catch { /* storage blocked */ }
+  if (!about || !finePointer || dismissed || about.querySelector('.craft-hint-note')) return;
+
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const note = document.createElement('aside');
+  note.className = 'craft-hint-note';
+  note.setAttribute('aria-label', 'Tip');
+  note.innerHTML = `
+    <span class="craft-hint-tape" aria-hidden="true"></span>
+    <button type="button" class="craft-hint-close" aria-label="Dismiss tip">×</button>
+    <p class="craft-hint-text">psst, press <kbd>${isMac ? '⌘ K' : 'Ctrl K'}</kbd><br>to jump to any project,<br>or ask my AI.</p>
+  `;
+  about.appendChild(note);
+
+  const dismiss = () => {
+    note.classList.add('is-leaving');
+    setTimeout(() => note.remove(), 220);
+    try { localStorage.setItem('rk_hint_dismissed', '1'); } catch { /* ignore */ }
+    document.removeEventListener('keydown', onPaletteKey);
+  };
+  // Using the palette is the goal of the tip, so retire it the first time they do.
+  const onPaletteKey = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') dismiss();
+  };
+  document.addEventListener('keydown', onPaletteKey);
+  note.querySelector('.craft-hint-close').addEventListener('click', dismiss);
+
+  // Drag with pointer events; tilt follows horizontal velocity, then settles.
+  let drag = null;
+  note.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.craft-hint-close')) return;
+    const box = about.getBoundingClientRect();
+    const r = note.getBoundingClientRect();
+    drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, box, w: r.width, h: r.height, lastX: e.clientX };
+    note.setPointerCapture(e.pointerId);
+    note.classList.add('is-dragging');
+  });
+  note.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const x = Math.min(Math.max(e.clientX - drag.dx - drag.box.left, 0), drag.box.width - drag.w);
+    const y = Math.min(Math.max(e.clientY - drag.dy - drag.box.top, 0), drag.box.height - drag.h);
+    const tilt = Math.max(-9, Math.min(9, (e.clientX - drag.lastX) * 1.2));
+    drag.lastX = e.clientX;
+    note.style.left = `${x}px`;
+    note.style.top = `${y}px`;
+    note.style.right = 'auto';
+    note.style.setProperty('--note-tilt', `${3 + tilt}deg`);
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    drag = null;
+    note.classList.remove('is-dragging');
+    note.style.setProperty('--note-tilt', '3deg');
+  };
+  note.addEventListener('pointerup', endDrag);
+  note.addEventListener('pointercancel', endDrag);
+}
+
+// Identity bar: the contacts sheet toggles via script.js; this adds the
+// accessibility wiring plus outside-click / Escape to close it.
+function initIdentityBar() {
+  document.querySelector('.sidebar .info-content .article-title')?.setAttribute('role', 'presentation');
+  const sidebar = document.querySelector('[data-sidebar]');
+  const btn = document.querySelector('[data-sidebar-btn]');
+  const sheet = sidebar?.querySelector('.sidebar-info_more');
+  if (!sidebar || !btn || !sheet) return;
+
+  sheet.id = sheet.id || 'identity-contacts';
+  btn.setAttribute('aria-controls', sheet.id);
+  btn.setAttribute('aria-expanded', 'false');
+  const label = btn.querySelector('span');
+  if (label) label.textContent = 'Contacts';
+
+  const sync = () => btn.setAttribute('aria-expanded', String(sidebar.classList.contains('active')));
+  new MutationObserver(sync).observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+
+  const close = () => sidebar.classList.remove('active');
+  document.addEventListener('click', (e) => {
+    if (sidebar.classList.contains('active') && !sidebar.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+      close();
+      btn.focus();
+    }
+  });
+}
+
+function countUpProof(root) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.querySelectorAll('.craft-proof-value').forEach((el) => {
+    const match = el.textContent.match(/\d+/);
+    if (!match) return;
+    const target = Number(match[0]);
+    const before = el.textContent.slice(0, match.index);
+    const after = el.textContent.slice(match.index + match[0].length);
+    const start = performance.now() + 500; // let the headline land first
+    const duration = 900;
+    const tick = (now) => {
+      const t = Math.min(Math.max((now - start) / duration, 0), 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = `${before}${Math.round(target * eased)}${after}`;
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
 function enhanceHeroAndProofBento() {
   const aboutTitle = document.querySelector('article.about > header .article-title');
   if (aboutTitle && !aboutTitle.hasAttribute('data-crafted')) {
     aboutTitle.setAttribute('data-crafted', 'true');
     aboutTitle.className = 'craft-hero-greeting';
-    aboutTitle.innerHTML = `Hi, I'm<br>Rajath Kiran A.`;
+    aboutTitle.setAttribute('aria-label', "Hi, I'm Rajath Kiran A.");
+    let letterIndex = 0;
+    const splitWords = (text) =>
+      text
+        .split(' ')
+        .map((word) => {
+          const letters = [...word]
+            .map((ch) => `<span class="craft-letter" aria-hidden="true" style="--i:${letterIndex++}">${ch}</span>`)
+            .join('');
+          return `<span class="craft-word" aria-hidden="true">${letters}</span>`;
+        })
+        .join(' ');
+    aboutTitle.innerHTML =
+      `<span class="craft-hero-line">${splitWords("Hi, I'm")}</span>` +
+      `<span class="craft-hero-line craft-hero-name">${splitWords('Rajath Kiran A.')}` +
+      `<svg class="craft-scribble" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">` +
+      `<path pathLength="1" d="M3 9 C 60 2, 120 12, 180 6 S 280 3, 317 8"/></svg></span>`;
   }
 
   const aboutText = document.querySelector('article.about .about-text');
@@ -379,7 +522,31 @@ function enhanceHeroAndProofBento() {
         if (nav.textContent.trim().toLowerCase() === 'projects') nav.click();
       });
     });
-    aboutText.appendChild(ctaBtn);
+
+    const askBtn = document.createElement('button');
+    askBtn.type = 'button';
+    askBtn.className = 'craft-ghost-pill';
+    askBtn.innerHTML = `<span>Ask my AI clone</span>`;
+    askBtn.addEventListener('click', () => document.getElementById('ai-chat-btn')?.click());
+
+    // Fold the long bio into a disclosure: still in the DOM for SEO and agents.
+    const story = document.createElement('details');
+    story.className = 'craft-story';
+    story.innerHTML = `<summary><span>The longer story</span><span class="craft-story-plus" aria-hidden="true">+</span></summary>`;
+    const storyBody = document.createElement('div');
+    storyBody.className = 'craft-story-body';
+    [...aboutText.children].forEach((node) => storyBody.appendChild(node));
+    story.appendChild(storyBody);
+
+    const lede = document.createElement('p');
+    lede.className = 'craft-hero-lede';
+    lede.innerHTML = `I build <mark>AI healthcare products</mark> and cloud-native systems, and I care how they feel to use.`;
+
+    const ctaRow = document.createElement('div');
+    ctaRow.className = 'craft-cta-row';
+    ctaRow.append(ctaBtn, askBtn);
+
+    aboutText.append(lede, ctaRow, story);
 
     // Infinite Identity Marquee Strip
     const marquee = document.createElement('div');
@@ -401,6 +568,7 @@ function enhanceHeroAndProofBento() {
       .join('');
     marquee.innerHTML = `<div class="craft-marquee-track">${repeated}</div>`;
     aboutText.insertAdjacentElement('afterend', marquee);
+    // Marquee sits after the proof cards, so the proof lands above the fold.
 
     // Proof-of-Work Bento Grid right below Marquee
     const bento = document.createElement('div');
@@ -431,7 +599,9 @@ function enhanceHeroAndProofBento() {
         <div class="craft-proof-sub">SHWASA (COPD), AyuDost RAG & MediQ Platform</div>
       </a>
     `;
-    marquee.insertAdjacentElement('afterend', bento);
+    // Proof cards go directly under the CTAs (above the fold), before the long bio.
+    aboutText.insertBefore(bento, aboutText.querySelector('.craft-story'));
+    countUpProof(bento);
   }
 
   const projectsSection = document.querySelector('article.projects section.projects');
@@ -454,61 +624,191 @@ function enhanceHeroAndProofBento() {
 // ============================================================================
 function upgradeProjectFallbackToCaseStudy() {
   const fallbackBox = document.querySelector('[data-demo-fallback]');
-  if (!fallbackBox) return;
+  const modal = document.querySelector('[data-project-modal-container]');
+  if (!fallbackBox || !modal) return;
 
-  document.querySelectorAll('.project-item > a').forEach((link) => {
-    link.addEventListener('click', () => {
-      const title = link.querySelector('.project-title')?.textContent?.trim() || 'Project Case Study';
-      const category = link.querySelector('.project-category')?.textContent?.trim() || 'Engineering Case Study';
-      const desc = link.querySelector('.project-desc')?.textContent?.trim() || '';
-      const imgSrc = link.querySelector('img')?.getAttribute('src') || '';
-      const targetUrl = link.getAttribute('data-project-url') || link.getAttribute('href') || '#';
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-      const lower = (title + ' ' + category).toLowerCase();
-      let cs = CASE_STUDY_DATA.cloud;
-      if (lower.includes('copd') || lower.includes('shwasa')) cs = CASE_STUDY_DATA.copd;
-      else if (lower.includes('mediq')) cs = CASE_STUDY_DATA.mediq;
-      else if (lower.includes('ayudost')) cs = CASE_STUDY_DATA.ayudost;
-      else if (!lower.includes('cloud') && !lower.includes('gke') && !lower.includes('spanner') && !lower.includes('pub/sub')) {
-        cs = {
-          eyebrow: category,
-          problem: `Designed and engineered ${title} with a focus on clean architecture, responsive UI/UX, and reliable performance.`,
-          architecture: desc,
-          stack: ['Full-Stack Engineering', 'Responsive UI/UX', 'Production Deployment']
-        };
-      }
+  // Only projects that open the editorial sheet (embeddable demos use the iframe).
+  const sheetLinks = () =>
+    [...document.querySelectorAll('section.projects .project-item.active > a[data-project-url]')].filter(
+      (a) => a.getAttribute('data-embeddable') !== 'true'
+    );
 
-      fallbackBox.className = 'craft-case-study-sheet';
-      fallbackBox.innerHTML = `
-        <div class="cs-sheet-header">
-          <div>
-            <span class="cs-sheet-eyebrow">${cs.eyebrow}</span>
-            <h3 class="cs-sheet-title">${title}</h3>
-          </div>
-          <a href="${targetUrl}" target="_blank" class="craft-cta-pill">
-            <span>Open Live Project</span>
-            <span>↗</span>
+  let currentLink = null;
+
+  function pickData(title, category, desc, tags) {
+    const lower = `${title} ${category}`.toLowerCase();
+    if (lower.includes('copd') || lower.includes('shwasa')) return CASE_STUDY_DATA.copd;
+    if (lower.includes('mediq')) return CASE_STUDY_DATA.mediq;
+    if (lower.includes('ayudost')) return CASE_STUDY_DATA.ayudost;
+    if (['cloud', 'gke', 'spanner', 'pub/sub'].some((k) => lower.includes(k))) return CASE_STUDY_DATA.cloud;
+    // No hand-written case study: show only what the card itself says. No invented problem statement.
+    return { eyebrow: category, problem: '', architecture: desc, stack: tags };
+  }
+
+  function renderSheet(link) {
+    currentLink = link;
+    const li = link.closest('.project-item');
+    const text = (sel) => li.querySelector(sel)?.textContent?.trim() || '';
+    const title = text('.project-title') || 'Project Case Study';
+    const category = text('.project-category') || 'Engineering Case Study';
+    const desc = text('.project-desc');
+    const imgSrc = li.querySelector('.project-img-wrapper img')?.getAttribute('src') || '';
+    const targetUrl = link.getAttribute('data-project-url') || link.getAttribute('href') || '#';
+    const sourceUrl = li.querySelector('.project-source-link')?.getAttribute('href') || '';
+    const stamp = li.querySelector('.craft-hero-proj-badge span:last-child')?.textContent?.trim() || '';
+    const tags = [...li.querySelectorAll('.project-tech-tags .tech-tag')].map((t) => t.textContent.trim()).filter(Boolean);
+    const cs = pickData(title, category, desc, tags);
+    const stack = cs.stack?.length ? cs.stack : [category];
+
+    const list = sheetLinks();
+    const idx = list.indexOf(link);
+    const prev = idx > 0 ? list[idx - 1] : null;
+    const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+    const nameOf = (a) => a.closest('.project-item').querySelector('.project-title')?.textContent?.trim() || '';
+
+    fallbackBox.className = 'craft-case-study-sheet';
+    fallbackBox.style.setProperty('--cs-tint', getComputedStyle(li).backgroundColor);
+    fallbackBox.innerHTML = `
+      <div class="cs-sheet-header">
+        <div>
+          <span class="cs-sheet-eyebrow">${esc(cs.eyebrow)}</span>
+          <h3 class="cs-sheet-title">${esc(title)}</h3>
+        </div>
+        <div class="cs-sheet-links">
+          ${sourceUrl ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="craft-ghost-pill"><span>Source ↗</span></a>` : ''}
+          <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="craft-cta-pill">
+            <span>Open Live Project</span><span>↗</span>
           </a>
         </div>
-        ${imgSrc ? `<div class="cs-sheet-banner"><img src="${imgSrc}" alt="${title}"></div>` : ''}
-        <div class="cs-sheet-grid">
+      </div>
+      ${imgSrc ? `
+        <div class="cs-sheet-banner-wrap">
+          <span class="cs-tape" aria-hidden="true"></span>
+          ${stamp ? `<span class="cs-stamp">${esc(stamp)}</span>` : ''}
+          <div class="cs-sheet-banner"><img src="${esc(imgSrc)}" alt="${esc(title)}"></div>
+        </div>` : ''}
+      <div class="cs-sheet-grid ${cs.problem ? '' : 'cs-sheet-grid--single'}">
+        ${cs.problem ? `
           <div class="cs-sheet-block">
-            <span class="cs-block-label">01 // Problem & Context</span>
-            <p class="cs-block-text">${cs.problem}</p>
-          </div>
-          <div class="cs-sheet-block">
-            <span class="cs-block-label">02 // Architecture & Execution</span>
-            <p class="cs-block-text">${cs.architecture}</p>
-          </div>
+            <span class="cs-block-label">01 // Problem &amp; Context</span>
+            <p class="cs-block-text">${esc(cs.problem)}</p>
+          </div>` : ''}
+        <div class="cs-sheet-block">
+          <span class="cs-block-label">${cs.problem ? '02 // Architecture &amp; Execution' : '01 // What it is'}</span>
+          <p class="cs-block-text">${esc(cs.architecture)}</p>
         </div>
-        <div class="cs-sheet-actions">
-          <div class="project-tech-tags" style="margin-top:0;">
-            ${cs.stack.map((tag) => `<span class="tech-tag">${tag}</span>`).join('')}
-          </div>
+      </div>
+      <div class="cs-sheet-actions">
+        <div class="project-tech-tags" style="margin-top:0;">
+          ${stack.map((tag) => `<span class="tech-tag">${esc(tag)}</span>`).join('')}
         </div>
-      `;
+      </div>
+      <nav class="cs-nav" aria-label="Case studies">
+        <button type="button" class="cs-nav-btn" data-cs-step="-1" ${prev ? '' : 'disabled'}>
+          <span aria-hidden="true">←</span><span class="cs-nav-name">${esc(prev ? nameOf(prev) : '')}</span>
+        </button>
+        <span class="cs-nav-count">${idx + 1} / ${list.length}</span>
+        <button type="button" class="cs-nav-btn" data-cs-step="1" ${next ? '' : 'disabled'}>
+          <span class="cs-nav-name">${esc(next ? nameOf(next) : '')}</span><span aria-hidden="true">→</span>
+        </button>
+      </nav>
+    `;
+  }
+
+  function step(delta) {
+    const list = sheetLinks();
+    const target = list[list.indexOf(currentLink) + delta];
+    if (!target) return;
+    fallbackBox.classList.add('cs-swap');
+    setTimeout(() => {
+      renderSheet(target);
+      fallbackBox.scrollTop = 0;
+      fallbackBox.classList.remove('cs-swap');
+    }, 120);
+  }
+
+  fallbackBox.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cs-step]');
+    if (btn && !btn.disabled) step(Number(btn.getAttribute('data-cs-step')));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('active') || !fallbackBox.classList.contains('craft-case-study-sheet')) return;
+    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'ArrowRight') step(1);
+  });
+
+  // Fill the sheet when a card is opened (script.js toggles the modal on the same click).
+  document.querySelectorAll('.project-item > a[data-project-url]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (link.getAttribute('data-embeddable') === 'true') return;
+      renderSheet(link);
     });
   });
+
+  // ---- Shared-element transition: card image <-> sheet banner (Chromium; graceful elsewhere) ----
+  const canMorph =
+    typeof document.startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!canMorph) return;
+
+  let replaying = false;
+  const replay = (el) => {
+    replaying = true;
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    replaying = false;
+  };
+  const morph = (update) => {
+    modal.classList.add('cs-morphing'); // freezes the modal's own CSS transitions so the snapshot is stable
+    const t = document.startViewTransition(update);
+    t.finished.finally(() => {
+      modal.classList.remove('cs-morphing');
+      document.querySelectorAll('[style*="view-transition-name"]').forEach((n) => (n.style.viewTransitionName = ''));
+    });
+  };
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (replaying) return;
+
+      const link = e.target.closest('section.projects .project-item > a[data-project-url]');
+      if (link && link.getAttribute('data-embeddable') !== 'true' && !modal.classList.contains('active')) {
+        const cardImg = link.querySelector('.project-img-wrapper img');
+        if (!cardImg) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        cardImg.style.viewTransitionName = 'cs-hero';
+        morph(() => {
+          cardImg.style.viewTransitionName = '';
+          replay(link);
+          const banner = fallbackBox.querySelector('.cs-sheet-banner img');
+          if (banner) banner.style.viewTransitionName = 'cs-hero';
+        });
+        return;
+      }
+
+      const closer = e.target.closest('[data-project-modal-close], .project-modal-container .overlay');
+      if (closer && modal.classList.contains('active') && currentLink) {
+        const banner = fallbackBox.querySelector('.cs-sheet-banner img');
+        const cardImg = currentLink.querySelector('.project-img-wrapper img');
+        if (!banner || !cardImg || fallbackBox.style.display === 'none') return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        banner.style.viewTransitionName = 'cs-hero';
+        morph(() => {
+          banner.style.viewTransitionName = '';
+          replay(closer);
+          cardImg.closest('.project-item')?.scrollIntoView({ block: 'center' });
+          cardImg.style.viewTransitionName = 'cs-hero';
+        });
+      }
+    },
+    true
+  );
 }
 
 // ============================================================================
@@ -666,6 +966,8 @@ function initCopyEmailAndLiveClock() {
     toast.id = 'craft-copy-toast';
     toast.className = 'craft-copy-toast';
     toast.textContent = '✓ Copied rajathajeru@gmail.com to clipboard';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-hidden', 'true');
     document.body.appendChild(toast);
   }
 
@@ -674,8 +976,12 @@ function initCopyEmailAndLiveClock() {
       if (mailLink.classList.contains('craft-cta-pill')) return; // Let main footer CTA open mail client if desired
       e.preventDefault();
       navigator.clipboard?.writeText('rajathajeru@gmail.com');
+      toast.setAttribute('aria-hidden', 'false');
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2400);
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.setAttribute('aria-hidden', 'true');
+      }, 2400);
     });
   });
 
@@ -1242,8 +1548,10 @@ function initSpringSlidingPills() {
     const container = document.querySelector(containerSelector);
     if (!container || container.querySelector('.spring-glider-pill')) return;
 
-    const glider = document.createElement('div');
+    const glider = document.createElement('li');
     glider.className = 'spring-glider-pill';
+    glider.setAttribute('role', 'presentation');
+    glider.setAttribute('aria-hidden', 'true');
     container.prepend(glider);
 
     const syncGlider = (btn) => {
@@ -1298,7 +1606,7 @@ function initMagneticButtons() {
   if (window.matchMedia('(max-width: 768px)').matches) return;
 
   const targets = document.querySelectorAll(
-    '.craft-cta-pill, .craft-black-pill, #ai-chat-btn, #back-to-top, .theme-pill-btn'
+    '.craft-cta-pill, .craft-ghost-pill, .info_more-btn, .craft-black-pill, #ai-chat-btn, #back-to-top, .theme-pill-btn'
   );
 
   targets.forEach((el) => {

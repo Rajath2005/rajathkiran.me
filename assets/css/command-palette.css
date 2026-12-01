@@ -1,0 +1,202 @@
+/* Command palette: notebook styling, driven by the theme tokens so light/dark both work. */
+.craft-pal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14vh 16px 16px;
+}
+.craft-pal[hidden] { display: none; }
+
+.craft-pal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.38);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.craft-pal-box {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: min(70vh, 540px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow-offset), 0 24px 60px rgba(20, 20, 22, 0.18);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.craft-pal.is-open .craft-pal-backdrop { opacity: 1; }
+.craft-pal.is-open .craft-pal-box { opacity: 1; transform: none; }
+
+.craft-pal-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1.5px dashed var(--border-subtle);
+}
+.craft-pal-search ion-icon { font-size: 20px; color: var(--ink-muted); flex: none; }
+.craft-pal-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: 600 16px 'Plus Jakarta Sans', sans-serif;
+  color: var(--ink-primary);
+}
+.craft-pal-search input::placeholder { color: var(--ink-muted); font-weight: 500; }
+
+.craft-pal kbd,
+.craft-pal-trigger kbd {
+  font: 700 11px 'JetBrains Mono', monospace;
+  padding: 2px 7px;
+  border: 1.5px solid var(--border-subtle);
+  border-bottom-width: 2.5px;
+  border-radius: 6px;
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+}
+
+#craft-pal-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.craft-pal-group {
+  padding: 12px 12px 6px;
+  font: 700 11px 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.craft-pal-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14.5px;
+  border: 1.5px solid transparent;
+}
+.craft-pal-item ion-icon { font-size: 18px; color: var(--accent-purple); flex: none; }
+.craft-pal-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.craft-pal-hint {
+  font: 600 11.5px 'JetBrains Mono', monospace;
+  color: var(--ink-muted);
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.craft-pal-item.is-active {
+  background: var(--accent-pill-bg);
+  color: var(--accent-pill-text);
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 0 var(--border-strong);
+}
+.craft-pal-item.is-active .craft-pal-hint,
+.craft-pal-item.is-active ion-icon { color: var(--accent-pill-text); }
+
+.craft-pal-empty { padding: 28px 16px; text-align: center; color: var(--ink-muted); font-size: 14px; }
+
+.craft-pal-foot {
+  display: flex;
+  gap: 18px;
+  padding: 10px 16px;
+  border-top: 1.5px dashed var(--border-subtle);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.craft-pal-foot kbd { margin-right: 4px; }
+
+body.craft-pal-lock { overflow: hidden; }
+
+/* Navbar trigger */
+.craft-pal-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-subtle);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.craft-pal-trigger:hover { color: var(--ink-primary); border-color: var(--border-strong); }
+.craft-pal-trigger:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: 2px; }
+.craft-pal-trigger ion-icon { font-size: 15px; }
+.craft-pal-trigger kbd { border: 0; background: transparent; padding: 0; }
+
+@media (max-width: 768px) {
+  .craft-pal-trigger-item { display: none; }
+  .craft-pal { padding-top: 8vh; }
+  .craft-pal-foot { display: none; }
+}
+
+/* Highlight the project you jumped to */
+.craft-pal-flash {
+  animation: craftPalFlash 1.8s ease-out;
+}
+@keyframes craftPalFlash {
+  0%, 35% { outline: 3px solid var(--accent-purple); outline-offset: 6px; }
+  100% { outline: 3px solid transparent; outline-offset: 6px; }
+}
+
+.craft-pal-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 10001;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ink-primary);
+  color: var(--surface-card);
+  font: 700 13px 'Plus Jakarta Sans', sans-serif;
+  box-shadow: var(--shadow-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-pal-box, .craft-pal-backdrop { transition: none; }
+  .craft-pal-flash { animation: none; }
+}
+
+/* Identity-bar search button: phones only */
+.craft-pal-bar-btn { display: none; }
+@media (max-width: 768px) {
+  .craft-pal-bar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-card);
+    color: var(--ink-primary);
+    box-shadow: 0 3px 0 var(--border-strong);
+    cursor: pointer;
+    font-size: 18px;
+  }
+  .craft-pal-bar-btn:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: 3px; }
+}

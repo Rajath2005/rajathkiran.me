@@ -369,10 +369,19 @@ navigationLinks.forEach(link => {
       });
     };
 
+    // Direction follows tab order so the page content slides like turning a page.
+    const fromIndex = [...pages].findIndex((p) => p.classList.contains("active"));
+    const toIndex = [...pages].findIndex((p) => p.dataset.page === clickedLinkText);
     window.scrollTo(0, 0);
+    if (fromIndex === toIndex) return; // already on this page: just return to the top
 
     if (document.startViewTransition) {
-      document.startViewTransition(doNavigation);
+      const root = document.documentElement;
+      root.dataset.vtDir = toIndex > fromIndex ? "forward" : "back";
+      const transition = document.startViewTransition(doNavigation);
+      // A skipped transition (hidden tab, rapid clicks) rejects these promises; the navigation itself still ran.
+      transition.ready.catch(() => {});
+      transition.finished.catch(() => {}).finally(() => delete root.dataset.vtDir);
     } else {
       doNavigation();
     }

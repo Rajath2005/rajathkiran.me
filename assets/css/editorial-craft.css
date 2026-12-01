@@ -3010,3 +3010,469 @@ article.contact>header .article-title {
   color: var(--ink-primary);
   text-align: right;
 }
+/* ============================================================================
+   HERO v3: letter-rise greeting, pen-stroke underline, lede, CTAs, story fold
+============================================================================ */
+.craft-hero-greeting {
+  font-size: clamp(46px, 7.2vw, 72px) !important;
+  margin-bottom: 18px !important;
+}
+
+.craft-hero-line {
+  display: block;
+}
+
+.craft-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.craft-letter {
+  display: inline-block;
+  animation: craftLetterRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 38ms + 80ms);
+}
+
+@keyframes craftLetterRise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.craft-hero-name {
+  position: relative;
+  display: inline-block;
+}
+
+.craft-scribble {
+  position: absolute;
+  left: 0;
+  bottom: -0.12em;
+  width: 100%;
+  height: 0.2em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.craft-scribble path {
+  fill: none;
+  stroke: var(--accent-purple);
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: craftScribbleDraw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.95s forwards;
+}
+
+@keyframes craftScribbleDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.craft-hero-lede {
+  font-size: clamp(18px, 2.2vw, 22px) !important;
+  line-height: 1.5 !important;
+  font-weight: 500;
+  max-width: 34em;
+  margin: 10px 0 22px !important;
+  color: var(--ink-primary) !important;
+  animation: heroFadeUp 0.6s ease-out 0.5s both;
+}
+
+.craft-hero-lede mark {
+  color: inherit;
+  font-weight: 700;
+  background: linear-gradient(transparent 58%, var(--accent-pill-bg) 58%) no-repeat 0 0 / 0% 100%;
+  animation: craftMarkSweep 0.7s ease-out 1.1s forwards;
+  padding: 0 2px;
+}
+
+@keyframes craftMarkSweep {
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.craft-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 30px;
+  animation: heroFadeUp 0.6s ease-out 0.6s both;
+}
+
+.craft-ghost-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 11px 24px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-offset);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.craft-cta-pill,
+.craft-ghost-pill {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.craft-ghost-pill:hover,
+.craft-cta-pill:hover {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--border-strong) !important;
+}
+
+.craft-ghost-pill:focus-visible,
+.craft-cta-pill:focus-visible,
+.craft-story summary:focus-visible {
+  outline: 3px solid var(--accent-purple);
+  outline-offset: 3px;
+}
+
+.craft-story {
+  margin: 4px 0 0;
+  border: 1.5px dashed var(--border-subtle);
+  border-radius: 16px;
+  padding: 0 18px;
+}
+
+.craft-story summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  padding: 14px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.craft-story summary::-webkit-details-marker {
+  display: none;
+}
+
+.craft-story-plus {
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.craft-story[open] .craft-story-plus {
+  transform: rotate(45deg);
+}
+
+.craft-story-body {
+  padding: 4px 0 8px;
+}
+
+@media (max-width: 600px) {
+  .craft-proof-bento {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-letter,
+  .craft-hero-lede,
+  .craft-cta-row {
+    animation: none !important;
+  }
+  .craft-scribble path {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+  .craft-hero-lede mark {
+    animation: none !important;
+    background-size: 100% 100%;
+  }
+}
+
+/* Proof cards now live inside .about-text: opt out of its inline-link styling */
+.about-text a.craft-proof-card {
+  display: flex !important;
+  flex-direction: column;
+  text-decoration: none !important;
+  color: var(--ink-primary) !important;
+  font-weight: inherit !important;
+  text-align: left !important;
+}
+
+.about-text a.craft-proof-card > * {
+  text-decoration: none !important;
+  text-align: left !important;
+}
+
+.craft-proof-bento {
+  margin-bottom: 26px !important;
+}
+
+/* ============================================================================
+   CASE-STUDY SHEET v2: tint, tape, status stamp, prev/next, card<->sheet morph
+============================================================================ */
+.craft-case-study-sheet {
+  background: color-mix(in srgb, var(--cs-tint, transparent) 45%, var(--surface-card));
+  transition: opacity 0.12s ease;
+}
+.craft-case-study-sheet.cs-swap { opacity: 0; }
+
+.cs-sheet-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+.cs-sheet-banner-wrap { position: relative; padding-top: 4px; }
+
+.cs-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 120px;
+  height: 26px;
+  transform: translateX(-50%) rotate(-2.5deg);
+  background: var(--tape-bg, rgba(243, 234, 216, 0.88));
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 2px 4px rgba(20, 20, 22, 0.1);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cs-stamp {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  padding: 5px 10px;
+  transform: rotate(5deg);
+  font: 700 11px 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-purple);
+  background: var(--surface-card);
+  border: 2px dashed var(--accent-purple);
+  border-radius: 8px;
+}
+
+.cs-sheet-grid--single { grid-template-columns: 1fr; }
+.cs-sheet-grid--single .cs-sheet-block:nth-child(1) { background: var(--tint-1); }
+
+.cs-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--border-subtle);
+}
+.cs-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 42%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  font: 700 13px 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--border-strong);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.cs-nav-btn:hover:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--border-strong); }
+.cs-nav-btn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+.cs-nav-btn:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: 3px; }
+.cs-nav-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-nav-count { font: 700 12px 'JetBrains Mono', monospace; color: var(--ink-muted); }
+
+@media (max-width: 600px) {
+  .cs-nav-name { display: none; }
+  .cs-stamp { font-size: 10px; top: 10px; right: 8px; }
+}
+
+/* Morph: the card image becomes the sheet banner. Freeze the modal's own
+   transitions so the "new" snapshot is the finished sheet, not a fade-in frame. */
+.cs-morphing,
+.cs-morphing *,
+.cs-morphing *::before,
+.cs-morphing *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+::view-transition-group(cs-hero) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 10001;
+}
+::view-transition-old(cs-hero),
+::view-transition-new(cs-hero) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  overflow: clip;
+  border-radius: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-case-study-sheet { transition: none; }
+}
+
+/* ============================================================================
+   PAGE TURN: only the active page slides (direction follows tab order).
+   The identity bar, navbar and dock stay put.
+============================================================================ */
+article.active { view-transition-name: rk-page; }
+
+:root[data-vt-dir] article.active { animation: none; }
+
+:root[data-vt-dir] ::view-transition-old(rk-page),
+:root[data-vt-dir] ::view-transition-new(rk-page) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+:root[data-vt-dir="forward"] ::view-transition-old(rk-page) { animation-name: rkOutLeft; }
+:root[data-vt-dir="forward"] ::view-transition-new(rk-page) { animation-name: rkInRight; }
+:root[data-vt-dir="back"] ::view-transition-old(rk-page) { animation-name: rkOutRight; }
+:root[data-vt-dir="back"] ::view-transition-new(rk-page) { animation-name: rkInLeft; }
+
+@keyframes rkOutLeft  { to   { opacity: 0; transform: translateX(-36px); } }
+@keyframes rkInRight  { from { opacity: 0; transform: translateX(36px); } }
+@keyframes rkOutRight { to   { opacity: 0; transform: translateX(36px); } }
+@keyframes rkInLeft   { from { opacity: 0; transform: translateX(-36px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-vt-dir] ::view-transition-old(rk-page),
+  :root[data-vt-dir] ::view-transition-new(rk-page) { animation: none; }
+}
+
+/* ============================================================================
+   HINT NOTE: draggable sticky in the hero's empty right half (desktop only)
+============================================================================ */
+.craft-hint-note {
+  --note-tilt: 3deg;
+  display: none;
+  position: absolute;
+  top: 64px;
+  right: 56px;
+  width: 214px;
+  padding: 26px 20px 18px;
+  background: #fde68a; /* a sticky note stays yellow in both themes */
+  color: #3b2f12;
+  border: 1.5px solid #18181b;
+  border-radius: 4px 4px 14px 4px;
+  box-shadow: 4px 5px 0 rgba(24, 24, 27, 0.9), 0 14px 26px rgba(20, 20, 22, 0.14);
+  transform: rotate(var(--note-tilt));
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+  touch-action: none;
+  user-select: none;
+  z-index: 5;
+  animation: heroFadeUp 0.7s ease-out 1.3s both;
+}
+
+@media (min-width: 1100px) {
+  .craft-hint-note { display: block; }
+}
+
+.craft-hint-note.is-dragging {
+  transition: box-shadow 0.2s ease;
+  box-shadow: 8px 12px 0 rgba(24, 24, 27, 0.85), 0 22px 36px rgba(20, 20, 22, 0.2);
+  z-index: 30;
+}
+.craft-hint-note.is-leaving { opacity: 0; transform: rotate(var(--note-tilt)) translateY(-8px) scale(0.96); }
+
+.craft-hint-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: var(--tape-bg, rgba(243, 234, 216, 0.88));
+  border: 1px solid rgba(24, 24, 27, 0.18);
+  box-shadow: 0 2px 4px rgba(20, 20, 22, 0.12);
+}
+
+.craft-hint-text {
+  margin: 0 !important;
+  font-family: 'Caveat', cursive;
+  font-size: 22px !important;
+  font-weight: 700;
+  line-height: 1.25 !important;
+  color: #3b2f12 !important;
+  text-align: left !important;
+  max-width: none !important;
+}
+
+.craft-hint-text kbd {
+  font: 700 12px 'JetBrains Mono', monospace;
+  padding: 1px 7px;
+  border: 1.5px solid #3b2f12;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.craft-hint-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #3b2f12;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.craft-hint-close:hover { background: rgba(59, 47, 18, 0.12); }
+.craft-hint-close:focus-visible { outline: 2px solid #3b2f12; outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-hint-note { animation: none; transition: none; }
+}
+
+/* ============================================================================
+   ACCESSIBILITY POLISH (axe-verified): contrast for small purple text and the
+   dark-mode primary button. Design is unchanged; only the text tone moves.
+============================================================================ */
+:root, body[data-theme="light"] { --accent-text: #5446d6; }
+body[data-theme="dark"] { --accent-text: #a5b0ff; }
+
+body .craft-proof-top,
+body .project-category,
+body .cs-block-label,
+body .cs-sheet-eyebrow,
+body .cs-stamp {
+  color: var(--accent-text) !important;
+}
+body .cs-stamp { border-color: var(--accent-text); }
+
+/* White on light indigo failed (2.98:1): dark ink on the indigo reads at 6.5:1 */
+body[data-theme="dark"] .craft-cta-pill,
+body[data-theme="dark"] .craft-cta-pill span {
+  color: #0b0d1a !important;
+}
+
+/* The glider is now an <li>: keep it out of flow exactly like the old <div> */
+.navbar-list > .spring-glider-pill,
+.filter-list > .spring-glider-pill { list-style: none; }
+
+/* Ask-AI bubble must not cover the Contacts sheet on phones */
+body:has(.sidebar.active) #ai-chat-btn { opacity: 0; pointer-events: none; }

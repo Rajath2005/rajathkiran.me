@@ -10,6 +10,7 @@ let canvas = document.getElementById('bg-canvas');
 if (!canvas) {
   canvas = document.createElement('canvas');
   canvas.id = 'bg-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
   document.body.prepend(canvas);
 }
 

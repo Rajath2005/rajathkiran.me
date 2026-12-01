@@ -1,0 +1,258 @@
+/**
+ * Command palette (⌘K / Ctrl+K, or "/")
+ * Jump to any page or project, run common actions. Built from the live DOM so
+ * it never drifts from the real page list. No dependencies.
+ */
+
+const EMAIL = 'rajathajeru@gmail.com';
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const MOD_LABEL = isMac ? '⌘K' : 'Ctrl K';
+
+let root, input, list, items = [], visible = [], active = 0, lastFocus = null;
+
+function icon(name) {
+  const el = document.createElement('ion-icon');
+  el.setAttribute('name', name);
+  el.setAttribute('aria-hidden', 'true');
+  return el;
+}
+
+function goToPage(name) {
+  const link = [...document.querySelectorAll('[data-nav-link]')].find(
+    (l) => l.textContent.trim().toLowerCase() === name.toLowerCase()
+  );
+  link?.click();
+}
+
+function revealProject(li) {
+  goToPage('Projects');
+  setTimeout(() => {
+    li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    li.classList.add('craft-pal-flash');
+    setTimeout(() => li.classList.remove('craft-pal-flash'), 1800);
+  }, 380);
+}
+
+async function copyEmail() {
+  try {
+    await navigator.clipboard.writeText(EMAIL);
+    toast('Email copied');
+  } catch {
+    window.location.href = `mailto:${EMAIL}`;
+  }
+}
+
+function toast(message) {
+  const t = document.createElement('div');
+  t.className = 'craft-pal-toast';
+  t.setAttribute('role', 'status');
+  t.textContent = message;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+function buildItems() {
+  const out = [];
+  ['About', 'Resume', 'Projects', 'Blog', 'Contact'].forEach((p) =>
+    out.push({ group: 'Go to', label: p, hint: 'Page', icon: 'arrow-forward-outline', run: () => goToPage(p) })
+  );
+
+  document.querySelectorAll('.project-item').forEach((li) => {
+    const title = li.querySelector('.project-title')?.textContent.trim();
+    if (!title) return;
+    const cat = li.querySelector('.project-category')?.textContent.trim() || 'Project';
+    out.push({ group: 'Projects', label: title, hint: cat, icon: 'albums-outline', run: () => revealProject(li) });
+  });
+
+  const themeBtn = (mode) => document.querySelector(`[data-set-theme="${mode}"]`);
+  const dark = () => document.body.getAttribute('data-theme') === 'dark';
+  out.push(
+    { group: 'Actions', label: 'Ask my AI clone', hint: '⇧A', icon: 'chatbubbles-outline', keywords: 'chat assistant gemini',
+      run: () => document.getElementById('ai-chat-btn')?.click() },
+    { group: 'Actions', label: 'Toggle light / dark', hint: 'Theme', icon: 'contrast-outline', keywords: 'theme mode',
+      run: () => themeBtn(dark() ? 'light' : 'dark')?.click() },
+    { group: 'Actions', label: 'Download resume', hint: 'PDF', icon: 'download-outline', keywords: 'cv',
+      run: () => document.querySelector('a.resume-btn[download]')?.click() },
+    { group: 'Actions', label: 'View live resume', hint: 'Page', icon: 'eye-outline', keywords: 'cv',
+      run: () => { window.location.href = 'resume.html'; } },
+    { group: 'Actions', label: 'Copy email address', hint: EMAIL, icon: 'mail-outline', keywords: 'contact',
+      run: copyEmail },
+    { group: 'Elsewhere', label: 'GitHub', hint: '↗', icon: 'logo-github',
+      run: () => window.open('https://github.com/Rajath2005', '_blank', 'noopener') },
+    { group: 'Elsewhere', label: 'LinkedIn', hint: '↗', icon: 'logo-linkedin',
+      run: () => window.open('https://www.linkedin.com/in/rajath-kiran/', '_blank', 'noopener') }
+  );
+  return out;
+}
+
+function score(item, q) {
+  const hay = `${item.label} ${item.keywords || ''} ${item.group}`.toLowerCase();
+  const idx = hay.indexOf(q);
+  if (idx !== -1) return 1000 - idx;
+  let i = 0;
+  for (const ch of hay) if (ch === q[i]) i++;
+  return i === q.length ? 100 - hay.length / 10 : -1;
+}
+
+function render() {
+  const q = input.value.trim().toLowerCase();
+  visible = q
+    ? items.map((it) => ({ it, s: score(it, q) })).filter((x) => x.s >= 0).sort((a, b) => b.s - a.s).map((x) => x.it)
+    : items;
+  active = 0;
+  list.textContent = '';
+
+  if (!visible.length) {
+    const empty = document.createElement('li');
+    empty.className = 'craft-pal-empty';
+    empty.textContent = `Nothing matches "${input.value.trim()}". Try "resume" or a project name.`;
+    list.appendChild(empty);
+    input.removeAttribute('aria-activedescendant');
+    return;
+  }
+
+  let lastGroup = null;
+  visible.forEach((it, i) => {
+    if (!q && it.group !== lastGroup) {
+      const h = document.createElement('li');
+      h.className = 'craft-pal-group';
+      h.setAttribute('role', 'presentation');
+      h.textContent = it.group;
+      list.appendChild(h);
+      lastGroup = it.group;
+    }
+    const li = document.createElement('li');
+    li.id = `craft-pal-opt-${i}`;
+    li.className = 'craft-pal-item';
+    li.setAttribute('role', 'option');
+    const label = document.createElement('span');
+    label.className = 'craft-pal-label';
+    label.textContent = it.label;
+    const hint = document.createElement('span');
+    hint.className = 'craft-pal-hint';
+    hint.textContent = it.hint || '';
+    li.append(icon(it.icon), label, hint);
+    li.addEventListener('mousemove', () => setActive(i, false));
+    li.addEventListener('click', () => choose(i));
+    list.appendChild(li);
+  });
+  setActive(0, false);
+}
+
+function setActive(i, scroll = true) {
+  active = (i + visible.length) % visible.length;
+  list.querySelectorAll('.craft-pal-item').forEach((el, idx) => {
+    const on = idx === active;
+    el.classList.toggle('is-active', on);
+    el.setAttribute('aria-selected', String(on));
+    if (on) {
+      input.setAttribute('aria-activedescendant', el.id);
+      if (scroll) el.scrollIntoView({ block: 'nearest' });
+    }
+  });
+}
+
+function choose(i) {
+  const item = visible[i];
+  if (!item) return;
+  close(false);
+  item.run();
+}
+
+function open() {
+  if (!root.hidden) return;
+  lastFocus = document.activeElement;
+  items = buildItems();
+  input.value = '';
+  root.hidden = false;
+  requestAnimationFrame(() => root.classList.add('is-open'));
+  render();
+  input.focus();
+  document.body.classList.add('craft-pal-lock');
+}
+
+function close(restore = true) {
+  if (root.hidden) return;
+  root.classList.remove('is-open');
+  document.body.classList.remove('craft-pal-lock');
+  setTimeout(() => { root.hidden = true; }, 140);
+  if (restore && lastFocus && document.contains(lastFocus)) lastFocus.focus();
+}
+
+function build() {
+  root = document.createElement('div');
+  root.className = 'craft-pal';
+  root.hidden = true;
+  root.innerHTML = `
+    <div class="craft-pal-backdrop" data-pal-close></div>
+    <div class="craft-pal-box" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="craft-pal-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <input type="text" role="combobox" aria-expanded="true" aria-controls="craft-pal-list"
+          aria-autocomplete="list" autocomplete="off" spellcheck="false"
+          placeholder="Jump to a page, project or action…" aria-label="Search commands">
+        <kbd>esc</kbd>
+      </div>
+      <ul id="craft-pal-list" role="listbox" aria-label="Results"></ul>
+      <div class="craft-pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> select</span><span><kbd>esc</kbd> close</span></div>
+    </div>`;
+  document.body.appendChild(root);
+  input = root.querySelector('input');
+  list = root.querySelector('#craft-pal-list');
+
+  root.addEventListener('click', (e) => { if (e.target.closest('[data-pal-close]')) close(); });
+  input.addEventListener('input', render);
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(active); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === 'Tab') { e.preventDefault(); input.focus(); } // keep focus inside the dialog
+  });
+}
+
+function mountTrigger() {
+  const navList = document.querySelector('.navbar-list');
+  if (!navList || navList.querySelector('.craft-pal-trigger')) return;
+  const li = document.createElement('li');
+  li.className = 'navbar-item craft-pal-trigger-item';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'craft-pal-trigger';
+  btn.setAttribute('aria-label', 'Open command palette');
+  btn.innerHTML = `<ion-icon name="search-outline" aria-hidden="true"></ion-icon><kbd>${MOD_LABEL}</kbd>`;
+  btn.addEventListener('click', open);
+  li.appendChild(btn);
+  navList.appendChild(li);
+
+  // Phones have no keyboard shortcut and the navbar trigger is hidden: add an icon button to the identity bar.
+  const bar = document.querySelector('.sidebar-info');
+  if (bar && !bar.querySelector('.craft-pal-bar-btn')) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'craft-pal-bar-btn';
+    b.setAttribute('aria-label', 'Search pages and projects');
+    b.innerHTML = '<ion-icon name="search-outline" aria-hidden="true"></ion-icon>';
+    b.addEventListener('click', open);
+    bar.insertBefore(b, bar.querySelector('[data-sidebar-btn]'));
+  }
+}
+
+export function initCommandPalette() {
+  if (document.querySelector('.craft-pal')) return;
+  build();
+  mountTrigger();
+  document.addEventListener('keydown', (e) => {
+    const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      root.hidden ? open() : close();
+    } else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      open();
+    }
+  });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCommandPalette);
+else initCommandPalette();
