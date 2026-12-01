@@ -9,7 +9,7 @@
   
   <meta name="title" content="COPD Detection System — Project Case Study | Rajath Kiran A" />
   <meta name="description" content="Technical case study of a deep learning COPD Detection system using respiratory sound analysis, reaching 87.73% screening accuracy (0.93 AUC) and 91.58% severity accuracy." />
-  <meta name="keywords" content="COPD Detection, Deep Learning, CNN, LSTM, PyTorch, TensorFlow, Rajath Kiran A" />
+  <meta name="keywords" content="COPD Detection, Deep Learning, EfficientNet, BiLSTM, ResNet, PyTorch, Rajath Kiran A" />
   <meta name="robots" content="index, follow" />
 
   <meta property="og:type" content="article" />
@@ -19,8 +19,14 @@
   <meta property="og:image" content="https://rajathkiran.me/assets/images/COPD-Project.png" />
 
   <link rel="canonical" href="https://rajathkiran.me/copd-detection.html" />
-  <link rel="icon" href="./assets/images/logo.png" type="image/png">
+  <link rel="icon" href="./assets/images/favicons/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicons/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="./assets/images/favicons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="./assets/css/style.min.css?v=1.3">
+  <link rel="stylesheet" href="./assets/css/standalone.css?v=1.0">
 
   <script type="application/ld+json">
   {
@@ -40,6 +46,7 @@
 </head>
 
 <body>
+  <script>try{document.body.setAttribute("data-theme",localStorage.getItem("rk_theme_mode")==="dark"?"dark":"light")}catch(e){document.body.setAttribute("data-theme","light")}</script>
   <main>
     <div class="main-content" style="margin: 0 auto; max-width: 900px; padding: 40px;">
       
@@ -62,7 +69,7 @@
           <h3 class="h3">What is the COPD Detection System?</h3>
           <p>
             <strong>The COPD Detection System is an advanced deep learning application designed to screen and classify the severity of Chronic Obstructive Pulmonary Disease (COPD).</strong> 
-            By analyzing digital recordings of respiratory sounds (lung auscultations), the system leverages Convolutional Neural Networks (CNNs) and Long Short-Term Memory (LSTM) networks to provide rapid, non-invasive diagnostic insights.
+            By analyzing digital recordings of respiratory sounds (lung auscultations), the system leverages a CNN-based screening model and a severity classifier to provide rapid, non-invasive diagnostic insights.
           </p>
 
           <h3 class="h3" style="margin-top: 30px;">Problem Statement</h3>
@@ -72,30 +79,29 @@
 
           <h3 class="h3" style="margin-top: 30px;">Tech Stack</h3>
           <ul style="list-style-type: disc; margin-left: 20px; color: var(--light-gray); margin-bottom: 20px;">
-            <li><strong>Machine Learning:</strong> Python, TensorFlow, PyTorch, Scikit-learn</li>
-            <li><strong>Audio Processing:</strong> Librosa (for extracting MFCCs and Mel-spectrograms)</li>
-            <li><strong>Model Architectures:</strong> CNN, CNN-LSTM hybrid models</li>
-            <li><strong>Data Visualization:</strong> Matplotlib, Seaborn</li>
+            <li><strong>Machine learning:</strong> Python, PyTorch</li>
+            <li><strong>Audio processing:</strong> 16 kHz resampling, respiratory-cycle segmentation, 128-band log-Mel spectrograms</li>
+            <li><strong>Models:</strong> EfficientNetB0 + BiLSTM + attention (screening), ResNet-18 CNN (severity)</li>
+            <li><strong>Web app:</strong> React inference interface</li>
           </ul>
 
           <h3 class="h3" style="margin-top: 30px;">Architecture & Implementation</h3>
           <p>
-            The project utilizes the ICBHI Respiratory Sound Database. The implementation pipeline includes:
+            The project is a VTU major project built on the ICBHI 2017 dataset (920 recordings, 6,898 respiratory cycles). The pipeline:
             <br><br>
-            1. <strong>Signal Processing:</strong> Raw audio files are preprocessed to remove noise, and Mel-Frequency Cepstral Coefficients (MFCCs) are extracted to convert audio data into visual spectrogram representations.<br>
-            2. <strong>Feature Extraction:</strong> A deep CNN architecture is utilized to extract spatial features from the spectrograms.<br>
-            3. <strong>Sequential Modeling:</strong> The extracted features are fed into an LSTM layer to capture the temporal dynamics and sequential nature of breathing cycles.<br>
-            4. <strong>Classification:</strong> The final dense layers output a probability distribution predicting whether the patient is healthy or has COPD, along with severity classification.
+            1. <strong>Signal processing:</strong> recordings are resampled to 16 kHz and cut into respiratory cycles.<br>
+            2. <strong>Features:</strong> each cycle becomes a 128-band log-Mel spectrogram.<br>
+            3. <strong>Screening model:</strong> an EfficientNetB0&ndash;BiLSTM&ndash;Attention hybrid decides healthy or COPD.<br>
+            4. <strong>Severity model:</strong> a ResNet-18 CNN grades four severity classes.<br>
+            <br>
+            To limit overfitting I used patient-level splits, a class-weighted loss and two-stage transfer learning.
           </p>
 
           <h3 class="h3" style="margin-top: 30px;">Results & Metrics</h3>
-          <p>
-            The deployed CNN-LSTM hybrid model achieved exceptional performance on the validation dataset:
-            <ul style="list-style-type: disc; margin-left: 20px; color: var(--light-gray);">
-              <li><strong>Overall Accuracy:</strong> Reached 87.73% accuracy and 0.93 AUC in binary classification (Healthy vs. COPD), and 91.58% accuracy in 4-class severity grading.</li>
-              <li><strong>Robustness:</strong> The integration of LSTM significantly reduced false positives compared to a standalone CNN baseline.</li>
-            </ul>
-          </p>
+          <ul style="list-style-type: disc; margin-left: 20px; color: var(--light-gray);">
+            <li><strong>Screening:</strong> 87.73% accuracy and 0.93 AUC for healthy versus COPD.</li>
+            <li><strong>Severity:</strong> 91.58% accuracy across four classes.</li>
+          </ul>
 
           <div style="margin-top: 40px; display: flex; gap: 15px;">
             <a href="https://github.com/Rajath2005/COPD-Detection" target="_blank" class="form-btn" style="padding: 15px 30px; text-decoration: none; border-radius: 14px; background: var(--orange-yellow-crayola); color: var(--smoky-black); font-weight: bold;">

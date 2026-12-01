@@ -1,0 +1,144 @@
+/* Shared notebook skin for the standalone pages (project pages, resume). Tokens mirror editorial-craft.css. */
+:root,
+body[data-theme="light"] {
+  --bg-canvas: #faf8f5;
+  --grid-line: rgba(20, 20, 22, 0.045);
+  --surface-main: rgba(255, 255, 255, 0.92);
+  --surface-card: #ffffff;
+  --surface-subtle: #f4f1ea;
+  --surface-pill: #ffffff;
+
+  /* Tactile Pastel Case-Study Tints */
+  --tint-1: #faf6ee;
+  /* Warm Editorial Paper */
+  --tint-2: #eef4ff;
+  /* Crisp Architectural Sky (Replaces Pink) */
+  --tint-3: #f1effe;
+  /* Soft Studio Indigo */
+  --tint-4: #eafaf2;
+  /* Crisp Mint Emerald */
+  --soft-purple: var(--ink-primary) !important;
+  /* Kills legacy pink span text */
+
+  --ink-primary: #111827;
+  --ink-secondary: #374151;
+  --ink-muted: #6b7280;
+
+  --border-strong: #18181b;
+  --border-subtle: rgba(24, 24, 27, 0.14);
+  --shadow-offset: 0 4px 0 #18181b;
+  --shadow-card: 0 12px 32px rgba(20, 20, 22, 0.06);
+
+  --accent-purple: #6c5ce7;
+  --accent-pill-bg: #dcd6ff;
+  --accent-pill-text: #141416;
+  --tape-bg: rgba(243, 234, 216, 0.88);
+  --badge-bg: #eef2ff;
+  --badge-text: #4338ca;
+
+  /* CRITICAL: Override ALL legacy dark variables from style.min.css & inline HTML! */
+  --smoky-black: #faf8f5 !important;
+  --eerie-black-1: #ffffff !important;
+  --eerie-black-2: #f8f6f0 !important;
+  --eerie-black-3: #ffffff !important;
+  --onyx: #f1efe9 !important;
+  --jet: #d4d4d8 !important;
+  --white: #111827 !important;
+  --white-1: #111827 !important;
+  --white-2: #1f2937 !important;
+  --light-gray: #374151 !important;
+  --light-gray-70: #6b7280 !important;
+  --neon-blue: #6c5ce7 !important;
+  --cyber-cyan: #4f46e5 !important;
+  --orange-yellow-crayola: #6c5ce7 !important;
+  --bg-gradient-onyx: #ffffff !important;
+  --bg-gradient-jet: #ffffff !important;
+  --border-gradient-onyx: #ffffff !important;
+  --border-gradient-neon: #18181b !important;
+}
+
+/* ============================================================================
+   2. COMPLETE THEME TOKEN & LEGACY VARIABLE REMAPPING (DARK MODE)
+============================================================================ */
+body[data-theme="dark"] {
+  --bg-canvas: #0b0c10;
+  --grid-line: rgba(255, 255, 255, 0.04);
+  --surface-main: rgba(18, 20, 28, 0.92);
+  --surface-card: #151822;
+  --surface-subtle: #10131c;
+  --surface-pill: #181b26;
+
+  /* Tactile Rich Dark Editorial Tints */
+  --tint-1: #181920;
+  /* Matte Obsidian Slate */
+  --tint-2: #131b2e;
+  /* Deep Blueprint Navy (Replaces Pink) */
+  --tint-3: #191829;
+  /* Deep Studio Indigo */
+  --tint-4: #11221d;
+  /* Deep Emerald Slate */
+  --soft-purple: var(--ink-primary) !important;
+
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --shadow-offset: 0 4px 0 #000000;
+  --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.5);
+
+  --accent-purple: #818cf8;
+  --accent-pill-bg: #6c5ce7;
+  --accent-pill-text: #ffffff;
+  --tape-bg: rgba(255, 255, 255, 0.14);
+  --badge-bg: rgba(129, 140, 248, 0.15);
+  --badge-text: #c7d2fe;
+
+  /* CRITICAL: Override ALL legacy variables cleanly for Dark Mode */
+  --smoky-black: #0b0c10 !important;
+  --eerie-black-1: #151822 !important;
+  --eerie-black-2: #10131c !important;
+  --eerie-black-3: #151822 !important;
+  --onyx: #1c202e !important;
+  --jet: rgba(255, 255, 255, 0.16) !important;
+  --white: #f8fafc !important;
+  --white-1: #f8fafc !important;
+  --white-2: #e2e8f0 !important;
+  --light-gray: #cbd5e1 !important;
+  --light-gray-70: #94a3b8 !important;
+  --neon-blue: #818cf8 !important;
+  --cyber-cyan: #a5b4fc !important;
+  --orange-yellow-crayola: #818cf8 !important;
+  --bg-gradient-onyx: #151822 !important;
+  --bg-gradient-jet: #151822 !important;
+  --border-gradient-onyx: #151822 !important;
+  --border-gradient-neon: rgba(255, 255, 255, 0.24) !important;
+}
+
+/* ---- page chrome ---- */
+body { background-color: var(--bg-canvas) !important; color: var(--ink-secondary) !important; font-family: 'Plus Jakarta Sans', sans-serif !important; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(circle, var(--grid-dot, rgba(20,20,22,.12)) 1.2px, transparent 1.2px); background-size: 28px 28px; }
+body[data-theme="light"]::before { --grid-dot: rgba(20, 20, 22, 0.12); }
+body[data-theme="dark"]::before { --grid-dot: rgba(255, 255, 255, 0.06); }
+main { margin: 0 auto !important; }
+.main-content { background: var(--surface-card) !important; color: var(--ink-secondary) !important; border: 1.5px solid var(--border-strong) !important; border-radius: 20px !important; box-shadow: var(--shadow-offset), var(--shadow-card) !important; margin: 28px auto !important; max-width: 900px; }
+.navbar { background: var(--surface-card) !important; border: 1.5px solid var(--border-strong) !important; box-shadow: var(--shadow-offset) !important; border-radius: 999px !important; display: inline-block !important; position: static !important; width: auto !important; }
+.navbar-link { color: var(--ink-primary) !important; font-weight: 700 !important; }
+.navbar-link:hover, .navbar-link:focus-visible { color: var(--accent-purple) !important; }
+.navbar-link:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: 2px; border-radius: 999px; }
+.article-title, .h2, .h3 { color: var(--ink-primary) !important; font-family: 'Plus Jakarta Sans', sans-serif !important; }
+.article-title::after { background: var(--accent-purple) !important; }
+.about-text p, .about-text li { color: var(--ink-secondary) !important; line-height: 1.7; max-width: 72ch; }
+.about-text strong { color: var(--ink-primary); }
+.about-text img { border: 1.5px solid var(--border-strong); box-shadow: var(--shadow-offset); }
+.about-text a.form-btn { background: var(--accent-pill-bg) !important; color: var(--accent-pill-text) !important; border: 1.5px solid var(--border-strong) !important; box-shadow: 0 3px 0 var(--border-strong) !important; font-weight: 700; }
+.about-text a.form-btn:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: 3px; }
+.about-text a:not(.form-btn) { color: var(--accent-purple); }
+@media (max-width: 640px) { .main-content { padding: 22px !important; border-radius: 16px !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* The legacy article card (dark glass + blue glow) is replaced by the page card above. */
+.main-content article, .main-content article.active { background: transparent !important; box-shadow: none !important; border: 0 !important; backdrop-filter: none !important; padding: 0 !important; margin: 0 !important; }
+.main-content article::before, .main-content article::after { display: none !important; }
+.article-title { font-weight: 800 !important; }
