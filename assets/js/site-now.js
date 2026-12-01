@@ -3,8 +3,8 @@
  *
  * Rules (VTU 2022 scheme, B.E. CSE, 2027 passing batch, VCET Puttur):
  *   - Availability year = the current calendar year. It becomes 2027 on 1 January 2027.
- *   - Semester: odd semesters run Aug-Jan, even ones Feb-Jul. Aug 2023 = sem 1, so
- *     Aug 2026-Jan 2027 = sem 7 and Feb-Jul 2027 = sem 8. From Aug 2027 the student has graduated.
+ *   - Semester: odd semesters start in August, even ones in January. Aug 2023 = sem 1, so
+ *     Aug-Dec 2026 = sem 7 and Jan-Jul 2027 = sem 8. From Aug 2027 the student has graduated.
  *
  * Markup: <span data-now="year">2026</span>. The text inside is the fallback if JS is off.
  * Keys: year, standing ("4th-year"), semester ("7th semester"), study ("4th-year, 7th semester"),
@@ -20,7 +20,7 @@
 
   function compute(date) {
     var y = date.getFullYear(), m = date.getMonth(); // 0-11
-    var sem = Math.floor((y * 12 + m - (START_YEAR * 12 + 7)) / 6) + 1; // Aug START_YEAR = start of sem 1
+    var sem = 2 * (y - START_YEAR) + (m >= 7 ? 1 : 0); // Aug START_YEAR = start of sem 1; the even semester starts in January
     var graduated = sem > 8;
     var standing, semester, study;
     if (sem < 1) { standing = 'incoming'; semester = ''; study = 'incoming student'; }

@@ -35,10 +35,10 @@ exports.handler = async (event, context) => {
       };
     }
 
-    // Same rules as assets/js/site-now.js: odd semesters Aug-Jan, even Feb-Jul; Aug 2023 = semester 1 (VTU 2022 scheme, 2027 batch).
+    // Same rules as assets/js/site-now.js: odd semesters start in August, even in January; Aug 2023 = semester 1 (VTU 2022 scheme, 2027 batch).
     const now = new Date();
     const year = now.getFullYear();
-    const sem = Math.floor((year * 12 + now.getMonth() - (2023 * 12 + 7)) / 6) + 1;
+    const sem = 2 * (year - 2023) + (now.getMonth() >= 7 ? 1 : 0);
     const ord = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
     const study = sem > 8 ? 'Graduated (B.E. 2027 batch)' : `${ord(Math.ceil(sem / 2))} year, ${ord(sem)} semester`;
 
