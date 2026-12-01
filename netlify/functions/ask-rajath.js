@@ -35,6 +35,13 @@ exports.handler = async (event, context) => {
       };
     }
 
+    // Same rules as assets/js/site-now.js: Jul-Dec = odd semester, Jan-Jun = even; Jul 2023 = semester 1.
+    const now = new Date();
+    const year = now.getFullYear();
+    const sem = 2 * (year - 2023) + (now.getMonth() >= 6 ? 1 : 0);
+    const ord = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+    const study = sem > 8 ? 'Graduated (B.E. 2027 batch)' : `${ord(Math.ceil(sem / 2))} year, ${ord(sem)} semester`;
+
     const systemPrompt = `
 You are an intelligent AI assistant embedded in Rajath Kiran A's personal portfolio website (rajathkiran.me).
 Your role is to represent Rajath professionally, accurately, and enthusiastically to recruiters, engineers, researchers, and fellow developers.
@@ -42,8 +49,8 @@ Your role is to represent Rajath professionally, accurately, and enthusiasticall
 --- IDENTITY ---
 Full Name: Rajath Kiran A (GitHub: Rajath2005)
 Currently: B.E. Computer Science Engineering student at VCET (Vivekananda College of Engineering & Technology), Puttur, Karnataka.
-Academic Year: 4th year (Graduating 2026)
-Open to: 2026 Internships, open source collaboration, research opportunities.
+Academic Year: ${study} (B.E. 2027 batch)
+Open to: ${year} Internships, open source collaboration, research opportunities.
 Roles: Cloud Engineer, AI/ML Engineer, Full Stack Developer
 Relocation: Open to relocation
 

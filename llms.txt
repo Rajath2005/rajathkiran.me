@@ -3,7 +3,7 @@
 > Software Engineer | Full-Stack, React.js, AI/ML, Cloud & UI/UX | CS @ VCET | 2026 Internships
 
 ## About
-Rajath Kiran A is a Software Engineer and 3rd-year Computer Science student at Vivekananda College of Engineering and Technology (VCET), Mangalore, working across Full-Stack Development, React.js, AI/ML, Cloud Engineering (GCP), UI/UX, and Open Source. He builds AI-powered healthcare solutions and practical software products.
+Rajath Kiran A is a Software Engineer and Computer Science student (B.E., graduating 2027) at Vivekananda College of Engineering and Technology (VCET), Mangalore, working across Full-Stack Development, React.js, AI/ML, Cloud Engineering (GCP), UI/UX, and Open Source. He builds AI-powered healthcare solutions and practical software products.
 
 - **Location:** Mangalore, Karnataka, India
 - **Email:** rajathajeru@gmail.com
@@ -99,7 +99,7 @@ Rajath Kiran A is a Software Engineer and 3rd-year Computer Science student at V
 
 ## Education
 - **College:** Vivekananda College of Engineering and Technology (VCET), Mangalore
-- **Degree:** B.E. in Computer Science (3rd Year, graduating 2027)
+- **Degree:** B.E. in Computer Science (final year, graduating 2027)
 - **Pre-University:** Narendra Pre University College (PCMC)
 
 ## Last Updated

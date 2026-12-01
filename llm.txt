@@ -8,7 +8,7 @@
 **Profession:** Software Engineer, Full-Stack Developer, React.js Developer, AI/ML Developer, Cloud Engineer, UI/UX Designer, CS Student at VCET
 
 ## About
-Rajath Kiran A is a Software Engineer and 3rd-year Computer Science student at Vivekananda College of Engineering and Technology (VCET) in Mangalore. He works across Full-Stack Development, React.js, AI/ML, Cloud Engineering, UI/UX, and Open Source. He is building AyuDost (AI healthcare platform), a COPD Detection system using deep learning, and practical software products.
+Rajath Kiran A is a Software Engineer and Computer Science student (B.E., graduating 2027) at Vivekananda College of Engineering and Technology (VCET) in Mangalore. He works across Full-Stack Development, React.js, AI/ML, Cloud Engineering, UI/UX, and Open Source. He is building AyuDost (AI healthcare platform), a COPD Detection system using deep learning, and practical software products.
 
 ## Core Expertise
 - **Languages:** Python, JavaScript, Java, C++, C
@@ -91,7 +91,7 @@ Rajath Kiran A is a Software Engineer and 3rd-year Computer Science student at V
 
 ## Education
 **Institution:** Vivekananda College of Engineering and Technology (VCET)
-**Program:** Computer Science (3rd Year)
+**Program:** Computer Science (final year, graduating 2027)
 **Location:** Mangalore, Karnataka, India
 **Focus Areas:** AI/ML, Full Stack Development, Healthcare Technology
 

@@ -262,7 +262,7 @@ function initGurjotCursor() {
     { selector: '.avatar-box', label: 'Hello 👋' },
     { selector: '.craft-cta-pill', label: 'Explore ↗' },
     { selector: '.craft-proof-card', label: 'Verify proof ↗' },
-    { selector: '.open-to-work-badge', label: 'Available 2026' },
+    { selector: '.open-to-work-badge', label: 'Available ' + ((window.RK_NOW && window.RK_NOW.year) || new Date().getFullYear()) },
 
     // Projects page
     { selector: '.project-item > a', label: 'View case study ↗' },
@@ -561,7 +561,7 @@ function enhanceHeroAndProofBento() {
       '2× VTU Rank #1 (Code360)',
       '80+ Open-Source Repos',
       'Systems Thinker',
-      'Open to 2026 Internships'
+      'Open to ' + ((window.RK_NOW && window.RK_NOW.year) || new Date().getFullYear()) + ' Internships'
     ];
     const repeated = [...items, ...items]
       .map((txt) => `<span>${txt}</span><span class="craft-marquee-dot">✦</span>`)
@@ -1023,7 +1023,7 @@ function injectHandwrittenFooter() {
     const footer = document.createElement('section');
     footer.className = 'craft-footer-cta';
     footer.innerHTML = `
-      <span class="craft-footer-eyebrow">WHAT ARE YOU WAITING FOR? · 2026 INTERNSHIPS</span>
+      <span class="craft-footer-eyebrow">WHAT ARE YOU WAITING FOR? · ${(window.RK_NOW && window.RK_NOW.year) || new Date().getFullYear()} INTERNSHIPS</span>
       <h3 class="craft-footer-handwritten">Have something you're<br>trying to build?</h3>
       <div class="craft-footer-row">
         <div class="craft-black-pills">
