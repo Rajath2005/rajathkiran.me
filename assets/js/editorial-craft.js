@@ -13,7 +13,7 @@ const CASE_STUDY_DATA = {
   'copd': {
     eyebrow: 'HEALTHCARE AI · DEEP LEARNING RESEARCH · ICBHI 2017',
     problem: 'Traditional spirometry for COPD diagnosis requires clinical hardware and trained technicians, delaying early screening in rural and remote clinics. The ICBHI 2017 dataset provides 920 recordings with 6,898 annotated respiratory cycles — enabling a purely acoustic, hardware-free screening approach.',
-    architecture: 'Designed a CNN-LSTM hybrid model for automated COPD binary detection and 4-class GOLD severity grading on 6,898 annotated respiratory cycles. Built an end-to-end audio preprocessing pipeline: noise reduction, 22,050 Hz resampling, 128-band Mel-spectrograms, and 40-coefficient MFCCs — targeting >90% accuracy.',
+    architecture: 'Designed a CNN-LSTM hybrid model for automated COPD binary detection and 4-class GOLD severity grading on 6,898 annotated respiratory cycles. Built an end-to-end audio preprocessing pipeline: 16 kHz resampling, cycle segmentation and 128-band log-Mel spectrograms. Screening reaches 87.73% accuracy (0.93 AUC) and 4-class severity grading reaches 91.58%.',
     stack: ['Python', 'PyTorch / TensorFlow', 'CNN-LSTM', 'Librosa (MFCC / Mel)', '6,898 Respiratory Cycles', 'ICBHI 2017 Dataset']
   },
   'mediq': {
@@ -582,8 +582,8 @@ function enhanceHeroAndProofBento() {
       </a>
       <a href="https://www.skills.google/public_profiles/09886862-52b8-44a4-86a5-9559a3952dd0" target="_blank" class="craft-proof-card">
         <div class="craft-proof-top"><span>GOOGLE CLOUD</span><span>↗</span></div>
-        <div class="craft-proof-value">50+</div>
-        <div class="craft-proof-label">GCP Skill Badges</div>
+        <div class="craft-proof-value">68</div>
+        <div class="craft-proof-label">Google Cloud Arcade Badges</div>
         <div class="craft-proof-sub">GKE, HTTP(S) Load Balancing, Spanner & Pub/Sub</div>
       </a>
       <a href="https://github.com/Rajath2005" target="_blank" class="craft-proof-card">
@@ -1067,7 +1067,7 @@ function upgradeResumeToExecutiveDossier() {
     <div class="dossier-meta-left">
       <span class="dossier-eyebrow">CURRICULUM VITAE · 2026 EDITION</span>
       <div class="dossier-headline">Rajath Kiran A — Software, Cloud & AI Engineer</div>
-      <div class="dossier-sub">B.E. CS @ VCET (CGPA 8.9/10) · 2× VTU Code360 Topper · IEEE I2 Connect Winner · 50+ GCP Badges</div>
+      <div class="dossier-sub">B.E. CS @ VCET (CGPA 8.9/10) · 2× VTU Code360 Topper · IEEE I2 Connect Winner · 68 GCP Badges</div>
     </div>
     <a href="assets/resumes/Rajath_Kiran_A_Resume.pdf" download class="craft-cta-pill" style="margin-top:0;">
       <ion-icon name="download-outline"></ion-icon>
@@ -1114,7 +1114,7 @@ function upgradeResumeToExecutiveDossier() {
         <div>
           <div class="ledger-role-title">Lead Researcher — COPD Detection & Severity Grading</div>
           <ul class="ledger-bullets">
-            <li>Designing a <strong>CNN-LSTM hybrid model</strong> for automated COPD binary detection and 4-class GOLD severity grading on the <strong>ICBHI 2017 dataset (920 recordings, 6,898 annotated respiratory cycles)</strong>, targeting <strong>&gt;90% accuracy</strong>.</li>
+            <li>Designing a <strong>CNN-LSTM hybrid model</strong> for automated COPD binary detection and 4-class GOLD severity grading on the <strong>ICBHI 2017 dataset (920 recordings, 6,898 annotated respiratory cycles)</strong>, reaching <strong>87.73% accuracy (0.93 AUC)</strong> for screening and <strong>91.58%</strong> for severity.</li>
             <li>Built an end-to-end audio preprocessing pipeline: noise reduction, 22,050 Hz resampling, <strong>128-band Mel-spectrograms</strong>, and <strong>40-coefficient MFCCs</strong>.</li>
           </ul>
           <div class="ledger-tags">
@@ -1217,7 +1217,7 @@ function upgradeResumeToExecutiveDossier() {
       { year: '2022 · Core Logic', title: 'Data Structures, OOP & Memory Management', desc: 'Deepened algorithmic problem-solving across C, C++, and Java, scoring 93.03% in Pre-University (PCMC).' },
       { year: '2023 · CS Engineering', title: 'Started B.E. in Computer Science @ VCET', desc: 'Began formal Computer Science engineering (maintaining an 8.9/10 CGPA) and shipped my first web applications.' },
       { year: '2024 · Winner & Freelance', title: 'IEEE I2 Connect Winner & Production Freelance', desc: 'Won IEEE I2 CONNECT-2K24 & Aura 2K24, delivered 2 production client websites at Nexara, and launched MediQ.' },
-      { year: '2025 · Cloud & RAG AI', title: '2× VTU Code360 Topper, 50+ GCP Badges & AyuDost', desc: 'Ranked #1 in VTU twice on Code360, earned 50+ Google Cloud Arcade badges, completed NPTEL Python (IIT Madras), and built AyuDost 10-step RAG.' },
+      { year: '2025 · Cloud & RAG AI', title: '2× VTU Code360 Topper, 68 GCP Badges & AyuDost', desc: 'Ranked #1 in VTU twice on Code360, earned 68 Google Cloud Arcade badges, completed NPTEL Python (IIT Madras), and built AyuDost 10-step RAG.' },
       { year: '2026 · Deep Learning', title: 'COPD Respiratory AI (6,898 Cycles) & ISRO Hackathon', desc: 'Leading CNN-LSTM respiratory sound research on the ICBHI 2017 dataset, ISRO National Hackathon 2K26 participant, and open to 2026 Internships.' }
     ];
 
@@ -1282,7 +1282,7 @@ function upgradeResumeToExecutiveDossier() {
         </div>
 
         <div class="skill-domain-card">
-          <div class="skill-domain-header"><span>03 // CLOUD & DEVOPS</span><span>50+ GCP BADGES</span></div>
+          <div class="skill-domain-header"><span>03 // CLOUD & DEVOPS</span><span>68 GCP BADGES</span></div>
           <div class="skill-domain-title">Google Cloud & Infrastructure</div>
           <div class="skill-chip-cloud">
             <span class="skill-matrix-chip">Google Cloud Platform (GCP)</span>
@@ -1379,14 +1379,14 @@ function upgradeResumeToExecutiveDossier() {
     'Java': 'Used in: Smart City Guide CLI Application, OOP Architecture & QSpiders Java Certification.',
     'C / C++': 'Used in: 2× VTU Rank #1 on Code360 Leaderboard & QSpiders Data Structures Certification.',
     'Data Structures & Algorithms': 'Proof: 2× VTU University Topper on Code360, 50+ LeetCode solved, IEEE I2 Connect Winner.',
-    'PyTorch': 'Used in: COPD Detection & 4-Class GOLD Severity Grading model on the ICBHI 2017 dataset (>90% target accuracy).',
+    'PyTorch': 'Used in: COPD Detection & 4-Class GOLD Severity Grading model on the ICBHI 2017 dataset (87.73% screening accuracy, 91.58% severity accuracy).',
     'TensorFlow': 'Used in: Deep learning acoustic spectrogram classification & ML Lab.',
     'CNN-LSTM Architectures': 'Used in: VTU Major Research — Hybrid spatial-temporal respiratory auscultation classifier.',
     'Librosa (MFCC / Mel)': 'Used in: Automated 22,050 Hz audio resampling, 128-band Mel-spectrograms & 40-coeff MFCC pipeline.',
     '10-Step RAG Pipelines': 'Used in: AyuDost AyurChat — combining Pinecone vector search, MongoDB keyword search & Gemini hallucination check.',
     'Pinecone Vector DB': 'Used in: AyuDost semantic knowledge retrieval over classical Ayurvedic texts.',
     'Gemini AI': 'Used in: AyuDost hallucination-verification stage, MediQ wellness assistant & Portfolio AI.',
-    'Google Cloud Platform (GCP)': 'Proof: Google Cloud Arcade Silver League (50+ badges) + Cloud Intelligence Center (cloud.rajathkiran.me).',
+    'Google Cloud Platform (GCP)': 'Proof: Google Cloud Arcade Gold League (68 badges) + Cloud Intelligence Center (cloud.rajathkiran.me).',
     'Kubernetes (GKE)': 'Used in: Deployed auto-scaling containerized microservices with workload & health monitoring on GKE.',
     'Docker': 'Used in: Containerized AyuDost, GKE Microservices & HuggingFace OpenEnv RL Code Review benchmark.',
     'HTTP(S) Load Balancing': 'Used in: Multi-VM Compute Engine high-availability deployment with automated health checks.',
@@ -1490,7 +1490,7 @@ function mountHeroBuilderDeck() {
         <img src="assets/images/gke.webp" alt="Google Cloud GKE" loading="lazy">
       </div>
       <div>
-        <span class="deck-card-tag">★ 50+ GCP BADGES · SILVER LEAGUE</span>
+        <span class="deck-card-tag">★ 68 GCP BADGES · GOLD LEAGUE</span>
         <div class="deck-card-title">GKE Microservices & Cloud Intelligence</div>
       </div>
       <div class="deck-card-foot">
@@ -1632,7 +1632,7 @@ function initProjectCardSpecFlip() {
       ['Dataset', 'ICBHI 2017 (920 Audio Files)'],
       ['Segmentation', '6,898 Respiratory Cycles'],
       ['Features', '128-Mel + 40-Coeff MFCC'],
-      ['Architecture', 'Hybrid CNN + Bi-LSTM (>90%)']
+      ['Architecture', 'EfficientNetB0 + BiLSTM, ResNet-18 (87.73% / 91.58%)']
     ],
     'ayudost': [
       ['RAG Pipeline', '10-Step Hybrid Retrieval'],
@@ -1650,7 +1650,7 @@ function initProjectCardSpecFlip() {
       ['Orchestrator', 'Google Kubernetes Engine'],
       ['Scaling', 'Horizontal Pod Autoscaler'],
       ['Observability', 'Cloud Monitoring & Alerts'],
-      ['Certification', '50+ GCP Arcade Badges']
+      ['Certification', '68 GCP Arcade Badges']
     ],
     'available': [
       ['Ingress', 'Global HTTP(S) Load Balancer'],

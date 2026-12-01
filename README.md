@@ -47,9 +47,9 @@
 
 <div align="center">
 
-| 🏆 **2× #1** | ☁️ **50+** | 🧑‍💻 **80+** | 🩺 **3 live** | 🗂️ **28** |
+| 🏆 **2× #1** | ☁️ **68** | 🧑‍💻 **80+** | 🩺 **3 live** | 🗂️ **28** |
 |:---:|:---:|:---:|:---:|:---:|
-| VTU University Rank<br/><sub>Code360 leaderboard</sub> | GCP Skill Badges<br/><sub>GKE · Load Balancing · Spanner · Pub/Sub</sub> | GitHub Repositories<br/><sub>web apps, ML models, CLI tools</sub> | Healthcare AI Systems<br/><sub>COPD · AyuDost · MediQ</sub> | Curated Projects<br/><sub>cloud · AI · web · design</sub> |
+| VTU University Rank<br/><sub>Code360 leaderboard</sub> | Cloud Arcade Badges (Gold League)<br/><sub>GKE · Load Balancing · Spanner · Pub/Sub</sub> | GitHub Repositories<br/><sub>web apps, ML models, CLI tools</sub> | Healthcare AI Systems<br/><sub>COPD · AyuDost · MediQ</sub> | Curated Projects<br/><sub>cloud · AI · web · design</sub> |
 
 </div>
 
@@ -103,7 +103,7 @@ A taste of the **28** projects on the site. Each card below is a real screenshot
     <td width="50%" valign="top">
       <img src="docs/images/card-copd-detection.webp" alt="COPD Detection project card" /><br />
       <b>🫁 COPD Detection & Severity Classification</b> · <i>Healthcare AI</i><br />
-      Deep-learning screening from respiratory sounds. ICBHI 2017 (920 audio files), 6,898 respiratory cycles, hybrid CNN + Bi-LSTM at &gt;90%.<br />
+      Deep-learning screening from respiratory sounds. ICBHI 2017 (920 audio files), 6,898 respiratory cycles, EfficientNetB0-BiLSTM-Attention screening at 87.73% accuracy (0.93 AUC), ResNet-18 severity grading at 91.58%.<br />
       <a href="copd-detection.html">Project page</a>
     </td>
   </tr>

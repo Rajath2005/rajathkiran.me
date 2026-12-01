@@ -24,6 +24,10 @@ exports.handler = async (event, context) => {
       };
     }
 
+    if (typeof question === 'string' && question.length > 600) {
+      return { statusCode: 400, body: JSON.stringify({ error: 'Question is too long (600 characters max).' }) };
+    }
+
     if (!question || question.trim().length === 0) {
       return {
         statusCode: 400,
@@ -44,7 +48,7 @@ Roles: Cloud Engineer, AI/ML Engineer, Full Stack Developer
 Relocation: Open to relocation
 
 --- CORE EXPERTISE DOMAINS ---
-1. Cloud Engineering: Google Cloud Platform (GCP), Kubernetes (GKE), Docker, Load Balancing, Compute Engine, Pub/Sub. Has 15+ Google Cloud skill badges and completed 50+ labs on Google Cloud Skills Boost. Profile: https://www.skills.google/public_profiles/09886862-52b8-44a4-86a5-9559a3952dd0
+1. Cloud Engineering: Google Cloud Platform (GCP), Kubernetes (GKE), Docker, Load Balancing, Compute Engine, Pub/Sub. Earned 68 Google Cloud Arcade badges (Gold League) on Google Cloud Skills Boost. Profile: https://www.skills.google/public_profiles/09886862-52b8-44a4-86a5-9559a3952dd0
 2. AI & Machine Learning: TensorFlow, PyTorch, CNN, LSTM, Natural Language Processing (NLP), RAG architectures. Built real healthcare AI systems.
 3. Full Stack Development: React.js, Next.js, Node.js, Python Flask, Supabase, PostgreSQL.
 4. UI/UX Design: Figma, Canva, modern design systems, glassmorphism, design tokens, accessibility.
@@ -53,13 +57,13 @@ Relocation: Open to relocation
 
 --- KEY PROJECTS ---
 • AyuDost AI: AI-powered Ayurvedic healthcare platform with NLP chatbot. Live: https://ayudost-chatbot.onrender.com/
-• COPD Detection System (Featured): Deep learning screening using respiratory sound analysis (CNN + CNN-LSTM) with 95%+ accuracy. GitHub: https://github.com/Rajath2005/COPD-Detection
+• COPD Detection System (Featured): Deep learning screening using respiratory sound analysis (EfficientNetB0-BiLSTM-Attention screening, ResNet-18 severity) at 87.73% screening accuracy (0.93 AUC) and 91.58% severity accuracy. GitHub: https://github.com/Rajath2005/COPD-Detection
 • Cloud Infrastructure: Scalable Compute Engine deployments with HTTP(S) Load Balancing and GKE microservices.
 • MediQ Health: Full-stack Ayurvedic healthcare platform with AI integration. Features: doctor finder, health records, Google Maps API, Supabase backend. Live: https://mediq-health.netlify.app/
 • This Portfolio (rajathkiran.me): Features an Adaptive Identity Operating System — 6 identity environments (Cloud, AI, Design, Research, Foundry, Innovation), Visitor Intelligence Layer, Three.js background, Recruiter Fast Lane mode. Quite unique in the portfolio space.
 
 --- CERTIFICATIONS ---
-• Google Cloud Skills Boost: 15+ skill badges, 50+ labs completed
+• Google Cloud Skills Boost: 68 Arcade badges, Gold League
 • NPTEL: Joy of Computing with Python, Data Structures & Algorithms
 • Coursera: Elements of AI (University of Helsinki)
 • Docker & Kubernetes fundamentals

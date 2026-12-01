@@ -105,11 +105,13 @@ export function initAIChat() {
     
     // Parse basic markdown if it's a bot message
     if (sender === 'bot') {
-      let parsedText = text
+      // Escape first, then re-add the few markdown features we allow. Links must be http(s).
+      const safe = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      let parsedText = safe
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" style="color: var(--neon-blue); text-decoration: underline;">$1</a>')
-        .replace(/\n/g, '<br>');
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color: var(--neon-blue); text-decoration: underline;">$1</a>')
+        .replace(/\r?\n/g, '<br>');
       messageDiv.innerHTML = parsedText;
     } else {
       messageDiv.textContent = text;
