@@ -222,3 +222,18 @@ main > .sidebar {
   .sidebar.active .sidebar-info_more { animation: none; }
   .sidebar .info_more-btn ion-icon { transition: none; }
 }
+
+/* Small phones (360px and below): keep the bottom nav on one row and let the role pill show in full. */
+@media (max-width: 420px) {
+  .navbar-list { flex-wrap: nowrap !important; }
+  .navbar-link { padding: 8px 8px !important; font-size: 12px !important; white-space: nowrap !important; }
+  .sidebar .info-content { min-width: 0; }
+  .sidebar .info-content .article-title { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px !important; padding: 2px 8px !important; }
+  .sidebar .info-content .article-title #changing-text { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 340px) {
+  .navbar-link { padding: 8px 3px !important; font-size: 10.5px !important; }
+  .navbar-list { gap: 0 !important; }
+  .navbar { width: calc(100% - 12px) !important; }
+  .sidebar-info { column-gap: 8px !important; }
+}

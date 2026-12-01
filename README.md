@@ -14,12 +14,12 @@
 <br />
 
 [![Live site](https://img.shields.io/badge/▶_LIVE_SITE-rajathkiran.me-6c5ce7?style=for-the-badge&labelColor=111827)](https://rajathkiran.me)
-[![Open to internships](https://img.shields.io/badge/OPEN_TO-2026_INTERNSHIPS-2ecc71?style=for-the-badge&labelColor=111827)](https://rajathkiran.me)
+[![Open to internships](https://img.shields.io/badge/OPEN_TO-INTERNSHIPS-2ecc71?style=for-the-badge&labelColor=111827)](https://rajathkiran.me)
 [![Ask my AI](https://img.shields.io/badge/ASK-MY_AI_CLONE-fd79a8?style=for-the-badge&labelColor=111827)](https://rajathkiran.me)
 
 ![Cloud Engineer](https://img.shields.io/badge/Cloud-GCP_·_GKE_·_Docker-4285F4?style=flat-square&logo=googlecloud&logoColor=white)
-![AI/ML](https://img.shields.io/badge/AI%2FML-PyTorch_·_TensorFlow_·_RAG-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
-![Full-stack](https://img.shields.io/badge/Full--stack-React_·_Node_·_Supabase-61DAFB?style=flat-square&logo=react&logoColor=111827)
+![AI/ML](https://img.shields.io/badge/AI%2FML-PyTorch_·_RAG_·_Audio_ML-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![Full-stack](https://img.shields.io/badge/Full--stack-React_·_Node_·_MySQL-61DAFB?style=flat-square&logo=react&logoColor=111827)
 ![Netlify](https://img.shields.io/badge/Deployed_on-Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
@@ -69,7 +69,7 @@
     <td width="50%"><img src="docs/images/live-ai-chat.webp" alt="Ask Rajath AI chat answering a question live" /><br /><sub><b>🤖 Ask my AI clone</b>: a real Gemini-powered assistant that knows my work</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/live-resume.webp" alt="Resume page" /><br /><sub><b>📄 Resume</b>: experience, flagship engineering, downloadable PDF</sub></td>
+    <td width="50%"><img src="docs/images/live-resume.webp" alt="Resume page" /><br /><sub><b>📄 Resume</b>: an annotated CV, a pen-drawn career trail and a skills map, plus the PDF</sub></td>
     <td width="50%"><img src="docs/images/live-projects-dark.webp" alt="Stacked project cards in dark mode" /><br /><sub><b>🗂️ Projects</b>: a stacked card deck you scroll through</sub></td>
   </tr>
 </table>
