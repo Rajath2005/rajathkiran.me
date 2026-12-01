@@ -8,14 +8,14 @@
   <title>AyuDost AI — Project Case Study | Rajath Kiran A</title>
   
   <meta name="title" content="AyuDost AI — Project Case Study | Rajath Kiran A" />
-  <meta name="description" content="Technical case study of AyuDost AI, an Ayurvedic healthcare platform with an NLP chatbot built using React and Python." />
-  <meta name="keywords" content="AyuDost AI, Healthcare AI, NLP Chatbot, React, Python, Rajath Kiran A" />
+  <meta name="description" content="Technical case study of AyuDost AI, an Ayurvedic healthcare platform with a RAG chatbot built with React, Node.js, Pinecone and Gemini." />
+  <meta name="keywords" content="AyuDost AI, Healthcare AI, RAG Chatbot, React, Node.js, Pinecone, Gemini, Rajath Kiran A" />
   <meta name="robots" content="index, follow" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://rajathkiran.me/ayudost.html" />
   <meta property="og:title" content="AyuDost AI — Project Case Study" />
-  <meta property="og:description" content="Technical case study of AyuDost AI, an Ayurvedic healthcare platform with an NLP chatbot built using React and Python." />
+  <meta property="og:description" content="Technical case study of AyuDost AI, an Ayurvedic healthcare platform with a RAG chatbot built with React, Node.js, Pinecone and Gemini." />
   <meta property="og:image" content="https://rajathkiran.me/assets/images/AyuDost-AI.png" />
 
   <link rel="canonical" href="https://rajathkiran.me/ayudost.html" />
@@ -69,7 +69,7 @@
           <h3 class="h3">What is AyuDost AI?</h3>
           <p>
             <strong>AyuDost AI is an AI-powered Ayurvedic healthcare platform designed to provide accessible, personalized wellness guidance.</strong> 
-            It integrates a natural language processing (NLP) chatbot to evaluate user symptoms and recommend holistic treatments based on traditional Ayurvedic principles, bridging the gap between ancient medicine and modern AI technology.
+            It integrates a retrieval-augmented (RAG) chatbot to answer user questions and recommend holistic treatments based on traditional Ayurvedic principles, bridging the gap between ancient medicine and modern AI technology.
           </p>
 
           <h3 class="h3" style="margin-top: 30px;">Problem Statement</h3>
@@ -79,21 +79,23 @@
 
           <h3 class="h3" style="margin-top: 30px;">Tech Stack</h3>
           <ul style="list-style-type: disc; margin-left: 20px; color: var(--light-gray); margin-bottom: 20px;">
-            <li><strong>Frontend:</strong> React.js, Tailwind CSS</li>
-            <li><strong>Backend:</strong> Node.js, Express</li>
-            <li><strong>AI/ML:</strong> Python, TensorFlow, NLP (Natural Language Processing)</li>
-            <li><strong>Database:</strong> Supabase</li>
-            <li><strong>Deployment:</strong> Render, Netlify</li>
+            <li><strong>Frontend:</strong> React.js, JavaScript</li>
+            <li><strong>Backend:</strong> Node.js, Express.js REST APIs</li>
+            <li><strong>Data:</strong> MySQL, MongoDB (keyword search), Pinecone (vector search)</li>
+            <li><strong>AI:</strong> Gemini for the hallucination check in AyurChat</li>
+            <li><strong>Other:</strong> Google Maps API, Git pull requests, CI/CD</li>
           </ul>
 
           <h3 class="h3" style="margin-top: 30px;">Architecture & Implementation</h3>
           <p>
-            The system employs a microservices-inspired architecture. The frontend, built in React, communicates with a Node.js API gateway. The core conversational intelligence is handled by an isolated Python microservice running a trained NLP model. When a user inputs their symptoms, the Python service tokenizes the input, processes it through the NLP pipeline to identify the relevant Dosha imbalance, and queries the Supabase database for appropriate Ayurvedic remedies.
+            AyurChat, the in-platform chatbot, runs a 10-step RAG pipeline. It combines Pinecone vector search and MongoDB keyword search, then passes the answer through a Gemini hallucination-check stage before it reaches the user.
+            <br><br>
+            The full-stack app around it has Node.js/Express REST APIs, MySQL, authentication, appointment booking and Google Maps integration. It is managed through Git pull requests and CI/CD.
           </p>
 
           <h3 class="h3" style="margin-top: 30px;">Results & Impact</h3>
           <p>
-            AyuDost successfully automates initial health consultations with high accuracy in intent recognition. The platform provides sub-second response times for symptom analysis and has been deployed successfully to a live environment, demonstrating full-stack engineering and machine learning deployment capabilities.
+            AyuDost is deployed and used by 20+ users.
           </p>
 
           <div style="margin-top: 40px; display: flex; gap: 15px;">
