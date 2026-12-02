@@ -1023,7 +1023,7 @@ function injectHandwrittenFooter() {
     const footer = document.createElement('section');
     footer.className = 'craft-footer-cta';
     footer.innerHTML = `
-      <span class="craft-footer-eyebrow">WHAT ARE YOU WAITING FOR? · ${(window.RK_NOW && window.RK_NOW.year) || new Date().getFullYear()} INTERNSHIPS</span>
+      <span class="craft-footer-eyebrow">Open to ${(window.RK_NOW && window.RK_NOW.year) || new Date().getFullYear()} internships</span>
       <h3 class="craft-footer-handwritten">Have something you're<br>trying to build?</h3>
       <div class="craft-footer-row">
         <div class="craft-black-pills">

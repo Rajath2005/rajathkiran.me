@@ -3556,3 +3556,23 @@ section.projects .project-source-link { color: var(--accent-text, #5446d6) !impo
   letter-spacing: 0.01em !important;
 }
 .ai-quick-label { font-size: 12px; }
+
+/* Experience: two readable note cards. No avatar, no clamped text, no modal. */
+.testimonials-list { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px !important; overflow: visible !important; padding: 8px 0 !important; margin: 0 !important; }
+.testimonials-item { min-width: 0 !important; max-width: none !important; scroll-snap-align: none; }
+.testimonials-item .content-card { height: 100%; padding: 18px 20px !important; cursor: default !important; pointer-events: none; }
+.testimonials-item .testimonials-item-title { margin: 0 0 4px !important; padding: 0 !important; font-size: 17px !important; }
+.testimonials-item .testimonials-text { display: block !important; -webkit-line-clamp: unset !important; max-height: none !important; overflow: visible !important; color: var(--ink-secondary) !important; font-size: 14px; line-height: 1.65; }
+.testimonials-item .testimonials-text > p { margin: 0; }
+.testimonials-item .testimonials-text br { display: none; }
+.testimonials-item .testimonials-text > p::after { content: none; }
+.exp-org { display: block; margin-bottom: 8px; color: var(--accent-text, var(--accent-purple)); font-weight: 700; font-size: 13px; }
+.exp-org + * { margin-top: 0; }
+
+/* Contact form status line */
+.form-status { margin: 12px 0 0; min-height: 1.4em; font-size: 14px; font-weight: 600; color: var(--ink-secondary); }
+.form-status[data-kind="ok"] { color: var(--accent-text, var(--accent-purple)); }
+.form-status[data-kind="error"] { color: #b42318; }
+body[data-theme="dark"] .form-status[data-kind="error"] { color: #ff9b8f; }
+.form-btn:disabled { opacity: .7; cursor: progress; }
+.form-btn { text-transform: none !important; letter-spacing: 0 !important; }

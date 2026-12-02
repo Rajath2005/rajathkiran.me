@@ -851,7 +851,7 @@
                 <h4 class="h4 service-item-title">Full Stack Development</h4>
 
                 <p class="service-item-text">
-                  Building scalable web applications using React, Node.js, and Supabase with a focus on performance.
+                  Full-stack apps with React, Node.js and Express, backed by MySQL, PostgreSQL or MongoDB.
                 </p>
               </div>
 
@@ -883,7 +883,7 @@
                 <h4 class="h4 service-item-title">Cloud & DevOps</h4>
 
                 <p class="service-item-text">
-                  Deploying and managing containerized applications on GCP using GKE, Docker, and Kubernetes.
+                  Docker, Compute Engine with load balancing, and GKE labs on Google Cloud (68 Arcade badges).
                 </p>
               </div>
 
@@ -907,16 +907,11 @@
             <li class="testimonials-item">
               <div class="content-card" data-testimonials-item>
 
-                <figure class="testimonials-avatar-box">
-                  <img src="./assets/images/Rajath.webp" alt="Web Developer" width="60" height="60"
-                    data-testimonials-avatar loading="lazy">
-                </figure>
-
                 <h4 class="h4 testimonials-item-title" data-testimonials-title>Web Developer</h4>
 
                 <div class="testimonials-text" data-testimonials-text>
                   <p>
-                    <strong style="color: var(--white-2);">Company:</strong> Nexara<br><br>
+                    <span class="exp-org">Nexara</span>
                     Contributed to developing multiple websites, including a Plumbing Services Website and an NGO
                     Website. Utilized WordPress, the Divi theme, various plugins, and a local development setup to
                     create visually appealing and functional websites.<br><br>
@@ -930,16 +925,11 @@
             <li class="testimonials-item">
               <div class="content-card" data-testimonials-item>
 
-                <figure class="testimonials-avatar-box">
-                  <img src="./assets/images/Rajath-4.webp" alt="Marketing" width="60" height="60"
-                    data-testimonials-avatar loading="lazy">
-                </figure>
-
                 <h4 class="h4 testimonials-item-title" data-testimonials-title>Marketing</h4>
 
                 <div class="testimonials-text" data-testimonials-text>
                   <p>
-                    <strong style="color: var(--white-2);">Company:</strong> Nexara & Freelance<br><br>
+                    <span class="exp-org">Nexara and freelance</span>
                     Beyond web development, I also explored the marketing domain by creating engaging content for
                     brands. Using Canva, I designed high-quality marketing materials, including Reels for social media
                     and Carousel Posters.<br><br>
@@ -2079,22 +2069,23 @@
 
         <section class="contact-form">
 
-          <h3 class="h3 form-title">Contact Form</h3>
+          <h3 class="h3 form-title">Send a message</h3>
 
           <form action="https://formspree.io/f/xovjllal" method="POST" class="form" data-form>
 
             <div class="input-wrapper">
-              <input type="text" name="fullname" class="form-input" placeholder="Full name" required data-form-input>
+              <input type="text" name="fullname" class="form-input" placeholder="Full name" aria-label="Full name" autocomplete="name" required data-form-input>
 
-              <input type="email" name="email" class="form-input" placeholder="Email address" required data-form-input>
+              <input type="email" name="email" class="form-input" placeholder="Email address" aria-label="Email address" autocomplete="email" required data-form-input>
             </div>
 
-            <textarea name="message" class="form-input" placeholder="Your Message" required data-form-input></textarea>
+            <textarea name="message" class="form-input" placeholder="Your message" aria-label="Your message" minlength="10" required data-form-input></textarea>
 
             <button class="form-btn" type="submit" data-form-btn>
               <ion-icon name="paper-plane"></ion-icon>
-              <span>Send Message</span>
+              <span>Send message</span>
             </button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
 
           </form>
 
@@ -2279,6 +2270,7 @@
   <script src="./assets/js/editorial-craft.js?v=2.0" type="module"></script>
   <script src="./assets/js/command-palette.js?v=1.0" type="module"></script>
   <script src="./assets/js/resume-studio.js?v=1.0" type="module"></script>
+  <script src="./assets/js/contact-form.js" defer></script>
 
   <!--
     - ionicon link
