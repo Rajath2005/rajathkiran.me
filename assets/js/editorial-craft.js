@@ -544,12 +544,7 @@ function enhanceHeroAndProofBento() {
 
     const ctaRow = document.createElement('div');
     ctaRow.className = 'craft-cta-row';
-    const fitBtn = document.createElement('button');
-    fitBtn.type = 'button';
-    fitBtn.className = 'craft-ghost-pill';
-    fitBtn.innerHTML = `<span>Check fit for a role</span>`;
-    fitBtn.addEventListener('click', () => window.RK_FIT && window.RK_FIT.open());
-    ctaRow.append(ctaBtn, askBtn, fitBtn);
+    ctaRow.append(ctaBtn, askBtn);
 
     aboutText.append(lede, ctaRow, story);
 
