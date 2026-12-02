@@ -11,25 +11,25 @@
 
 const CASE_STUDY_DATA = {
   'copd': {
-    eyebrow: 'HEALTHCARE AI · DEEP LEARNING RESEARCH · ICBHI 2017',
+    eyebrow: 'Healthcare AI research on the ICBHI 2017 dataset',
     problem: 'Traditional spirometry for COPD diagnosis requires clinical hardware and trained technicians, delaying early screening in rural and remote clinics. The ICBHI 2017 dataset provides 920 recordings with 6,898 annotated respiratory cycles — enabling a purely acoustic, hardware-free screening approach.',
-    architecture: 'Designed a CNN-LSTM hybrid model for automated COPD binary detection and 4-class GOLD severity grading on 6,898 annotated respiratory cycles. Built an end-to-end audio preprocessing pipeline: 16 kHz resampling, cycle segmentation and 128-band log-Mel spectrograms. Screening reaches 87.73% accuracy (0.93 AUC) and 4-class severity grading reaches 91.58%.',
-    stack: ['Python', 'PyTorch / TensorFlow', 'CNN-LSTM', 'Librosa (MFCC / Mel)', '6,898 Respiratory Cycles', 'ICBHI 2017 Dataset']
+    architecture: 'Built an EfficientNetB0-BiLSTM-Attention model for COPD screening and a ResNet-18 classifier for 4-class GOLD severity, trained on 6,898 annotated respiratory cycles. Built an end-to-end audio preprocessing pipeline: 16 kHz resampling, cycle segmentation and 128-band log-Mel spectrograms. Screening reaches 87.73% accuracy (0.93 AUC) and 4-class severity grading reaches 91.58%.',
+    stack: ['Python', 'PyTorch', 'EfficientNetB0-BiLSTM', 'ResNet-18', 'Librosa (MFCC / Mel)', '6,898 Respiratory Cycles', 'ICBHI 2017 Dataset']
   },
   'mediq': {
-    eyebrow: 'FULL-STACK HEALTHCARE PLATFORM',
+    eyebrow: 'Full-stack healthcare platform',
     problem: 'Patients seeking integrative & Ayurvedic care lack a structured digital platform to track symptoms, consult AI-guided wellness plans, and manage health records.',
     architecture: 'Engineered a full-stack React.js & Supabase platform with PostgreSQL Row-Level Security, real-time symptom analysis workflows, and Gemini AI clinical guidance.',
     stack: ['React.js', 'Supabase', 'PostgreSQL', 'Node.js', 'Gemini AI']
   },
   'ayudost': {
-    eyebrow: 'NLP & 10-STEP RAG CLINICAL ASSISTANT',
+    eyebrow: '10-step RAG clinical assistant',
     problem: 'Generic LLMs hallucinate when asked about classical Ayurvedic formulations, dosages, and prakriti-specific contraindications — requiring a grounded, multi-source retrieval architecture with hallucination checks.',
     architecture: 'Architected a 10-step RAG pipeline combining Pinecone vector search, MongoDB keyword search, and a Gemini hallucination-check stage to power AyurChat. Shipped full-stack production app with Node.js/Express REST APIs, PostgreSQL/Supabase, appointment booking, and CI/CD; maintaining an open-source repo with 20+ contributors.',
     stack: ['React.js', 'Node.js & Express', 'Pinecone Vector DB', 'MongoDB', 'Gemini AI (Hallucination Check)', 'Supabase PostgreSQL', 'Docker & CI/CD']
   },
   'cloud': {
-    eyebrow: 'GOOGLE CLOUD INFRASTRUCTURE & KUBERNETES',
+    eyebrow: 'Google Cloud infrastructure labs',
     problem: 'Single-VM deployments suffer from downtime during traffic spikes and lack automated container orchestration or distributed SQL consistency.',
     architecture: 'Architected multi-VM Compute Engine clusters behind Global HTTP(S) Load Balancers, auto-scaling microservices on GKE, Pub/Sub event buses, and Cloud Spanner SQL.',
     stack: ['Google Cloud (GCP)', 'Kubernetes (GKE)', 'Docker', 'HTTP(S) LB', 'Cloud Spanner']
@@ -680,7 +680,7 @@ function upgradeProjectFallbackToCaseStudy() {
         <div class="cs-sheet-links">
           ${sourceUrl ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="craft-ghost-pill"><span>Source ↗</span></a>` : ''}
           <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="craft-cta-pill">
-            <span>Open Live Project</span><span>↗</span>
+            <span>Open live project</span><span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
@@ -693,11 +693,11 @@ function upgradeProjectFallbackToCaseStudy() {
       <div class="cs-sheet-grid ${cs.problem ? '' : 'cs-sheet-grid--single'}">
         ${cs.problem ? `
           <div class="cs-sheet-block">
-            <span class="cs-block-label">01 // Problem &amp; Context</span>
+            <span class="cs-block-label">Problem and context</span>
             <p class="cs-block-text">${esc(cs.problem)}</p>
           </div>` : ''}
         <div class="cs-sheet-block">
-          <span class="cs-block-label">${cs.problem ? '02 // Architecture &amp; Execution' : '01 // What it is'}</span>
+          <span class="cs-block-label">${cs.problem ? 'Architecture and execution' : 'What it is'}</span>
           <p class="cs-block-text">${esc(cs.architecture)}</p>
         </div>
       </div>
@@ -716,6 +716,7 @@ function upgradeProjectFallbackToCaseStudy() {
         </button>
       </nav>
     `;
+    window.dispatchEvent(new CustomEvent('rk:sheet', { detail: { title } }));
   }
 
   function step(delta) {
@@ -1119,7 +1120,7 @@ function upgradeResumeToExecutiveDossier() {
           </ul>
           <div class="ledger-tags">
             <span class="ledger-tag">Python</span>
-            <span class="ledger-tag">PyTorch / TensorFlow</span>
+            <span class="ledger-tag">PyTorch</span>
             <span class="ledger-tag">Librosa</span>
             <span class="ledger-tag">CNN-LSTM</span>
           </div>
@@ -1272,7 +1273,6 @@ function upgradeResumeToExecutiveDossier() {
           <div class="skill-domain-title">Artificial Intelligence & Audio ML</div>
           <div class="skill-chip-cloud">
             <span class="skill-matrix-chip">PyTorch</span>
-            <span class="skill-matrix-chip">TensorFlow</span>
             <span class="skill-matrix-chip">CNN-LSTM Architectures</span>
             <span class="skill-matrix-chip">Librosa (MFCC / Mel)</span>
             <span class="skill-matrix-chip">10-Step RAG Pipelines</span>
@@ -1380,7 +1380,6 @@ function upgradeResumeToExecutiveDossier() {
     'C / C++': 'Used in: 2× VTU Rank #1 on Code360 Leaderboard & QSpiders Data Structures Certification.',
     'Data Structures & Algorithms': 'Proof: 2× VTU University Topper on Code360, 50+ LeetCode solved, IEEE I2 Connect Winner.',
     'PyTorch': 'Used in: COPD Detection & 4-Class GOLD Severity Grading model on the ICBHI 2017 dataset (87.73% screening accuracy, 91.58% severity accuracy).',
-    'TensorFlow': 'Used in: Deep learning acoustic spectrogram classification & ML Lab.',
     'CNN-LSTM Architectures': 'Used in: VTU Major Research — Hybrid spatial-temporal respiratory auscultation classifier.',
     'Librosa (MFCC / Mel)': 'Used in: Automated 22,050 Hz audio resampling, 128-band Mel-spectrograms & 40-coeff MFCC pipeline.',
     '10-Step RAG Pipelines': 'Used in: AyuDost AyurChat — combining Pinecone vector search, MongoDB keyword search & Gemini hallucination check.',
