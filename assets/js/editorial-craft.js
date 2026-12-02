@@ -259,7 +259,7 @@ function initGurjotCursor() {
     { selector: '.theme-pill-btn', label: 'Switch theme' },
 
     // About page
-    { selector: '.avatar-box', label: 'Hello 👋' },
+    { selector: '.avatar-box', label: 'Say hello' },
     { selector: '.craft-cta-pill', label: 'Explore ↗' },
     { selector: '.craft-proof-card', label: 'Verify proof ↗' },
     { selector: '.open-to-work-badge', label: 'Available ' + ((window.RK_NOW && window.RK_NOW.year) || new Date().getFullYear()) },
@@ -290,8 +290,8 @@ function initGurjotCursor() {
     { selector: '.certificate-item', label: 'View credential ↗' },
 
     // Contact
-    { selector: '.contact-link[href^="mailto:"]', label: 'Copy email 📋' },
-    { selector: '.craft-footer-cta', label: "Let's talk 👋" },
+    { selector: '.contact-link[href^="mailto:"]', label: 'Copy email' },
+    { selector: '.craft-footer-cta', label: "Let's talk" },
     { selector: '.social-link, .craft-black-pill', label: 'Visit ↗' },
     { selector: '.contact-form, .form-btn', label: 'Send message' },
 
@@ -301,14 +301,14 @@ function initGurjotCursor() {
     // Identity bar, palette, hero extras, case-study sheet
     { selector: '.info_more-btn', label: 'Contacts' },
     { selector: '.craft-pal-trigger', label: 'Search ⌘K' },
-    { selector: '.craft-cta-row .craft-ghost-pill', label: 'Ask AI 🤖' },
+    { selector: '.craft-cta-row .craft-ghost-pill', label: 'Ask a question' },
     { selector: '.cs-sheet-links .craft-ghost-pill', label: 'View source ↗' },
     { selector: '.cs-nav-btn', label: 'Flip ↔' },
     { selector: '.craft-story summary', label: 'Read more' },
-    { selector: '.craft-hint-note', label: 'Drag me ✋' },
+    { selector: '.craft-hint-note', label: 'Drag me' },
 
     // AI Chat
-    { selector: '#ai-chat-btn', label: 'Ask AI 🤖' },
+    { selector: '#ai-chat-btn', label: 'Ask a question' },
 
     // Generic interactive
     { selector: 'button, a', label: '' }, // hover effect without label
@@ -516,7 +516,7 @@ function enhanceHeroAndProofBento() {
     ctaBtn.id = 'craft-hero-cta';
     ctaBtn.type = 'button';
     ctaBtn.className = 'craft-cta-pill';
-    ctaBtn.innerHTML = `<span>Explore Curated Work</span> <span>→</span>`;
+    ctaBtn.innerHTML = `<span>See my projects</span>`;
     ctaBtn.addEventListener('click', () => {
       document.querySelectorAll('[data-nav-link]').forEach((nav) => {
         if (nav.textContent.trim().toLowerCase() === 'projects') nav.click();
@@ -526,7 +526,7 @@ function enhanceHeroAndProofBento() {
     const askBtn = document.createElement('button');
     askBtn.type = 'button';
     askBtn.className = 'craft-ghost-pill';
-    askBtn.innerHTML = `<span>Ask my AI clone</span>`;
+    askBtn.innerHTML = `<span>Ask about Rajath</span>`;
     askBtn.addEventListener('click', () => document.getElementById('ai-chat-btn')?.click());
 
     // Fold the long bio into a disclosure: still in the DOM for SEO and agents.
@@ -564,7 +564,7 @@ function enhanceHeroAndProofBento() {
       'Open to ' + ((window.RK_NOW && window.RK_NOW.year) || new Date().getFullYear()) + ' Internships'
     ];
     const repeated = [...items, ...items]
-      .map((txt) => `<span>${txt}</span><span class="craft-marquee-dot">✦</span>`)
+      .map((txt) => `<span>${txt}</span><span class="craft-marquee-dot" aria-hidden="true">/</span>`)
       .join('');
     marquee.innerHTML = `<div class="craft-marquee-track">${repeated}</div>`;
     aboutText.insertAdjacentElement('afterend', marquee);
@@ -575,25 +575,25 @@ function enhanceHeroAndProofBento() {
     bento.className = 'craft-proof-bento';
     bento.innerHTML = `
       <a href="https://www.naukri.com/code360/profile/rajathajeru" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>DSA & LOGIC</span><span>↗</span></div>
+        <div class="craft-proof-top"><span>DSA and logic</span><span aria-hidden="true">↗</span></div>
         <div class="craft-proof-value">2× #1</div>
         <div class="craft-proof-label">VTU University Rank</div>
         <div class="craft-proof-sub">Code360 Leaderboard & 170+ LeetCode solved</div>
       </a>
       <a href="https://www.skills.google/public_profiles/09886862-52b8-44a4-86a5-9559a3952dd0" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>GOOGLE CLOUD</span><span>↗</span></div>
+        <div class="craft-proof-top"><span>Google Cloud</span><span aria-hidden="true">↗</span></div>
         <div class="craft-proof-value">68</div>
         <div class="craft-proof-label">Google Cloud Arcade Badges</div>
         <div class="craft-proof-sub">GKE, HTTP(S) Load Balancing, Spanner & Pub/Sub</div>
       </a>
       <a href="https://github.com/Rajath2005" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>OPEN SOURCE</span><span>↗</span></div>
+        <div class="craft-proof-top"><span>Open source</span><span aria-hidden="true">↗</span></div>
         <div class="craft-proof-value">80+</div>
         <div class="craft-proof-label">GitHub Repositories</div>
         <div class="craft-proof-sub">Production web apps, ML models & CLI tools</div>
       </a>
       <a href="https://shwasa.vercel.app/" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>FLAGSHIP AI</span><span>↗</span></div>
+        <div class="craft-proof-top"><span>Healthcare AI</span><span aria-hidden="true">↗</span></div>
         <div class="craft-proof-value">3 Live</div>
         <div class="craft-proof-label">Healthcare AI Systems</div>
         <div class="craft-proof-sub">SHWASA (COPD), AyuDost RAG & MediQ Platform</div>
@@ -965,7 +965,7 @@ function initCopyEmailAndLiveClock() {
     toast = document.createElement('div');
     toast.id = 'craft-copy-toast';
     toast.className = 'craft-copy-toast';
-    toast.textContent = '✓ Copied rajathajeru@gmail.com to clipboard';
+    toast.textContent = 'Copied rajathajeru@gmail.com';
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-hidden', 'true');
     document.body.appendChild(toast);
@@ -1320,28 +1320,28 @@ function upgradeResumeToExecutiveDossier() {
     honours.className = 'craft-honours-grid';
     honours.innerHTML = `
       <div class="honour-badge-card">
-        <span class="honour-icon">🏆</span>
+        <span class="honour-icon" aria-hidden="true"><ion-icon name="trophy-outline"></ion-icon></span>
         <div>
           <div class="honour-title">IEEE I2 CONNECT-2K24 & Aura 2K24 Winner</div>
           <div class="honour-sub">First-place national/inter-collegiate technical competition winner.</div>
         </div>
       </div>
       <div class="honour-badge-card">
-        <span class="honour-icon">🥇</span>
+        <span class="honour-icon" aria-hidden="true"><ion-icon name="medal-outline"></ion-icon></span>
         <div>
           <div class="honour-title">2× VTU University Topper (Code360)</div>
           <div class="honour-sub">Ranked #1 across VTU leaderboard in Data Structures & Algorithms.</div>
         </div>
       </div>
       <div class="honour-badge-card">
-        <span class="honour-icon">🚀</span>
+        <span class="honour-icon" aria-hidden="true"><ion-icon name="flag-outline"></ion-icon></span>
         <div>
           <div class="honour-title">ISRO National Hackathon 2K26 & MLH</div>
           <div class="honour-sub">National-level hackathon builder + Google 5-Day AI Agents Intensive.</div>
         </div>
       </div>
       <div class="honour-badge-card">
-        <span class="honour-icon">🎓</span>
+        <span class="honour-icon" aria-hidden="true"><ion-icon name="school-outline"></ion-icon></span>
         <div>
           <div class="honour-title">NPTEL IIT Madras — Python (78% Score)</div>
           <div class="honour-sub">12-Week Certified Course + QSpiders C, Data Structures & Java.</div>
@@ -1403,7 +1403,7 @@ function upgradeResumeToExecutiveDossier() {
       xrayBar.className = 'skill-xray-inspector';
       xrayBar.innerHTML = `
         <div>
-          <span class="xray-skill-badge" id="xray-skill-name">💡 Interactive Stack</span>
+          <span class="xray-skill-badge" id="xray-skill-name">Skill notes</span>
           <span id="xray-skill-proof" style="margin-left:8px;">Hover or click any skill chip above to inspect how I use it in production projects.</span>
         </div>
       `;
@@ -1462,7 +1462,7 @@ function mountHeroBuilderDeck() {
         <img src="assets/images/COPD-Project.webp" alt="SHWASA COPD AI" loading="eager">
       </div>
       <div>
-        <span class="deck-card-tag">★ VTU MAJOR RESEARCH · 2026</span>
+        <span class="deck-card-tag">VTU major project</span>
         <div class="deck-card-title">SHWASA — COPD CNN-LSTM (6,898 Cycles)</div>
       </div>
       <div class="deck-card-foot">
@@ -1476,7 +1476,7 @@ function mountHeroBuilderDeck() {
         <img src="assets/images/AyuDost-AI.webp" alt="AyuDost 10-Step RAG" loading="lazy">
       </div>
       <div>
-        <span class="deck-card-tag">★ PRODUCTION AI · 20+ CONTRIBUTORS</span>
+        <span class="deck-card-tag">Production app, 20+ contributors</span>
         <div class="deck-card-title">AyuDost — 10-Step Pinecone + Gemini RAG</div>
       </div>
       <div class="deck-card-foot">
@@ -1490,7 +1490,7 @@ function mountHeroBuilderDeck() {
         <img src="assets/images/gke.webp" alt="Google Cloud GKE" loading="lazy">
       </div>
       <div>
-        <span class="deck-card-tag">★ 68 GCP BADGES · GOLD LEAGUE</span>
+        <span class="deck-card-tag">68 Google Cloud badges, Gold League</span>
         <div class="deck-card-title">GKE Microservices & Cloud Intelligence</div>
       </div>
       <div class="deck-card-foot">
@@ -1518,11 +1518,11 @@ function mountHeroBuilderDeck() {
 // ============================================================================
 function decorateHeroProjectBadges() {
   const badgeMap = {
-    'copd': '★ HERO RESEARCH',
-    'shwasa': '★ HERO RESEARCH',
-    'ayudost': '★ HERO PROJECT',
-    'mediq': '★ PRODUCTION APP',
-    'gke': '★ CLOUD INFRASTRUCTURE'
+    'copd': 'Research',
+    'shwasa': 'Research',
+    'ayudost': 'Live product',
+    'mediq': 'Production app',
+    'gke': 'Cloud lab'
   };
 
   document.querySelectorAll('section.projects .project-item').forEach((item) => {
@@ -1534,7 +1534,7 @@ function decorateHeroProjectBadges() {
     if (matchedKey) {
       const badge = document.createElement('div');
       badge.className = 'craft-hero-proj-badge';
-      badge.innerHTML = `<span class="star">★</span><span>${badgeMap[matchedKey].replace('★ ', '')}</span>`;
+      badge.innerHTML = `<span>${badgeMap[matchedKey]}</span>`;
       imgWrap.appendChild(badge);
     }
   });
@@ -1686,13 +1686,13 @@ function initProjectCardSpecFlip() {
     const toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
     toggleBtn.className = 'proj-spec-toggle-btn';
-    toggleBtn.textContent = '⚡ Specs';
+    toggleBtn.textContent = 'Specs';
 
     toggleBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       const isOpen = imgWrap.classList.toggle('specs-open');
-      toggleBtn.textContent = isOpen ? '🖼️ Preview' : '⚡ Specs';
+      toggleBtn.textContent = isOpen ? 'Preview' : 'Specs';
     });
 
     imgWrap.appendChild(backplate);

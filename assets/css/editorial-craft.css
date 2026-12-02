@@ -2201,6 +2201,8 @@ section.projects .project-item:nth-child(4n+4)>a {
 }
 
 .honour-icon {
+  display: inline-flex;
+  color: var(--accent-purple);
   font-size: 22px;
   line-height: 1;
 }
@@ -2826,9 +2828,7 @@ article.contact>header .article-title {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     font-weight: 700;
-    color: var(--accent-purple);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
+    color: var(--accent-text, var(--accent-purple));
   }
 
   .deck-card-title {
@@ -3547,3 +3547,12 @@ section.projects .project-item.active > a[data-project-url]:focus-visible::after
 
 /* Contrast: source links sit on tinted cards, so use the darker accent text token. */
 section.projects .project-source-link { color: var(--accent-text, #5446d6) !important; }
+
+/* Labels read as sentences, not shouted eyebrows. Only the hand-stamp stays capitalised. */
+.contact-label, .craft-marquee-track, .project-category, .project-source-link, .craft-footer-eyebrow,
+.craft-proof-top, .cs-sheet-eyebrow, .cs-block-label, .dossier-eyebrow, .skill-domain-header,
+.craft-story summary, .craft-hero-proj-badge, .ai-quick-label {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+.ai-quick-label { font-size: 12px; }

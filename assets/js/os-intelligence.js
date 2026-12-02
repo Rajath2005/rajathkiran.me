@@ -125,8 +125,8 @@ const showEasterEggHint = () => {
     toast.innerHTML = `
         <div class="easter-toast-icon"><ion-icon name="terminal-outline"></ion-icon></div>
         <div class="easter-toast-content">
-            <p class="easter-toast-title">System Alert</p>
-            <p class="easter-toast-msg">\u{1F3AF} You seem curious.<br><br>Try typing <code>rajath2005</code> on your keyboard to unlock kernel access.</p>
+            <p class="easter-toast-title">Hidden terminal</p>
+            <p class="easter-toast-msg">Type <code>rajath2005</code> anywhere on the page to open the terminal.</p>
         </div>
         <button class="easter-toast-close" aria-label="Close"><ion-icon name="close-outline"></ion-icon></button>
     `;

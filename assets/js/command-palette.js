@@ -67,7 +67,7 @@ function buildItems() {
   const themeBtn = (mode) => document.querySelector(`[data-set-theme="${mode}"]`);
   const dark = () => document.body.getAttribute('data-theme') === 'dark';
   out.push(
-    { group: 'Actions', label: 'Ask my AI clone', hint: '⇧A', icon: 'chatbubbles-outline', keywords: 'chat assistant gemini',
+    { group: 'Actions', label: 'Ask about Rajath', hint: '⇧A', icon: 'chatbubbles-outline', keywords: 'chat assistant gemini',
       run: () => document.getElementById('ai-chat-btn')?.click() },
     { group: 'Actions', label: 'Toggle light / dark', hint: 'Theme', icon: 'contrast-outline', keywords: 'theme mode',
       run: () => themeBtn(dark() ? 'light' : 'dark')?.click() },

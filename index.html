@@ -12,7 +12,7 @@
   <meta name="description"
     content="Rajath Kiran A — Software Engineer and CS student at VCET building full-stack React applications, AI/ML healthcare systems, cloud infrastructure, and thoughtful UI/UX experiences." />
   <meta name="keywords"
-    content="Rajath Kiran A, Rajath2005, AyuDost, COPD Detection, AI developer, React developer, Supabase, NLP, CNN LSTM, Google Cloud, VCET, Mangalore developer, full stack developer Karnataka" />
+    content="Rajath Kiran A, Rajath2005, AyuDost, COPD Detection, AI developer, React developer, RAG, PyTorch, Google Cloud, VCET, Mangalore developer, full stack developer Karnataka" />
   <meta name="author" content="Rajath Kiran A" />
   <meta name="robots" content="index, follow" />
 
@@ -148,7 +148,7 @@
           "applicationCategory": "HealthcareApplication",
           "operatingSystem": "Web",
           "url": "https://ayudost-chatbot.onrender.com/",
-          "description": "AI-powered Ayurvedic support chatbot with NLP-driven disease prediction, personalized health recommendations, and RAG-based knowledge retrieval.",
+          "description": "Ayurvedic support chatbot that answers from a 10-step RAG pipeline (Pinecone, MongoDB, Gemini).",
           "author": {"@type": "Person","name": "Rajath Kiran A"},
           "applicationSubCategory": "AI Assistant",
           "programmingLanguage": "Python, JavaScript"
@@ -256,7 +256,7 @@
         "name": "What is Rajath Kiran's primary tech stack?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "His core expertise includes Google Cloud Platform (GCP), React.js, Python, TensorFlow, PyTorch, Node.js, and Supabase."
+          "text": "His core expertise includes Google Cloud Platform (GCP), React.js, Node.js, Python, and PyTorch."
         }
       },
       {
@@ -272,7 +272,7 @@
         "name": "What is AyuDost AI?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "AyuDost AI is an AI-powered Ayurvedic healthcare platform built by Rajath Kiran A that features an NLP chatbot, disease prediction using Ayurvedic principles, personalized health recommendations, and RAG-based knowledge retrieval. Built with React, Node.js, Python, and TensorFlow."
+          "text": "AyuDost AI is an Ayurvedic healthcare platform built by Rajath Kiran A. Its chatbot answers from a 10-step RAG pipeline using Pinecone, MongoDB and Gemini. Built with React, Node.js and Express."
         }
       },
       {
@@ -596,9 +596,9 @@
 
 
   <!-- Floating AI Chat Button -->
-  <button id="ai-chat-btn" class="ai-chat-fab" aria-label="Open AI Assistant" title="Ask Rajath AI (⇧A)">
+  <button id="ai-chat-btn" class="ai-chat-fab" aria-label="Ask about Rajath" title="Ask about Rajath (Shift+A)">
     <ion-icon name="chatbubbles-outline"></ion-icon>
-    <span class="ai-fab-badge">AI</span>
+    <span class="ai-fab-badge">Rajath</span>
   </button>
 
 
@@ -791,13 +791,13 @@
 
           <p>
             As a <strong>Software Engineer</strong>, I work with React.js, Node.js, Python, REST APIs, and databases to
-            create full-stack applications; TensorFlow, PyTorch, CNN/LSTM, NLP, and RAG systems to explore AI/ML; and
+            create full-stack applications; PyTorch, audio signal processing, and RAG pipelines for AI/ML; and
             GCP, GKE, Docker, and load balancing to build dependable cloud infrastructure. I also care about
             <strong>UI/UX design</strong>, accessibility, and creating experiences that are clear and useful.
           </p>
 
           <p>
-            My work includes <strong>AyuDost AI</strong>, an NLP-powered Ayurvedic chatbot with RAG architecture, and
+            My work includes <strong>AyuDost AI</strong>, an Ayurvedic chatbot with a 10-step RAG pipeline, and
             <strong>COPD Detection</strong>, an ongoing deep-learning research project for respiratory sound
             classification. With <strong>80+ repositories</strong> on GitHub and <strong>170+ LeetCode problems</strong>
             solved, I am continuously learning and building as a versatile <strong>Software Engineer</strong>.
@@ -867,7 +867,7 @@
                 <h4 class="h4 service-item-title">AI & Machine Learning</h4>
 
                 <p class="service-item-text">
-                  Developing intelligent systems using TensorFlow and NLP, focusing on healthcare and automation.
+                  Building machine learning and RAG systems for healthcare and voice tools.
                 </p>
               </div>
 
@@ -1197,7 +1197,7 @@
                   <div class="panel-content">
                     <h4 class="h2">Innovating & Growing</h4>
                     <p class="panel-text">Third Year. Leading <b>AyuDost</b> (formerly MediQ). Expertise in <b>AI/ML,
-                        RAG models, and NLP chatbots</b>. Advancing in UI/UX.</p>
+                        RAG pipelines, and voice assistants</b>. Advancing in UI/UX.</p>
                   </div>
                 </div>
 
@@ -1535,7 +1535,7 @@
                 <div class="project-content">
                   <h3 class="project-title">AyuDost AI</h3>
                   <p class="project-category">Application • AI Assistant</p>
-                  <p class="project-desc">AI-powered Ayurvedic support chatbot and guidance assistant.</p>
+                  <p class="project-desc">Ayurvedic support chatbot that answers from a RAG pipeline.</p>
                 </div>
               </a>
             </li>
@@ -2126,7 +2126,7 @@
                 </div>
               </button>
               <div class="faq-content">
-                <p>My core expertise includes <strong>Google Cloud Platform (GCP)</strong> for infrastructure, <strong>React.js & Node.js</strong> for full-stack applications, and <strong>Python, TensorFlow & PyTorch</strong> for AI/ML.</p>
+                <p>My core expertise includes <strong>Google Cloud Platform (GCP)</strong> for infrastructure, <strong>React.js & Node.js</strong> for full-stack applications, and <strong>Python & PyTorch</strong> for AI/ML.</p>
               </div>
             </div>
 
@@ -2197,14 +2197,14 @@
   </div>
 
   <!-- AI Chat Panel (button is now inside command-dock) -->
-  <div id="ai-chat-panel" class="ai-chat-panel" role="dialog" aria-label="Rajath AI Assistant">
+  <div id="ai-chat-panel" class="ai-chat-panel" role="dialog" aria-label="Ask about Rajath">
     <div class="ai-chat-header">
       <div class="ai-chat-title">
         <div class="ai-status-dot"></div>
         <ion-icon name="sparkles-outline"></ion-icon>
         <div>
-          <span class="ai-title-name">Ask Rajath AI</span>
-          <span class="ai-title-sub">Powered by Gemini</span>
+          <span class="ai-title-name">Ask about Rajath</span>
+          <span class="ai-title-sub">Answers from his resume and projects</span>
         </div>
       </div>
       <button id="ai-chat-close" class="ai-chat-close" aria-label="Close chat">
@@ -2213,21 +2213,20 @@
     </div>
     <div id="ai-chat-messages" class="ai-chat-messages">
       <div class="ai-message bot">
-        👋 Hi! I'm Rajath's AI assistant. I know everything about his skills, projects, certifications, and experience.
-        What would you like to know?
+        This is an automated assistant. It answers from Rajath's resume and project pages and can miss details. For anything important, email him.
       </div>
       <div class="ai-quick-prompts">
         <p class="ai-quick-label">Try asking:</p>
         <div class="ai-chips">
-          <button class="ai-chip" data-prompt="What are Rajath's GCP cloud skills?">☁️ Cloud Skills</button>
-          <button class="ai-chip" data-prompt="Tell me about Rajath's AI and ML projects">🧠 AI Projects</button>
-          <button class="ai-chip" data-prompt="What certifications does Rajath have?">🎓 Certifications</button>
-          <button class="ai-chip" data-prompt="Is Rajath open to internships?">💼 Availability</button>
+          <button class="ai-chip" data-prompt="What are Rajath's GCP cloud skills?">Cloud skills</button>
+          <button class="ai-chip" data-prompt="Tell me about Rajath's AI and ML projects">AI projects</button>
+          <button class="ai-chip" data-prompt="What certifications does Rajath have?">Certifications</button>
+          <button class="ai-chip" data-prompt="Is Rajath open to internships?">Availability</button>
         </div>
       </div>
     </div>
     <form id="ai-chat-form" class="ai-chat-form">
-      <input type="text" id="ai-chat-input" placeholder="Ask anything about Rajath..." autocomplete="off" required>
+      <input type="text" id="ai-chat-input" placeholder="Ask about his skills or projects" autocomplete="off" required>
       <button type="submit" aria-label="Send message">
         <ion-icon name="send-outline"></ion-icon>
       </button>
