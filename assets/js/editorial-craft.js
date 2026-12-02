@@ -120,7 +120,7 @@ function initNotebookRulers() {
 // 1c. CURSOR-REACTIVE GLOW CANVAS (grid dots light up near cursor)
 // ============================================================================
 function initCursorGlowCanvas() {
-  if (window.matchMedia('(max-width: 768px)').matches) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (document.getElementById('cursor-glow-canvas')) return;
 
   const canvas = document.createElement('canvas');
@@ -219,7 +219,7 @@ function initCursorGlowCanvas() {
 // 2. ALWAYS-VISIBLE GURJOT-STYLE CURSOR (Arrow + Context Label)
 // ============================================================================
 function initGurjotCursor() {
-  if (window.matchMedia('(max-width: 768px)').matches) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   // Remove old pill cursor if exists
   document.getElementById('craft-pill-cursor')?.remove();
 
@@ -1603,7 +1603,7 @@ function initSpringSlidingPills() {
 // 2. TACTILE MAGNETIC BUTTON PHYSICS (Desktop Cursor Pull)
 // ============================================================================
 function initMagneticButtons() {
-  if (window.matchMedia('(max-width: 768px)').matches) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
   const targets = document.querySelectorAll(
     '.craft-cta-pill, .craft-ghost-pill, .info_more-btn, .craft-black-pill, #ai-chat-btn, #back-to-top, .theme-pill-btn'
