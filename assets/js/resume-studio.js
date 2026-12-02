@@ -202,6 +202,7 @@ const ALSO = [
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const byId = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+window.RK_DATA = { ITEMS, SKILL_GROUPS }; // read by fit-check.js
 const itemsForSkill = (skill) => ITEMS.filter((i) => i.skills?.includes(skill));
 const inLens = (item, lens) => lens === 'all' || item.lens === '*' || item.lens.includes(lens);
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

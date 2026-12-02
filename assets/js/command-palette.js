@@ -93,6 +93,8 @@ function buildItems() {
       run: () => document.querySelector('a.resume-btn[download]')?.click() },
     { group: 'Actions', label: 'View live resume', hint: 'Page', icon: 'eye-outline', keywords: 'cv',
       run: () => { window.location.href = 'resume.html'; } },
+    { group: 'Actions', label: 'Check fit for a role', hint: 'Paste a job', icon: 'layers-outline', keywords: 'job description recruiter match requirements skills',
+      run: () => window.RK_FIT && window.RK_FIT.open() },
     { group: 'Actions', label: 'Copy short summary', hint: 'Text', icon: 'copy-outline', keywords: 'bio intro recruiter paste',
       run: copySummary },
     { group: 'Actions', label: 'Copy email address', hint: EMAIL, icon: 'mail-outline', keywords: 'contact',
