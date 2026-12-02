@@ -4,7 +4,7 @@
  * Designed to complement content without visual clutter in both Dark & Light modes.
  */
 
-import * as THREE from 'https://cdn.skypack.dev/three@0.136.0';
+import * as THREE from '../vendor/three.module.js';
 
 let canvas = document.getElementById('bg-canvas');
 if (!canvas) {
