@@ -97,6 +97,8 @@ function buildItems() {
       run: () => window.RK_TERMINAL && window.RK_TERMINAL.open() },
     { group: 'Play', label: 'Night sky of projects', hint: 'Stars', icon: 'moon-outline', keywords: 'constellation stars',
       run: () => window.RK_SKY && window.RK_SKY.open() },
+    { group: 'Play', label: 'Toggle sounds', hint: 'Audio', icon: 'sparkles-outline', keywords: 'audio mute sound',
+      run: () => window.RK_SOUND && window.RK_SOUND.toggle() },
     { group: 'Play', label: 'Doodle pad', hint: 'Draw', icon: 'sparkles-outline', keywords: 'draw pen paint sketch',
       run: () => window.RK_DOODLE && window.RK_DOODLE.open() },
     { group: 'Actions', label: 'Copy short summary', hint: 'Text', icon: 'copy-outline', keywords: 'bio intro recruiter paste',

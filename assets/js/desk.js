@@ -70,7 +70,7 @@
         it.vy += G * dt; it.vx *= AIR; it.vy *= AIR;
         it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.vr * dt;
         var floor = H - it.a.h - 2, onFloor = false;
-        if (it.y >= floor) { it.y = floor; if (Math.abs(it.vy) > 1.2) it.vy = -it.vy * BOUNCE; else it.vy = 0; it.vx *= FLOOR_FRICTION; it.vr *= FLOOR_FRICTION; onFloor = true; }
+        if (it.y >= floor) { it.y = floor; if (Math.abs(it.vy) > 1.2) { if (Math.abs(it.vy) > 4) window.dispatchEvent(new CustomEvent('rk:thud', { detail: Math.abs(it.vy) })); it.vy = -it.vy * BOUNCE; } else it.vy = 0; it.vx *= FLOOR_FRICTION; it.vr *= FLOOR_FRICTION; onFloor = true; }
         if (it.x < 0) { it.x = 0; it.vx = -it.vx * BOUNCE; }
         if (it.x > W - it.a.w) { it.x = W - it.a.w; it.vx = -it.vx * BOUNCE; }
         if (onFloor && Math.abs(it.vx) < 0.4 && it.vy === 0) {

@@ -19,6 +19,7 @@
 
   var el = function (tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
   var ICON = {
+    sound: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
     terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
     moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
     pencil: '<path d="M17 3l4 4L7 21H3v-4L17 3z"/><path d="M14 6l4 4"/>',
@@ -236,24 +237,39 @@
     var s = el('section', 'rk-drawer');
     s.setAttribute('aria-labelledby', 'rk-drawer-h');
     s.innerHTML = '<div class="rk-drawer-head"><h3 id="rk-drawer-h">The desk drawer</h3>' +
-      '<p>A few small things to play with. <span class="rk-secrets-count"></span>. Press <kbd>`</kbd> anywhere for a terminal.</p></div>' +
+      '<p>A few small things to play with. <span class="rk-secrets-count"></span>.<span class="rk-kbd-hint"> Press <kbd>`</kbd> anywhere for a terminal.</span></p></div>' +
       '<div class="rk-drawer-grid"></div>';
     var grid = s.querySelector('.rk-drawer-grid');
     grid.appendChild(buildScratch());
     [['doodle', 'pencil', 'Doodle pad', 'Draw on a page and save it as a picture.'],
      ['sky', 'moon', 'Night sky', 'Ten projects as stars. Connect them.'],
-     ['terminal', 'terminal', 'Terminal', 'Type help. It works as a shortcut menu too.']].forEach(function (t) {
+     ['terminal', 'terminal', 'Terminal', 'Type help. It works as a shortcut menu too.'],
+     ['sound', 'sound', 'Sounds', 'Page turns, stars and thuds. Off until you turn it on.']].forEach(function (t) {
       var b = el('button', 'rk-tile', '<span class="rk-tile-ico">' + svg(t[1], 26) + '</span><span class="rk-tile-t">' + t[2] + '</span><span class="rk-tile-d">' + t[3] + '</span>');
       b.type = 'button';
       b.addEventListener('click', function () {
         if (t[0] === 'doodle') window.RK_DOODLE.open();
         else if (t[0] === 'sky' && window.RK_SKY) window.RK_SKY.open();
         else if (t[0] === 'terminal' && window.RK_TERMINAL) window.RK_TERMINAL.open();
+        else if (t[0] === 'sound' && window.RK_SOUND) window.RK_SOUND.toggle();
       });
+      if (t[0] === 'sound') { b.setAttribute('data-rk-sound', ''); b.setAttribute('aria-pressed', 'false'); b.querySelector('.rk-tile-t').insertAdjacentHTML('beforeend', ' <span class="rk-sound-state">' + (window.RK_SOUND && window.RK_SOUND.get() ? 'On' : 'Off') + '</span>'); if (window.RK_SOUND && window.RK_SOUND.get()) b.setAttribute('aria-pressed', 'true'); }
       grid.appendChild(b);
     });
     about.appendChild(s);
     refreshCount();
+    mobilePill();
+  }
+  // Phones and tablets have no desk, so give the drawer a visible way in from the hero.
+  function mobilePill() {
+    var tries = 0, iv = setInterval(function () {
+      var row = document.querySelector('.craft-cta-row');
+      if (row && !row.querySelector('.rk-drawer-pill')) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'craft-ghost-pill rk-drawer-pill'; b.innerHTML = '<span>Play with the desk drawer</span>';
+        b.addEventListener('click', function () { var d = document.querySelector('.rk-drawer'); if (d) d.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
+        row.appendChild(b); clearInterval(iv);
+      } else if (++tries > 40) clearInterval(iv);
+    }, 250);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildDrawer); else buildDrawer();
 })();

@@ -60,7 +60,7 @@
       line('Commands:');
       [['whoami', 'who is this'], ['projects', 'list projects'], ['open &lt;name&gt;', 'open a case study, e.g. open ayudost'], ['go &lt;tab&gt;', 'about, resume, projects, blog, contact'],
         ['skills', 'what he works with'], ['contact', 'email and links'], ['theme [light|dark]', 'switch theme'], ['sky', 'open the night sky'],
-        ['doodle', 'open the doodle pad'], ['secrets', 'see what you have found'], ['clear', 'clear the screen'], ['exit', 'close (or press Esc)']].forEach(function (r) {
+        ['doodle', 'open the doodle pad'], ['sound [on|off]', 'small synthesised sounds'], ['secrets', 'see what you have found'], ['clear', 'clear the screen'], ['exit', 'close (or press Esc)']].forEach(function (r) {
         line('<span class="rk-t-k">' + r[0] + '</span><span class="rk-t-d">' + r[1] + '</span>', 'rk-t-row');
       });
       line('<span class="rk-t-dim">A few others are hidden. Tab completes.</span>');
@@ -104,6 +104,11 @@
       var l = window.RK_SECRET ? window.RK_SECRET.list() : [];
       line(l.filter(function (s) { return s.done; }).length + ' of ' + l.length + ' found.');
       l.forEach(function (s) { line((s.done ? '[x] ' : '[ ] ') + esc(s.done ? s.name : s.hint), s.done ? '' : 'rk-t-dim'); });
+    },
+    sound: function (a) {
+      if (!window.RK_SOUND) return; a = (a || 'toggle').toLowerCase();
+      var v = a === 'on' ? window.RK_SOUND.set(true) : a === 'off' ? window.RK_SOUND.set(false) : window.RK_SOUND.toggle();
+      line('Sounds ' + (v ? 'on' : 'off') + '.');
     },
     clear: function () { out.textContent = ''; },
     exit: function () { close(); },

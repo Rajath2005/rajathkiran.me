@@ -188,3 +188,23 @@ body.rk-lock .navbar { visibility: hidden; }
 .rk-facts-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--ink-secondary); }
 .rk-facts-meta strong { color: var(--ink-primary); font-weight: 700; }
 .rk-packet { fill: var(--accent-purple); stroke: var(--surface-card); stroke-width: 2; }
+
+/* ---------- COPD spectrogram viewer ---------- */
+.rk-spectro { margin: 4px 0 22px; padding: 16px 18px 14px; border: 1.5px solid var(--border-strong); border-radius: 16px; background: #14122c; color: #e9e6ff; box-shadow: var(--shadow-offset); }
+.rk-spectro figcaption { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.rk-spectro figcaption strong { font: 800 15px 'Plus Jakarta Sans', system-ui, sans-serif; color: #fff; }
+.rk-spectro figcaption span { font-size: 13px; line-height: 1.5; color: #b9b5dc; max-width: 70ch; }
+.rk-spectro-stage { position: relative; border-radius: 12px; overflow: hidden; background: radial-gradient(80% 90% at 50% 0%, #26224f, #0f0e22); cursor: grab; touch-action: pan-y; }
+.rk-spectro-stage.is-drag { cursor: grabbing; }
+.rk-spectro-stage.is-flat { cursor: default; }
+.rk-spectro-stage canvas { display: block; width: 100%; height: auto; min-height: 220px; }
+.rk-spectro-axes { position: absolute; left: 14px; bottom: 8px; display: flex; gap: 14px; font: 600 11px 'JetBrains Mono', monospace; color: #8f8bb8; pointer-events: none; }
+.rk-spectro-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.rk-spectro-btn { min-height: 36px; padding: 4px 16px; font: 700 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; color: #1b1838; background: #fff; border: 1.5px solid #fff; border-radius: 99px; }
+.rk-spectro-btn:focus-visible { outline: 3px solid #a99cff; outline-offset: 3px; }
+.rk-spectro-hint { font-size: 12.5px; color: #b9b5dc; }
+.rk-sound-state { display: inline; font: 600 11px 'JetBrains Mono', monospace; padding: 1px 7px; margin-left: 6px; border-radius: 99px; border: 1.5px solid var(--border-strong); background: var(--surface-subtle); vertical-align: middle; }
+[data-rk-sound][aria-pressed="true"] .rk-sound-state { background: var(--accent-purple); color: #fff; border-color: var(--accent-purple); }
+@media (min-width: 1100px) { .rk-drawer-pill { display: none !important; } }
+
+@media (max-width: 1099px) { .rk-kbd-hint { display: none !important; } }

@@ -79,6 +79,7 @@
 
   function pick(i, btn) {
     var s = STARS[i], info = cardInfo(s[0]), first = visited.indexOf(i) < 0;
+    window.dispatchEvent(new CustomEvent('rk:star', { detail: i }));
     if (first) {
       if (visited.length) { pairs.push([visited[visited.length - 1], i]); line(visited[visited.length - 1], i, true); }
       visited.push(i); btn.classList.add('lit');
