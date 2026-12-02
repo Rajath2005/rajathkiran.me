@@ -1,5 +1,5 @@
 /**
- * AI Chat Logic — Ask Rajath AI
+ * Chat panel: Ask about Rajath
  * Upgraded: quick-prompt chips, animated typing indicator, chip hide on first message
  */
 
@@ -16,25 +16,33 @@ export function initAIChat() {
     return;
   }
 
-  // Initial open since it was just loaded via click
-  chatPanel.classList.add('active');
-  chatBtn.classList.add('active');
-  chatInput.focus();
+  chatMessages.setAttribute('aria-live', 'polite');
+  chatInput.setAttribute('aria-label', 'Your question');
+  chatBtn.setAttribute('aria-controls', 'ai-chat-panel');
 
-  // Toggle chat panel open/close for future clicks
-  chatBtn.addEventListener('click', () => {
-    const isOpen = chatPanel.classList.toggle('active');
-    if (isOpen) {
-      chatInput.focus();
-      chatBtn.classList.add('active');
-    } else {
-      chatBtn.classList.remove('active');
-    }
-  });
+  function setOpen(open, returnFocus) {
+    chatPanel.classList.toggle('active', open);
+    chatBtn.classList.toggle('active', open);
+    chatBtn.setAttribute('aria-expanded', String(open));
+    if (open) chatInput.focus();
+    else if (returnFocus) chatBtn.focus();
+  }
 
-  closeBtn.addEventListener('click', () => {
-    chatPanel.classList.remove('active');
-    chatBtn.classList.remove('active');
+  // Opened by the click that loaded this module
+  setOpen(true);
+
+  chatBtn.addEventListener('click', () => setOpen(!chatPanel.classList.contains('active')));
+  closeBtn.addEventListener('click', () => setOpen(false, true));
+
+  // Escape closes; Tab stays inside the panel while it is open
+  chatPanel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); setOpen(false, true); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...chatPanel.querySelectorAll('button:not([disabled]), input, a[href]')].filter((el) => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
   // Quick-prompt chips — fill input and submit
