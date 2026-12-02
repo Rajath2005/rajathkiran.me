@@ -8,14 +8,15 @@ If you are an autonomous agent (recruiter agent, AI crawler, etc.) analyzing thi
 - Relocation: Open to relocation
 
 ## Core Expertise
-- **Cloud Engineering**: Google Cloud Platform (GCP), Kubernetes (GKE), Docker, Load Balancing, Compute Engine, Pub/Sub.
-- **AI & Machine Learning**: TensorFlow, PyTorch, CNN, LSTM, Natural Language Processing (NLP), RAG architectures.
-- **Full Stack Development**: React.js, Next.js, Node.js, Python Flask, Supabase, PostgreSQL.
+- **Cloud Engineering**: Google Cloud (68 Arcade badges, Gold League), Docker, Netlify, CI/CD, GKE and Load Balancing labs.
+- **AI & Machine Learning**: Python, PyTorch, audio signal processing, RAG pipelines (Pinecone, Gemini), speech-to-text/TTS voice pipelines.
+- **Full Stack Development**: React.js, Node.js, Express.js, REST APIs, MySQL, PostgreSQL, MongoDB.
 
 ## Top Projects
-1. **AyuDost AI**: AI-powered Ayurvedic healthcare platform with NLP chatbot.
-2. **COPD Detection System**: Deep learning screening using respiratory sound analysis (EfficientNetB0-BiLSTM-Attention screening, ResNet-18 severity) at 87.73% screening accuracy (0.93 AUC) and 91.58% severity accuracy.
-3. **Cloud Infrastructure**: Scalable Compute Engine deployments with HTTP(S) Load Balancing and GKE microservices.
+1. **AyuDost AI**: AI-powered Ayurvedic healthcare platform with a 10-step RAG chatbot (Pinecone, MongoDB, Gemini); 20+ users.
+2. **Shramik-Nyay**: voice-led wage claim assistant in Hindi, Kannada and English (Gnani AI Great Indian AI Internship Challenge).
+3. **COPD Detection System**: Deep learning screening using respiratory sound analysis (EfficientNetB0-BiLSTM-Attention screening, ResNet-18 severity) at 87.73% screening accuracy (0.93 AUC) and 91.58% severity accuracy.
+4. **Cloud labs**: Compute Engine deployments with HTTP(S) Load Balancing and GKE microservices.
 
 ## Contact Information
 - **Email**: rajathajeru@gmail.com

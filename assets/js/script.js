@@ -797,8 +797,13 @@ function initMatrixRain() {
     }
   }
 
-  const intervalId = setInterval(draw, 33);
-  canvas.setAttribute('data-interval-id', intervalId);
+  // Reduced motion: draw one still frame instead of an endless animation.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    draw();
+  } else {
+    const intervalId = setInterval(draw, 33);
+    canvas.setAttribute('data-interval-id', intervalId);
+  }
 
   window.addEventListener('resize', () => {
     canvas.width = window.innerWidth;
