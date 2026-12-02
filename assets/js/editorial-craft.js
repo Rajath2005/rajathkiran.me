@@ -388,7 +388,7 @@ function initHintNote() {
   note.innerHTML = `
     <span class="craft-hint-tape" aria-hidden="true"></span>
     <button type="button" class="craft-hint-close" aria-label="Dismiss tip">×</button>
-    <p class="craft-hint-text">psst, press <kbd>${isMac ? '⌘ K' : 'Ctrl K'}</kbd><br>to jump to any project,<br>or ask my AI.</p>
+    <p class="craft-hint-text">psst, press <kbd>${isMac ? '⌘ K' : 'Ctrl K'}</kbd><br>to jump to any project,<br>or ask about me.</p>
   `;
   about.appendChild(note);
 
@@ -1461,7 +1461,7 @@ function mountHeroBuilderDeck() {
       </div>
       <div>
         <span class="deck-card-tag">VTU major project</span>
-        <div class="deck-card-title">SHWASA — COPD CNN-LSTM (6,898 Cycles)</div>
+        <div class="deck-card-title">SHWASA: COPD screening from breath sounds</div>
       </div>
       <div class="deck-card-foot">
         <span>ICBHI 2017 Dataset</span>
