@@ -259,6 +259,25 @@
     about.appendChild(s);
     refreshCount();
     mobilePill();
+    contactActions();
+  }
+  // Contact: the quickest ways to reach him, above the form.
+  function contactActions() {
+    var form = document.querySelector('article.contact .contact-form');
+    if (!form || document.querySelector('.rk-quick')) return;
+    var wrap = el('section', 'rk-quick');
+    wrap.setAttribute('aria-label', 'Quick ways to reach Rajath');
+    wrap.innerHTML = '<button type="button" class="craft-cta-pill" data-quick="email"><span>Copy email</span></button>' +
+      '<a class="craft-ghost-pill" href="mailto:rajathajeru@gmail.com"><span>Write an email</span></a>' +
+      '<button type="button" class="craft-ghost-pill" data-quick="resume"><span>Download resume</span></button>' +
+      '<a class="craft-ghost-pill" href="https://www.linkedin.com/in/rajath-kiran/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span></a>' +
+      '<a class="craft-ghost-pill" href="https://github.com/Rajath2005" target="_blank" rel="noopener noreferrer"><span>GitHub</span></a>';
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-quick]'); if (!b) return;
+      if (b.getAttribute('data-quick') === 'email') window.dispatchEvent(new CustomEvent('rk:action', { detail: 'copy_email' }));
+      else { var a = document.querySelector('a.resume-btn[download]'); if (a) a.click(); }
+    });
+    form.parentNode.insertBefore(wrap, form);
   }
   // Phones and tablets have no desk, so give the drawer a visible way in from the hero.
   function mobilePill() {

@@ -22,7 +22,7 @@
     if (!first.length) return;
     list.setAttribute('data-tiered', '1');
 
-    var mk = function (text) { var p = document.createElement('li'); p.className = 'rk-tier'; p.setAttribute('role', 'presentation'); p.innerHTML = '<span>' + text + '</span>'; return p; };
+    var mk = function (text) { var p = document.createElement('li'); p.className = 'rk-tier'; p.innerHTML = '<span>' + text + '</span>'; return p; };
     var frag = document.createDocumentFragment();
     frag.appendChild(mk('Featured'));
     first.forEach(function (f) {
