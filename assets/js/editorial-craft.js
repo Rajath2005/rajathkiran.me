@@ -322,7 +322,7 @@ function initGurjotCursor() {
     if (!target || typeof target.closest !== 'function') return;
 
     // Hide inside modals
-    if (target.closest('.modal-container.active, .modal.active, .project-modal-container.active, .ai-chat-panel.open')) {
+    if (target.closest('.modal-container.active, .modal.active, .project-modal-container.active, .ai-chat-panel.open, .rk-chat.active')) {
       setLabel('');
       cursor.classList.remove('hovering');
       return;
@@ -768,7 +768,7 @@ function upgradeProjectFallbackToCaseStudy() {
     t.finished.finally(() => {
       modal.classList.remove('cs-morphing');
       document.querySelectorAll('[style*="view-transition-name"]').forEach((n) => (n.style.viewTransitionName = ''));
-    });
+    }).catch(() => {});
   };
 
   document.addEventListener(

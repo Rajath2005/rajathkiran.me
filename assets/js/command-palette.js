@@ -54,6 +54,12 @@ async function copySummary() {
   catch { toast('Could not copy. Select the text on the Resume tab instead.'); }
 }
 
+// The chat asks for these through an event, so both share one implementation.
+window.addEventListener('rk:action', (e) => {
+  if (e.detail === 'copy_email') copyEmail();
+  else if (e.detail === 'copy_summary') copySummary();
+});
+
 function toast(message) {
   const t = document.createElement('div');
   t.className = 'craft-pal-toast';

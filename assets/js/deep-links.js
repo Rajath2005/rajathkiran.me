@@ -46,6 +46,7 @@
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
   }
 
+  window.RK_OPEN = open; // used by the chat to open a tab or case study
   window.addEventListener('hashchange', function () { open(location.hash); });
   if (location.hash.length > 1) setTimeout(function () { open(location.hash); }, 600);
 })();

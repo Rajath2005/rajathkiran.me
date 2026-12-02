@@ -59,6 +59,7 @@
 <link rel="stylesheet" href="./assets/css/command-palette.css?v=1.0">
 <link rel="stylesheet" href="./assets/css/resume-studio.css?v=1.0">
   <link rel="stylesheet" href="./assets/css/motion.css">
+  <link rel="stylesheet" href="./assets/css/ai-chat.css">
 <link rel="stylesheet" href="./assets/css/identity-bar.css?v=1.0">
   <!-- Preload Critical Image (LCP) -->
   <link rel="preload" as="image" href="./assets/images/raj.webp">
@@ -2189,41 +2190,23 @@
     </div>
   </div>
 
-  <!-- AI Chat Panel (button is now inside command-dock) -->
-  <div id="ai-chat-panel" class="ai-chat-panel" role="dialog" aria-label="Ask about Rajath">
-    <div class="ai-chat-header">
-      <div class="ai-chat-title">
-        <div class="ai-status-dot"></div>
-        <ion-icon name="sparkles-outline"></ion-icon>
-        <div>
-          <span class="ai-title-name">Ask about Rajath</span>
-          <span class="ai-title-sub">Answers from his resume and projects</span>
-        </div>
+  <!-- Chat panel: contents are built by assets/js/ai-chat.js on first open; the shell stays here so Shift+A and Escape keep working. -->
+  <div id="ai-chat-panel" class="rk-chat" role="dialog" aria-label="Ask about Rajath">
+    <header class="rk-chat-head">
+      <img class="rk-chat-avatar" src="./assets/images/Rajath.webp" alt="" width="40" height="40">
+      <div class="rk-chat-who">
+        <span class="rk-chat-name">Ask about Rajath</span>
+        <span class="rk-chat-sub">Automated. Answers from his resume.</span>
       </div>
-      <button id="ai-chat-close" class="ai-chat-close" aria-label="Close chat">
-        <ion-icon name="close-outline"></ion-icon>
-      </button>
-    </div>
-    <div id="ai-chat-messages" class="ai-chat-messages">
-      <div class="ai-message bot">
-        This is an automated assistant. It answers from Rajath's resume and project pages and can miss details. For anything important, email him.
-      </div>
-      <div class="ai-quick-prompts">
-        <p class="ai-quick-label">Try asking:</p>
-        <div class="ai-chips">
-          <button class="ai-chip" data-prompt="What are Rajath's GCP cloud skills?">Cloud skills</button>
-          <button class="ai-chip" data-prompt="Tell me about Rajath's AI and ML projects">AI projects</button>
-          <button class="ai-chip" data-prompt="What certifications does Rajath have?">Certifications</button>
-          <button class="ai-chip" data-prompt="Is Rajath open to internships?">Availability</button>
-        </div>
-      </div>
-    </div>
-    <form id="ai-chat-form" class="ai-chat-form">
-      <input type="text" id="ai-chat-input" placeholder="Ask about his skills or projects" autocomplete="off" required>
-      <button type="submit" aria-label="Send message">
-        <ion-icon name="send-outline"></ion-icon>
-      </button>
+      <button type="button" id="ai-chat-new" class="rk-chat-icon" aria-label="Start a new chat" title="New chat"><ion-icon name="refresh-outline"></ion-icon></button>
+      <button type="button" id="ai-chat-close" class="rk-chat-icon" aria-label="Close chat"><ion-icon name="close-outline"></ion-icon></button>
+    </header>
+    <div id="ai-chat-messages" class="rk-chat-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <form id="ai-chat-form" class="rk-chat-form" autocomplete="off">
+      <textarea id="ai-chat-input" rows="1" maxlength="600" placeholder="Ask about his skills or projects" aria-label="Your question" required></textarea>
+      <button type="submit" class="rk-chat-send" aria-label="Send message"><ion-icon name="send-outline"></ion-icon></button>
     </form>
+    <p class="rk-chat-foot">Can miss details. For anything important, email rajathajeru@gmail.com.</p>
   </div>
 
   <!-- Modal Structure -->
