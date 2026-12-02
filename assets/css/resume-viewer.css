@@ -204,3 +204,35 @@ body[data-document-state="ready"] .pdf-canvas { animation: document-arrival .35s
   .tb-page-input { width: 28px; font-size: 12px; }
   .tb-zoom-pct { min-width: 30px; font-size: 11px; }
 }
+
+/* === NOTEBOOK SKIN: same tokens as the main site (tokens come from standalone.css) === */
+:root {
+  --tb-bg: var(--surface-card);
+  --tb-border: var(--border-strong);
+  --tb-text: var(--ink-primary);
+  --tb-text-dim: var(--ink-muted);
+  --tb-hover: var(--accent-pill-bg);
+  --tb-active: var(--accent-pill-bg);
+  --tb-accent: var(--accent-purple);
+}
+body.viewer-root { background: var(--bg-canvas); color: var(--ink-secondary); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.viewer-toolbar {
+  border: 1.5px solid var(--border-strong); border-radius: 999px; padding: 6px 12px;
+  box-shadow: 0 4px 0 var(--border-strong), 0 12px 28px rgba(0, 0, 0, 0.12);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.tb-btn { color: var(--ink-primary); border-radius: 999px; min-width: 36px; min-height: 36px; }
+.tb-btn:hover { background: var(--accent-pill-bg); color: var(--accent-pill-text); }
+.tb-btn:focus-visible, .tb-page-input:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: 2px; }
+.tb-label { font-weight: 700; }
+.tb-page-input { background: var(--surface-subtle); color: var(--ink-primary); border-color: var(--border-subtle); }
+.tb-page-input:focus { border-color: var(--accent-purple); }
+.tb-zoom-pct, .tb-page-sep, .tb-page-total { color: var(--ink-secondary); }
+.pdf-canvas { border: 1.5px solid var(--border-strong); border-radius: 6px; box-shadow: var(--shadow-offset), var(--shadow-card); }
+.progress-bar .progress { background: var(--accent-purple); }
+.toast { background: var(--ink-primary); color: var(--surface-card); border-color: transparent; font-weight: 700; }
+.skeleton-shimmer { background: linear-gradient(90deg, var(--border-subtle), transparent, var(--border-subtle)); background-size: 200% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer, body[data-document-state="ready"] .pdf-canvas, .toast { animation: none !important; }
+  .viewer-toolbar, .pdf-canvas { transition: none !important; }
+}
