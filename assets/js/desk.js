@@ -1,5 +1,5 @@
 /**
- * The desk: stationery on the home page you can grab, throw and stack.
+ * The desk: developer odds and ends (rubber duck, code block, keycap, mug, git branch) you can grab, throw and stack.
  * Small hand-written physics (gravity, bounce, friction, circle collisions). No library.
  * Desktop only: there is no empty space for it on a phone.
  */
@@ -8,15 +8,16 @@
   var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var G = 0.55, BOUNCE = 0.45, AIR = 0.995, FLOOR_FRICTION = 0.86;
 
+  // Developer desk: a rubber duck, a code block, a tag, a keycap, a coffee mug and a git branch.
   var ART = {
-    pencil: { w: 128, h: 18, r: 20, svg: '<svg viewBox="0 0 128 18" width="128" height="18" aria-hidden="true"><rect x="22" y="2" width="92" height="14" rx="2" fill="#f4c542" stroke="#1f1d2b" stroke-width="1.5"/><path d="M22 2L2 9l20 7z" fill="#f0d9b5" stroke="#1f1d2b" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 9l6-2.2v4.4z" fill="#1f1d2b"/><rect x="114" y="2" width="12" height="14" rx="2" fill="#e57b8f" stroke="#1f1d2b" stroke-width="1.5"/><rect x="108" y="2" width="6" height="14" fill="#c9ccd6" stroke="#1f1d2b" stroke-width="1.5"/><path d="M40 6h60M40 12h60" stroke="#1f1d2b" stroke-opacity=".25"/></svg>' },
-    eraser: { w: 58, h: 30, r: 17, kind: 'eraser', svg: '<svg viewBox="0 0 58 30" width="58" height="30" aria-hidden="true"><rect x="1.5" y="1.5" width="55" height="27" rx="6" fill="#f3f0ea" stroke="#1f1d2b" stroke-width="1.5"/><rect x="26" y="1.5" width="30.5" height="27" rx="6" fill="#6c9bd8" stroke="#1f1d2b" stroke-width="1.5"/><path d="M26 1.5v27" stroke="#1f1d2b" stroke-width="1.5"/></svg>' },
-    clip: { w: 30, h: 62, r: 22, svg: '<svg viewBox="0 0 30 62" width="30" height="62" aria-hidden="true"><path d="M9 40V12a6 6 0 0 1 12 0v36a9 9 0 0 1-18 0V16" fill="none" stroke="#1f1d2b" stroke-width="2.6" stroke-linecap="round"/><path d="M9 40V12a6 6 0 0 1 12 0v36a9 9 0 0 1-18 0V16" fill="none" stroke="#b9bfd0" stroke-width="1.2" stroke-linecap="round"/></svg>' },
-    tape: { w: 64, h: 64, r: 32, svg: '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#f7d6e0" stroke="#1f1d2b" stroke-width="1.5"/><circle cx="32" cy="32" r="29" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="6 6"/><circle cx="32" cy="32" r="12" fill="#fbf8f1" stroke="#1f1d2b" stroke-width="1.5"/></svg>' },
-    ruler: { w: 150, h: 26, r: 20, svg: '<svg viewBox="0 0 170 26" width="150" height="26" aria-hidden="true"><rect x="1.5" y="1.5" width="167" height="23" rx="3" fill="#cfe8dc" stroke="#1f1d2b" stroke-width="1.5"/><g stroke="#1f1d2b" stroke-width="1.2">' + (function () { var s = ''; for (var i = 0; i < 16; i++) { var x = 12 + i * 10; s += '<path d="M' + x + ' 1.5v' + (i % 5 === 0 ? 12 : 7) + '"/>'; } return s; })() + '</g></svg>' },
-    star: { w: 54, h: 54, r: 24, svg: '<svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true"><path d="M27 4l6.2 14.6 15.8 1.4-12 10.4 3.6 15.4L27 37.8 13.4 45.8 17 30.4 5 20l15.8-1.4z" fill="#ffd45e" stroke="#1f1d2b" stroke-width="1.8" stroke-linejoin="round"/></svg>' }
+    duck: { w: 64, h: 60, r: 30, svg: '<svg viewBox="0 0 64 60" width="64" height="60" aria-hidden="true"><ellipse cx="30" cy="40" rx="25" ry="16" fill="#ffd45e" stroke="#1f1d2b" stroke-width="1.6"/><circle cx="40" cy="19" r="13" fill="#ffd45e" stroke="#1f1d2b" stroke-width="1.6"/><path d="M51 17l11 4-11 5z" fill="#ff9f43" stroke="#1f1d2b" stroke-width="1.6" stroke-linejoin="round"/><circle cx="43" cy="16" r="2.2" fill="#1f1d2b"/><path d="M14 38c7 8 19 8 24 0" fill="none" stroke="#1f1d2b" stroke-width="1.6" stroke-linecap="round"/></svg>' },
+    braces: { w: 80, h: 56, r: 36, svg: '<svg viewBox="0 0 80 56" width="80" height="56" aria-hidden="true"><rect x="1.5" y="1.5" width="77" height="53" rx="12" fill="#e6e1ff" stroke="#1f1d2b" stroke-width="1.6"/><text x="40" y="38" font-size="30" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" fill="#1f1d2b">{ }</text></svg>' },
+    tag: { w: 92, h: 46, r: 38, svg: '<svg viewBox="0 0 92 46" width="92" height="46" aria-hidden="true"><rect x="1.5" y="1.5" width="89" height="43" rx="10" fill="#d4f1e2" stroke="#1f1d2b" stroke-width="1.6"/><text x="46" y="31" font-size="22" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" fill="#1f1d2b">&lt;/&gt;</text></svg>' },
+    key: { w: 66, h: 64, r: 31, svg: '<svg viewBox="0 0 66 64" width="66" height="64" aria-hidden="true"><rect x="1.5" y="3" width="63" height="59" rx="11" fill="#2a2840" stroke="#1f1d2b" stroke-width="1.6"/><rect x="7" y="6" width="52" height="46" rx="8" fill="#f3f0ea" stroke="#1f1d2b" stroke-width="1.4"/><text x="33" y="35" font-size="15" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" fill="#1f1d2b">Esc</text></svg>' },
+    mug: { w: 66, h: 62, r: 30, svg: '<svg viewBox="0 0 66 62" width="66" height="62" aria-hidden="true"><path d="M20 12c-3 4 3 6 0 10M30 10c-3 4 3 6 0 10" fill="none" stroke="#1f1d2b" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><path d="M8 26h38v18a12 12 0 0 1-12 12H20A12 12 0 0 1 8 44z" fill="#cfe0ff" stroke="#1f1d2b" stroke-width="1.6" stroke-linejoin="round"/><path d="M46 31h4a8 8 0 0 1 0 16h-5" fill="none" stroke="#1f1d2b" stroke-width="1.6"/><text x="27" y="47" font-size="13" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" fill="#1f1d2b">git</text></svg>' },
+    branch: { w: 62, h: 62, r: 30, svg: '<svg viewBox="0 0 62 62" width="62" height="62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="#ffe1d6" stroke="#1f1d2b" stroke-width="1.6"/><path d="M22 18v26M22 36c0-8 18-2 18-14" fill="none" stroke="#1f1d2b" stroke-width="2.2" stroke-linecap="round"/><circle cx="22" cy="17" r="4.5" fill="#fff" stroke="#1f1d2b" stroke-width="1.8"/><circle cx="22" cy="45" r="4.5" fill="#fff" stroke="#1f1d2b" stroke-width="1.8"/><circle cx="40" cy="21" r="4.5" fill="#fff" stroke="#1f1d2b" stroke-width="1.8"/></svg>' }
   };
-  var ORDER = ['ruler', 'pencil', 'tape', 'eraser', 'clip', 'star'];
+  var ORDER = ['braces', 'duck', 'key', 'mug', 'tag', 'branch'];
 
   function init() {
     var about = document.querySelector('article.about');
@@ -32,7 +33,7 @@
       n.className = 'rk-desk-item'; if (a.kind) n.setAttribute('data-kind', a.kind);
       n.style.width = a.w + 'px'; n.style.height = a.h + 'px'; n.innerHTML = a.svg;
       desk.appendChild(n);
-      return { n: n, a: a, x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0, held: false, rest: false };
+      return { n: n, a: a, x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0, held: false, tilt: (i % 2 ? 1 : -1) * (2 + (i * 3) % 7) };
     });
 
     var W = 0, H = 0;
@@ -72,8 +73,12 @@
         if (it.y >= floor) { it.y = floor; if (Math.abs(it.vy) > 1.2) it.vy = -it.vy * BOUNCE; else it.vy = 0; it.vx *= FLOOR_FRICTION; it.vr *= FLOOR_FRICTION; onFloor = true; }
         if (it.x < 0) { it.x = 0; it.vx = -it.vx * BOUNCE; }
         if (it.x > W - it.a.w) { it.x = W - it.a.w; it.vx = -it.vx * BOUNCE; }
-        if (onFloor && Math.abs(it.vx) < 0.05 && Math.abs(it.vr) < 0.1 && it.vy === 0) { it.vx = 0; it.vr = 0; }
-        else moving = true;
+        if (onFloor && Math.abs(it.vx) < 0.4 && it.vy === 0) {
+          // come to rest upright (with a small casual tilt) so the lettering stays readable
+          var target = Math.round(it.rot / 360) * 360 + it.tilt, diff = target - it.rot;
+          it.vr = 0; it.vx = Math.abs(it.vx) < 0.05 ? 0 : it.vx;
+          if (Math.abs(diff) > 0.3) { it.rot += diff * 0.14 * dt; moving = true; } else { it.rot = target; if (it.vx) moving = true; }
+        } else moving = true;
       });
       // circle collisions: gentle shove so things stack and nudge each other
       for (var i = 0; i < items.length; i++) for (var j = i + 1; j < items.length; j++) {

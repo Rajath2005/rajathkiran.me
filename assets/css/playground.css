@@ -6,7 +6,7 @@ body.rk-lock { overflow: hidden; }
 .rk-toast.in { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- desk ---------- */
-.rk-desk { position: absolute; right: 0; top: 0; width: 38%; height: 330px; z-index: 4; pointer-events: none; }
+.rk-desk { position: absolute; right: 0; top: 0; width: 44%; height: 330px; z-index: 4; pointer-events: none; }
 .rk-desk-edge { position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink-primary) 28%, transparent); }
 .rk-desk-item { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: grab; touch-action: none; will-change: transform; user-select: none; -webkit-user-select: none; filter: drop-shadow(2px 3px 0 rgba(31, 29, 43, .22)); }
 .rk-desk-item.held { cursor: grabbing; z-index: 3; filter: drop-shadow(5px 8px 0 rgba(31, 29, 43, .22)); }
