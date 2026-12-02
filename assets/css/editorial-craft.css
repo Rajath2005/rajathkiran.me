@@ -3576,3 +3576,8 @@ section.projects .project-source-link { color: var(--accent-text, #5446d6) !impo
 body[data-theme="dark"] .form-status[data-kind="error"] { color: #ff9b8f; }
 .form-btn:disabled { opacity: .7; cursor: progress; }
 .form-btn { text-transform: none !important; letter-spacing: 0 !important; }
+
+/* Contrast: dark ink on the light indigo button in dark mode (matches .craft-cta-pill). */
+body[data-theme="dark"] .form-btn,
+body[data-theme="dark"] .form-btn span,
+body[data-theme="dark"] .form-btn ion-icon { color: #0b0d1a !important; }

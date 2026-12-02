@@ -610,7 +610,7 @@ function enhanceHeroAndProofBento() {
     banner.id = 'craft-projects-banner';
     banner.className = 'craft-tilted-banner-wrap';
     banner.innerHTML = `
-      <h2 class="craft-Display-Title">Curated Projects</h2>
+      <h2 class="craft-Display-Title">Projects</h2>
       <div class="craft-taped-strip">
         AI healthcare platforms, GCP cloud architectures, and developer tools I've built.
       </div>
