@@ -1007,12 +1007,11 @@ function initCopyEmailAndLiveClock() {
 }
 
 function numberProjectCaseStudies() {
-  document.querySelectorAll('section.projects .project-item').forEach((item, idx) => {
+  document.querySelectorAll('section.projects .project-item').forEach((item) => {
     const catEl = item.querySelector('.project-category');
     if (catEl && !catEl.hasAttribute('data-numbered')) {
       catEl.setAttribute('data-numbered', 'true');
-      const num = String(idx + 1).padStart(2, '0');
-      catEl.textContent = `${num} — ${catEl.textContent.replace(/•/g, '·')}`;
+      catEl.textContent = catEl.textContent.replace(/•/g, '·');
     }
   });
 }

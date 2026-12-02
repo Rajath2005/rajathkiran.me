@@ -1,0 +1,13 @@
+/* Icons: one 24px set, drawn inline by assets/js/icons.js. */
+ion-icon { width: 1em; height: 1em; flex: none; }
+ion-icon > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+ion-icon > svg * { vector-effect: non-scaling-stroke; }
+@media (hover: hover) and (pointer: fine) {
+  a:hover > ion-icon, button:hover > ion-icon, a:hover ion-icon[name^="arrow-forward"], .craft-cta-pill:hover ion-icon {
+    transition: transform .18s ease-out;
+  }
+  a:hover > ion-icon[name^="arrow-forward"], button:hover > ion-icon[name^="arrow-forward"],
+  a:hover > ion-icon[name^="open"], a:hover > ion-icon[name^="download"] { transform: translateX(2px); }
+  a:hover > ion-icon[name^="download"] { transform: translateY(2px); }
+}
+@media (prefers-reduced-motion: reduce) { ion-icon { transition: none !important; transform: none !important; } }
