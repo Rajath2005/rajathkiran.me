@@ -42,6 +42,18 @@ async function copyEmail() {
   }
 }
 
+async function copySummary() {
+  const yr = (window.RK_NOW && window.RK_NOW.year) || new Date().getFullYear();
+  const text = [
+    'Rajath Kiran A, B.E. Computer Science and Engineering, VCET Puttur (VTU, 2027 batch), CGPA 8.9.',
+    'Built AyuDost AI (10-step RAG chatbot, Pinecone + Gemini), a COPD screening model from respiratory sounds (87.73% accuracy, 0.93 AUC) and Shramik-Nyay, a voice wage-claim assistant in Hindi, Kannada and English.',
+    'Google Cloud: 68 Arcade badges, Gold League. Open to ' + yr + ' internships (cloud, AI/ML, full stack).',
+    EMAIL + ' | https://www.linkedin.com/in/rajath-kiran/ | https://github.com/Rajath2005 | https://rajathkiran.me'
+  ].join('\n');
+  try { await navigator.clipboard.writeText(text); toast('Summary copied'); }
+  catch { toast('Could not copy. Select the text on the Resume tab instead.'); }
+}
+
 function toast(message) {
   const t = document.createElement('div');
   t.className = 'craft-pal-toast';
@@ -75,6 +87,8 @@ function buildItems() {
       run: () => document.querySelector('a.resume-btn[download]')?.click() },
     { group: 'Actions', label: 'View live resume', hint: 'Page', icon: 'eye-outline', keywords: 'cv',
       run: () => { window.location.href = 'resume.html'; } },
+    { group: 'Actions', label: 'Copy short summary', hint: 'Text', icon: 'copy-outline', keywords: 'bio intro recruiter paste',
+      run: copySummary },
     { group: 'Actions', label: 'Copy email address', hint: EMAIL, icon: 'mail-outline', keywords: 'contact',
       run: copyEmail },
     { group: 'Elsewhere', label: 'GitHub', hint: '↗', icon: 'logo-github',

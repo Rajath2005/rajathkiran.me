@@ -220,3 +220,18 @@ body[data-theme="dark"] .tl-when { color: #c9cdf3; }
 @media (prefers-reduced-motion: reduce) {
   .tl-item, .tr-dot, .tr-conn, .tl-year, .tl-pin, .tl-hit, .cv-note, .fl-step, .st-bar i { transition: none !important; animation: none !important; }
 }
+
+/* Print: the Resume tab prints as the annotated paper only (one clean sheet, no site chrome). */
+@page { size: A4; margin: 10mm; }
+@media print {
+  html, body { background: #fff !important; }
+  canvas, .sidebar, .navbar, .theme-switcher, #ai-chat-btn, #ai-chat-panel, .notebook-ruler, .modal,
+  .project-modal-container, .toast-container, .craft-pal, .craft-pal-toast, .craft-footer,
+  .rs-top, .rs-sec:not(:first-of-type), #resume-credentials, .cv-notes, .cv-note,
+  .resume > header { display: none !important; }
+  main, .main-content, .resume, .rs { margin: 0 !important; padding: 0 !important; max-width: none !important; background: #fff !important; box-shadow: none !important; border: 0 !important; }
+  .cv-sheet { box-shadow: none !important; border: 0 !important; transform: none !important; margin: 0 auto !important; }
+  .cv-tape { display: none !important; }
+  .cv-sheet { zoom: .82; }
+  .cv-mark { background: none !important; border: 0 !important; color: #000 !important; text-decoration: none !important; }
+}
