@@ -3544,3 +3544,6 @@ section.projects .project-item.active > a[data-project-url]:focus-visible::after
   section.projects .project-item.active > a[data-project-url]::before { left: 28px; width: 64px; }
   section.projects .project-item.active:nth-child(even) > a[data-project-url]::before { right: 28px; left: auto; }
 }
+
+/* Contrast: source links sit on tinted cards, so use the darker accent text token. */
+section.projects .project-source-link { color: var(--accent-text, #5446d6) !important; }
