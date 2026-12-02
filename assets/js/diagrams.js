@@ -25,6 +25,12 @@
       links: [[0, 1], [1, 2], [2, 3], [3, 4], [3, 5]]
     }
   };
+  // Headline numbers and context, all taken from the resume and the project write-ups.
+  var FACTS = {
+    'ayudost-ai': { nums: [['10', 'step RAG pipeline'], ['20+', 'users on the live app'], ['20+', 'contributors on the open-source repo']], meta: [['Timeline', '2024 to present'], ['Built', 'full-stack app, Node.js/Express, MySQL, Pinecone, Gemini']] },
+    'copd-detection-severity-classification': { nums: [['87.73%', 'COPD screening accuracy'], ['0.93', 'AUC'], ['91.58%', 'severity accuracy, 4 classes'], ['6,898', 'respiratory cycles']], meta: [['Timeline', 'Jan to Nov 2026'], ['Role', 'lead researcher'], ['Project', 'VTU major project']] },
+    'shramik-nyay': { nums: [['3', 'languages: Hindi, Kannada, English'], ['2', 'outputs: Form A PDF and JSON draft']], meta: [['Year', '2026'], ['Built for', 'Gnani AI Great Indian AI Internship Challenge']] }
+  };
   var slugOf = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
   var NS = 'http://www.w3.org/2000/svg';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -58,15 +64,35 @@
     return fig;
   }
 
+  // After the pen has drawn the diagram, small packets travel along the links in order, so the flow reads as a process.
+  function addPackets(fig, count) {
+    if (RM || fig.querySelector('.rk-packet')) return;
+    var svg = fig.querySelector('svg'), paths = [].slice.call(svg.querySelectorAll('.rk-d-line')), slot = 0.75, total = (paths.length * slot).toFixed(2);
+    paths.forEach(function (pth, i) {
+      var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '5'); c.setAttribute('class', 'rk-packet'); c.setAttribute('opacity', '0');
+      var s0 = (i * slot / total).toFixed(3), s1 = (((i + 0.85) * slot) / total).toFixed(3);
+      c.innerHTML = '<animateMotion dur="' + total + 's" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;' + s0 + ';' + s1 + ';1" path="' + pth.getAttribute('d') + '"/>' +
+        '<animate attributeName="opacity" dur="' + total + 's" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;' + s0 + ';' + s0 + ';' + s1 + ';' + s1 + ';1"/>';
+      svg.appendChild(c);
+    });
+  }
+
   window.addEventListener('rk:sheet', function (e) {
     var slug = slugOf(e.detail && e.detail.title); if (slug.indexOf('copd') === 0) slug = 'copd-detection-severity-classification';
     var d = D[slug]; if (!d) return;
     setTimeout(function () {
       var box = document.querySelector('.craft-case-study-sheet .cs-sheet-grid');
       if (!box || box.parentNode.querySelector('.rk-diagram')) return;
+      var f = FACTS[slug];
+      if (f && !box.parentNode.querySelector('.rk-facts')) {
+        var strip = document.createElement('div'); strip.className = 'rk-facts';
+        strip.innerHTML = f.nums.map(function (n) { return '<div class="rk-fact"><b>' + esc(n[0]) + '</b><span>' + esc(n[1]) + '</span></div>'; }).join('') +
+          '<div class="rk-facts-meta">' + f.meta.map(function (m) { return '<span><strong>' + esc(m[0]) + ':</strong> ' + esc(m[1]) + '</span>'; }).join('') + '</div>';
+        box.parentNode.insertBefore(strip, box);
+      }
       var fig = make(d); box.parentNode.insertBefore(fig, box.nextSibling);
       if (RM || !('IntersectionObserver' in window)) { fig.classList.add('drawn'); return; }
-      var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { fig.classList.add('drawn'); io.disconnect(); } }); }, { threshold: 0.35 });
+      var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { fig.classList.add('drawn'); io.disconnect(); setTimeout(function () { addPackets(fig); }, (d.nodes.length * 320) + 900); } }); }, { threshold: 0.35 });
       io.observe(fig);
     }, 30);
   });

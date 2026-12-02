@@ -154,3 +154,37 @@ body.rk-lock #ai-chat-btn, body.rk-lock #back-to-top, body.rk-lock #theme-toggle
 body.rk-lock #back-to-top { display: none !important; }
 body.rk-lock .navbar { visibility: hidden; }
 .rk-star:focus-visible { outline: none; } .rk-star:focus-visible .rk-star-core { outline: 3px solid #fff; outline-offset: 5px; }
+
+/* ---------- wave 1: calmer chrome ---------- */
+#changing-text { display: inline-block; min-width: 19ch; text-align: center; }
+/* Secrets toast sits at the top so it never lands on a form button */
+.rk-toast { bottom: auto; top: 18px; transform: translate(-50%, -16px); }
+@media (max-width: 640px) {
+  #ai-chat-btn.ai-chat-fab { width: 44px !important; padding: 0 !important; justify-content: center !important; }
+  #ai-chat-btn.ai-chat-fab .ai-fab-badge { display: none !important; }
+  /* A case study owns the screen: no floating chrome on top of it */
+  body:has(.project-modal-container.active) :is(#ai-chat-btn, #theme-toggle-dock, #back-to-top, .navbar) { visibility: hidden; }
+}
+/* The reveal no longer blurs (blur animations are costly and look like a rendering glitch on phones) */
+@keyframes fade { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: translateY(0); } }
+[data-page]:not(.active) { filter: none; }
+
+/* ---------- projects: featured tier ---------- */
+.rk-tier { list-style: none; margin: 8px 0 4px; display: flex; align-items: center; gap: 14px; color: var(--ink-secondary); }
+.rk-tier span { font: 700 14px 'Plus Jakarta Sans', system-ui, sans-serif; white-space: nowrap; display: inline; }
+.rk-tier::after { content: ''; flex: 1; border-top: 2px dashed var(--border-subtle); }
+.rk-metrics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.rk-metrics span { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 12px; border-radius: 999px; font: 600 12.5px 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--ink-secondary); background: var(--surface-card); border: 1.5px solid var(--border-strong); box-shadow: 0 2px 0 var(--border-strong); }
+.rk-metrics b { font: 800 15px 'JetBrains Mono', monospace; color: var(--accent-text, var(--accent-purple)); display: inline; }
+/* repository-style cards after the featured tier read as a tighter list */
+.project-item:not(.is-featured) .project-secondary-image { display: none; }
+
+/* ---------- case study: facts strip and data packets ---------- */
+.rk-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.rk-fact { padding: 12px 14px; border-radius: 14px; background: var(--surface-card); border: 1.5px solid var(--border-strong); box-shadow: 0 3px 0 var(--border-strong); }
+.rk-fact b { display: block; font: 800 24px/1.1 'JetBrains Mono', monospace; color: var(--accent-text, var(--accent-purple)); }
+.rk-fact span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--ink-secondary); }
+.rk-facts-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--ink-secondary); }
+.rk-facts-meta strong { color: var(--ink-primary); font-weight: 700; }
+.rk-packet { fill: var(--accent-purple); stroke: var(--surface-card); stroke-width: 2; }

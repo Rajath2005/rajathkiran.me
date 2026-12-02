@@ -56,9 +56,12 @@ function eraseEffect() {
 
 // Start typing effect safely
 document.addEventListener("DOMContentLoaded", () => {
-  if (changingText) {
-    setTimeout(typeEffect, 500);
-  }
+  if (!changingText) return;
+  // Show a full role immediately (no blank or half-typed pill on first paint); only then start cycling.
+  changingText.textContent = roles[0];
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  charIndex = roles[0].length;
+  setTimeout(eraseEffect, 2600);
 });
 
 /**
