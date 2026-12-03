@@ -4,11 +4,11 @@
 **Site Title:** Rajath Kiran A — Software Engineer | Full-Stack, React.js, AI/ML, Cloud & UI/UX
 **URL:** https://rajathkiran.me
 **Author:** Rajath Kiran A (Rajath2005)
-**Location:** Mangalore, Karnataka, India
+**Location:** Puttur, Karnataka, India
 **Profession:** Software Engineer, Full-Stack Developer, React.js Developer, AI/ML Developer, Cloud Engineer, UI/UX Designer, CS Student at VCET
 
 ## About
-Rajath Kiran A is a Software Engineer and Computer Science student (B.E., graduating 2027) at Vivekananda College of Engineering and Technology (VCET) in Mangalore. He works across Full-Stack Development, React.js, AI/ML, Cloud Engineering, UI/UX, and Open Source. He is building AyuDost (AI healthcare platform), a COPD Detection system using deep learning, and practical software products.
+Rajath Kiran A is a Software Engineer and Computer Science student (B.E., graduating 2027) at Vivekananda College of Engineering and Technology (VCET) in Puttur. He works across Full-Stack Development, React.js, AI/ML, Cloud Engineering, UI/UX, and Open Source. He is building AyuDost (AI healthcare platform), a COPD Detection system using deep learning, and practical software products.
 
 ## Core Expertise
 - **Languages:** Python, JavaScript, Java, C++, C
@@ -92,7 +92,7 @@ Rajath Kiran A is a Software Engineer and Computer Science student (B.E., gradua
 ## Education
 **Institution:** Vivekananda College of Engineering and Technology (VCET)
 **Program:** Computer Science (final year, graduating 2027)
-**Location:** Mangalore, Karnataka, India
+**Location:** Puttur, Karnataka, India
 **Focus Areas:** AI/ML, Full Stack Development, Healthcare Technology
 
 ## Certifications & Achievements
@@ -130,11 +130,11 @@ Technical articles and insights on:
 ### Contact
 Multiple ways to connect:
 - **Email:** rajathajeru@gmail.com
-- **Location:** Mangalore, Karnataka, India
+- **Location:** Puttur, Karnataka, India
 - **Available:** Open to internships, freelance projects, and collaborations
 
 ## SEO Keywords
-Software Engineer, Full Stack Developer, React Developer, AI Developer, Machine Learning Engineer, Cloud Engineer, UI/UX Designer, Healthcare AI, COPD Detection, AyuDost, Node.js Developer, Python Developer, TensorFlow, Deep Learning, Web Developer, Karnataka Developer, Mangalore Tech, AI Healthcare, Open Source Contributor, Computer Science Student
+Software Engineer, Full Stack Developer, React Developer, AI Developer, Machine Learning Engineer, Cloud Engineer, UI/UX Designer, Healthcare AI, COPD Detection, AyuDost, Node.js Developer, Python Developer, TensorFlow, Deep Learning, Web Developer, Karnataka Developer, Puttur Tech, AI Healthcare, Open Source Contributor, Computer Science Student
 
 ## Navigation Structure
 1. **About** - Personal introduction and background

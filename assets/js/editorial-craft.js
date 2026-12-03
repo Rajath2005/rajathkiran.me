@@ -5,7 +5,7 @@
  * 2. Proof-of-Work Bento Grid above "What I'm Doing"
  * 3. Rich Editorial Case-Study Drawer (Replaces "Preview Not Available" error screen)
  * 4. Sticky Scroll-Depth Card Scaling Physics
- * 5. 1-Click Copy Email Utility + Live Mangalore IST Clock
+ * 5. 1-Click Copy Email Utility + Live IST Clock
  * 6. Context-Aware Pill Cursor
  */
 
@@ -957,7 +957,7 @@ function initScrollRevealObserver() {
 }
 
 // ============================================================================
-// 6. 1-CLICK COPY EMAIL TOAST & LIVE MANGALORE IST CLOCK
+// 6. 1-CLICK COPY EMAIL TOAST & LIVE IST CLOCK
 // ============================================================================
 function initCopyEmailAndLiveClock() {
   let toast = document.getElementById('craft-copy-toast');
@@ -985,7 +985,7 @@ function initCopyEmailAndLiveClock() {
     });
   });
 
-  // Live Mangalore IST Clock inside Contact section
+  // Live IST Clock inside Contact section
   const mapSub = document.querySelector('.stylized-map-card p');
   if (mapSub) {
     const updateClock = () => {

@@ -276,6 +276,6 @@ Issues and ideas are welcome: [open an issue](https://github.com/Rajath2005/raja
 
 <br />
 
-**Built with ❤️ in Mangalore by Rajath Kiran A**
+**Built with ❤️ in Puttur by Rajath Kiran A**
 
 </div>
