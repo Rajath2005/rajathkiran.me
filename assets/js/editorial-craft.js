@@ -472,10 +472,11 @@ function countUpProof(root) {
     const match = el.textContent.match(/\d+/);
     if (!match) return;
     const target = Number(match[0]);
+    if (target < 10) return; // counting to 2 or 3 is noise
     const before = el.textContent.slice(0, match.index);
     const after = el.textContent.slice(match.index + match[0].length);
     const start = performance.now() + 500; // let the headline land first
-    const duration = 900;
+    const duration = 1500;
     const tick = (now) => {
       const t = Math.min(Math.max((now - start) / duration, 0), 1);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -574,17 +575,18 @@ function enhanceHeroAndProofBento() {
     const bento = document.createElement('div');
     bento.className = 'craft-proof-bento';
     bento.innerHTML = `
+      <a href="https://www.skills.google/public_profiles/09886862-52b8-44a4-86a5-9559a3952dd0" target="_blank" class="craft-proof-card craft-proof-lead">
+        <div class="craft-proof-top"><span>Google Cloud</span><span aria-hidden="true">↗</span></div>
+        <div class="craft-proof-value">68</div>
+        <span class="craft-proof-stamp" aria-hidden="true">Gold League</span>
+        <div class="craft-proof-label">Google Cloud Arcade Badges</div>
+        <div class="craft-proof-sub">Gold League. GKE, HTTP(S) Load Balancing, Spanner & Pub/Sub</div>
+      </a>
       <a href="https://www.naukri.com/code360/profile/rajathajeru" target="_blank" class="craft-proof-card">
         <div class="craft-proof-top"><span>DSA and logic</span><span aria-hidden="true">↗</span></div>
         <div class="craft-proof-value">2× #1</div>
         <div class="craft-proof-label">VTU University Rank</div>
         <div class="craft-proof-sub">Code360 Leaderboard & 170+ LeetCode solved</div>
-      </a>
-      <a href="https://www.skills.google/public_profiles/09886862-52b8-44a4-86a5-9559a3952dd0" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>Google Cloud</span><span aria-hidden="true">↗</span></div>
-        <div class="craft-proof-value">68</div>
-        <div class="craft-proof-label">Google Cloud Arcade Badges</div>
-        <div class="craft-proof-sub">GKE, HTTP(S) Load Balancing, Spanner & Pub/Sub</div>
       </a>
       <a href="https://github.com/Rajath2005" target="_blank" class="craft-proof-card">
         <div class="craft-proof-top"><span>Open source</span><span aria-hidden="true">↗</span></div>
@@ -601,7 +603,12 @@ function enhanceHeroAndProofBento() {
     `;
     // Proof cards go directly under the CTAs (above the fold), before the long bio.
     aboutText.insertBefore(bento, aboutText.querySelector('.craft-story'));
-    countUpProof(bento);
+    if ('IntersectionObserver' in window) {
+      const seen = new IntersectionObserver((en) => {
+        if (en[0].isIntersecting) { seen.disconnect(); countUpProof(bento); }
+      }, { threshold: 0.6 });
+      seen.observe(bento);
+    }
   }
 
   const projectsSection = document.querySelector('article.projects section.projects');
