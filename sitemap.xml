@@ -43,24 +43,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://rajathkiran.me/assets/resumes/Rajath_Kiran_FullStack_ATS_Resume.pdf</loc>
-    <lastmod>2026-06-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://rajathkiran.me/assets/resumes/Rajath%20Kiran%20A%20-%20Resume.pdf</loc>
-    <lastmod>2026-06-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://rajathkiran.me/assets/resumes/Rajath_Kiran_ML_Intern_Resume.pdf</loc>
-    <lastmod>2026-06-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://rajathkiran.me/llms.txt</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>monthly</changefreq>
