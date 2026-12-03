@@ -13,7 +13,7 @@
     ['Google Cloud', '68 Arcade badges, Gold League, plus Compute Engine and load-balancing labs.'],
     ['Pinecone', 'Vector search in the AyuDost RAG pipeline.'],
     ['Gemini', 'AyuDost answers and its hallucination check.'],
-    ['MySQL', 'AyuDost data.'],
+    ['PostgreSQL', 'The main AyuDost database.'],
     ['MongoDB', 'Keyword search in the AyuDost RAG pipeline.'],
     ['JavaScript', 'This portfolio, written without a framework.'],
     ['Docker', 'Listed on the resume under tools.'],

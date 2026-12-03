@@ -27,7 +27,7 @@
   };
   // Headline numbers and context, all taken from the resume and the project write-ups.
   var FACTS = {
-    'ayudost-ai': { nums: [['10', 'step RAG pipeline'], ['20+', 'users on the live app'], ['20+', 'contributors on the open-source repo']], meta: [['Timeline', '2024 to present'], ['Built', 'full-stack app, Node.js/Express, MySQL, Pinecone, Gemini']] },
+    'ayudost-ai': { nums: [['10', 'step RAG pipeline'], ['20+', 'users on the live app'], ['20+', 'contributors on the open-source repo']], meta: [['Timeline', '2024 to present'], ['Built', 'full-stack app, Node.js/Express, PostgreSQL, Pinecone, Gemini']] },
     'copd-detection-severity-classification': { nums: [['87.73%', 'COPD screening accuracy'], ['0.93', 'AUC'], ['91.58%', 'severity accuracy, 4 classes'], ['6,898', 'respiratory cycles']], meta: [['Timeline', 'Jan to Nov 2026'], ['Role', 'lead researcher'], ['Project', 'VTU major project']] },
     'shramik-nyay': { nums: [['3', 'languages: Hindi, Kannada, English'], ['2', 'outputs: Form A PDF and JSON draft']], meta: [['Year', '2026'], ['Built for', 'Gnani AI Great Indian AI Internship Challenge']] }
   };

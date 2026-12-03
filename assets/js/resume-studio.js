@@ -50,16 +50,16 @@ const ITEMS = [
   {
     id: 'ayudost', lane: 'proj', short: 'AyuDost', title: 'AyuDost, AI healthcare platform', org: 'Full-stack web app',
     years: '2024 – Present', start: 2024, end: NOW, approx: ['start'], lens: ['fs', 'ml', 'cloud'],
-    stack: 'React, Node.js, MySQL, Pinecone, Gemini',
+    stack: 'React, Node.js, PostgreSQL, Pinecone, Gemini',
     bullets: [
       'Architected a 10-step RAG pipeline combining Pinecone vector search, MongoDB keyword search and a Gemini hallucination-check stage to power AyurChat, an in-platform AI chatbot.',
-      'Built and deployed the full-stack app (Node.js/Express REST APIs, MySQL, authentication, appointment booking, Google Maps API) used by 20+ users, managed through Git pull requests and CI/CD.'
+      'Built and deployed the full-stack app (Node.js/Express REST APIs, PostgreSQL, authentication, appointment booking, Google Maps API) used by 20+ users, managed through Git pull requests and CI/CD.'
     ],
     links: [
       { label: 'Live site', href: 'https://mediq-health.netlify.app' },
       { label: 'Source', href: 'https://github.com/Rajath2005/mediq.io' }
     ],
-    skills: ['JavaScript', 'React.js', 'Node.js', 'Express.js', 'REST APIs', 'MySQL', 'MongoDB', 'Pinecone', 'Gemini', 'Git', 'GitHub'],
+    skills: ['JavaScript', 'React.js', 'Node.js', 'Express.js', 'REST APIs', 'PostgreSQL', 'MongoDB', 'Pinecone', 'Gemini', 'Git', 'GitHub'],
     stats: [{ value: '10', label: 'step RAG pipeline' }, { value: '20+', label: 'users' }],
     flow: {
       before: ['Question in AyurChat'],
@@ -280,7 +280,7 @@ function buildSheet() {
       <p class="cv-sub">Python, WebSockets, Gnani AI</p>
       <p class="cv-b">Workers report unpaid wages ${mark('voice', 'by voice')} in Hindi, Kannada or English and receive a checked claim with a Form A PDF and JSON draft.</p>
       <p class="cv-row"><strong>AyuDost — AI Healthcare Platform</strong><span>2024 – Present</span></p>
-      <p class="cv-sub">React, Node.js, MySQL, Pinecone, Gemini</p>
+      <p class="cv-sub">React, Node.js, PostgreSQL, Pinecone, Gemini</p>
       <p class="cv-b">Architected a ${mark('rag', '10-step RAG pipeline')} combining Pinecone vector search, MongoDB keyword search and a Gemini hallucination-check stage to power AyurChat, an in-platform AI chatbot.</p>
       <p class="cv-row"><strong>COPD Detection &amp; Severity Classification — VTU Major Project</strong><span>Jan 2026 – Nov 2026</span></p>
       <p class="cv-sub">Python, PyTorch</p>

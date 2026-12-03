@@ -28,7 +28,7 @@ const BLOCKS = [
   },
   {
     id: 'ayudost', label: 'Projects > AyuDost',
-    text: `AyuDost AI (2024 to present): Ayurvedic healthcare platform. A 10-step RAG pipeline combines Pinecone vector search, MongoDB keyword search and a Gemini hallucination-check stage to power AyurChat. Full-stack app with Node.js/Express REST APIs, MySQL, authentication, appointment booking and the Google Maps API, used by 20+ users, managed through Git pull requests and CI/CD. Stack: React, Node.js, MySQL, Pinecone, Gemini. Live: https://mediq-health.netlify.app. Source: https://github.com/Rajath2005/mediq.io. Rajath also maintains an open-source repository with 20+ contributors.`
+    text: `AyuDost AI (2024 to present): Ayurvedic healthcare platform. A 10-step RAG pipeline combines Pinecone vector search, MongoDB keyword search and a Gemini hallucination-check stage to power AyurChat. Full-stack app with Node.js/Express REST APIs, PostgreSQL, authentication, appointment booking and the Google Maps API, used by 20+ users, managed through Git pull requests and CI/CD. Stack: React, Node.js, PostgreSQL, Pinecone, Gemini. Live: https://mediq-health.netlify.app. Source: https://github.com/Rajath2005/mediq.io. Rajath also maintains an open-source repository with 20+ contributors.`
   },
   {
     id: 'copd', label: 'Projects > COPD detection',
