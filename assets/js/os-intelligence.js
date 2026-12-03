@@ -148,30 +148,46 @@ const showEasterEggHint = () => {
    PROJECT TECH TAGS
 =================================================== */
 const injectProjectTags = () => {
-    const defaultTags = {
-        'web development': ['HTML', 'CSS', 'JavaScript', 'React'],
-        'applications': ['React', 'Node.js', 'Express', 'Supabase'],
-        'cloud': ['Google Cloud', 'Docker', 'Kubernetes'],
-        'web design': ['Figma', 'UI/UX', 'Wireframing']
-    };
-
-    const specificTags = {
-        'https://github.com/Rajath2005/COPD-Detection': ['Python', 'TensorFlow', 'CNN', 'LSTM'],
-        'https://shramik.rajathkiran.me/': ['JavaScript', 'Voice AI', 'NLP', 'Rule Validation'],
-        'https://mediq-health.netlify.app/': ['React', 'Supabase', 'Node.js', 'Gemini AI'],
-        'https://ayudost-chatbot.onrender.com/': ['Python', 'NLP', 'Flask', 'Google Cloud'],
-        'https://github.com/Rajath2005': ['Open Source', 'Full Stack', 'Cloud'],
-        'https://www.figma.com/community/file/1632301825171230889': ['Figma', 'Prototyping', 'IEEE'],
-        'https://cloud.rajathkiran.me/': ['GCP', 'Cloud Architect', 'DevOps'],
-        'https://huggingface.co/spaces/BugHunter28/code-review-env': ['Python', 'HuggingFace', 'RL Benchmark', 'LLMs']
+    // Checked against each project's repository. A project without an entry gets no tags rather than a guess.
+    const TAGS = {
+        'Shramik-Nyay': ['Python', 'WebSockets', 'Gnani AI'],
+        'GitHub Profile': ['Open Source'],
+        'COPD Detection & Severity Classification': ['Python', 'PyTorch', 'React'],
+        'MediQ Health Platform': ['React', 'Supabase', 'Express', 'Gemini'],
+        'AyuDost AI': ['React', 'Node.js', 'PostgreSQL', 'MongoDB', 'Pinecone', 'Gemini'],
+        'Highly Available Web App': ['Compute Engine', 'Load Balancing'],
+        'Sitexar': ['TypeScript', 'React', 'Three.js', 'Tailwind CSS'],
+        'IEEE Web Design': ['Figma'],
+        'Code Review Env': ['Python', 'OpenEnv'],
+        'Microservices on GKE': ['GKE', 'Containers'],
+        'React Lab': ['HTML', 'JavaScript', 'CSS'],
+        'Dictionary App UI': ['Figma'],
+        'Smart City Guide': ['Java', 'MySQL', 'Docker'],
+        'Event-Driven System': ['Pub/Sub'],
+        'ML Lab': ['TypeScript', 'Python'],
+        'Fundo App UI': ['Uizard'],
+        'TextUtils': ['React', 'JavaScript'],
+        'Distributed Database': ['Cloud Spanner'],
+        'Latex Lab': ['MDX', 'LaTeX'],
+        'ADA Hub': ['Astro', 'TypeScript', 'C'],
+        'Lunar Mission Planner': ['TypeScript', 'React', 'Vite', 'Tailwind CSS'],
+        'Visily Portfolio Prototype': ['Visily'],
+        'Cloud Monitoring': ['Cloud Monitoring'],
+        'Puttur Bus': ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+        'Englisho Learning': ['HTML', 'JavaScript', 'Supabase'],
+        'Placement Prep': ['TypeScript', 'React', 'Gemini'],
+        'Minimalist Portfolio': ['HTML', 'CSS', 'JavaScript'],
+        'Digital Restaurant Menu': ['HTML', 'CSS', 'JavaScript'],
+        'Personal Card v1': ['HTML', 'CSS'],
+        'Card Generator': ['HTML', 'CSS', 'JavaScript']
     };
 
     document.querySelectorAll('.project-item').forEach(item => {
         if (item.querySelector('.project-tech-tags')) return;
 
-        const url = item.querySelector('a')?.getAttribute('data-project-url') || '';
-        const category = item.getAttribute('data-category')?.toLowerCase() || '';
-        const tags = specificTags[url] || defaultTags[category] || ['Software Engineering'];
+        const title = item.querySelector('.project-title')?.textContent.trim().replace(/\s+/g, ' ') || '';
+        const tags = TAGS[title];
+        if (!tags) return;
 
         const tagsContainer = document.createElement('div');
         tagsContainer.className = 'project-tech-tags';

@@ -22,7 +22,6 @@ Rajath Kiran A is a Software Engineer and Computer Science student (B.E., gradua
 
 ### Shramik-Nyay
 - **Live Demo:** https://shramik.rajathkiran.me/
-- **Source:** https://github.com/Rajath2005/Shramik-Nyay
 - **Category:** Civic Tech, Voice AI
 - **Description:** Voice-first wage-claim assistant for India's unorganized workers, with multilingual intake, wage-rule checks, and generated Form A and JSON drafts.
 - **Tech:** JavaScript, Voice AI, NLP, Rule Validation

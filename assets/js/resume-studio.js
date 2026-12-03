@@ -118,8 +118,7 @@ const ITEMS = [
       'Engineered a Python backend streaming PCM audio over WebSockets to speech-to-text with TTS read-back; kept wage calculations deterministic in a unit-tested rules module with rate limiting and session credit caps.'
     ],
     links: [
-      { label: 'Live site', href: 'https://shramik.rajathkiran.me' },
-      { label: 'Source', href: 'https://github.com/Rajath2005/Shramik-Nyay' }
+      { label: 'Live site', href: 'https://shramik.rajathkiran.me' }
     ],
     skills: ['Python', 'WebSockets', 'Gnani AI'],
     stats: [{ value: '3', label: 'languages: Hindi, Kannada, English' }],

@@ -283,3 +283,6 @@ body.rk-lock .navbar { visibility: hidden; }
 .coding-profile-item { min-width: 0; }
 .coding-profile-link { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 380px) { .coding-profiles-list { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* source link under a project card: a quiet link, not a second card */
+section.projects ul.project-list li.project-item > a.project-source-link { display: inline-flex !important; grid-template-columns: none !important; align-items: center !important; min-height: 32px; margin: 10px 0 0 8px !important; padding: 4px 2px !important; background: none !important; border: 0 !important; border-radius: 6px !important; box-shadow: none !important; transform: none !important; text-decoration: underline; text-underline-offset: 3px; }

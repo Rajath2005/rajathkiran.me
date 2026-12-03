@@ -36,7 +36,7 @@ const BLOCKS = [
   },
   {
     id: 'shramik', label: 'Projects > Shramik-Nyay',
-    text: `Shramik-Nyay (2026): voice-led wage claim assistant built for the Gnani AI Great Indian AI Internship Challenge. Workers report unpaid wages by voice in Hindi, Kannada or English and receive a checked claim with a Form A PDF and JSON draft. Python backend streams PCM audio over WebSockets to speech-to-text with text-to-speech read-back. Wage calculations are deterministic in a unit-tested rules module, with rate limiting and session credit caps. Live: https://shramik.rajathkiran.me. Source: https://github.com/Rajath2005/Shramik-Nyay.`
+    text: `Shramik-Nyay (2026): voice-led wage claim assistant built for the Gnani AI Great Indian AI Internship Challenge. Workers report unpaid wages by voice in Hindi, Kannada or English and receive a checked claim with a Form A PDF and JSON draft. Python backend streams PCM audio over WebSockets to speech-to-text with text-to-speech read-back. Wage calculations are deterministic in a unit-tested rules module, with rate limiting and session credit caps. Live: https://shramik.rajathkiran.me. The source repository is private.`
   },
   {
     id: 'portfolio', label: 'Projects > This site',
@@ -44,7 +44,7 @@ const BLOCKS = [
   },
   {
     id: 'projects-more', label: 'Projects',
-    text: `Other projects on the site: MediQ Health Platform, Highly Available Web App and Microservices on GKE (Google Cloud labs), Event-Driven System, Distributed Database, Cloud Monitoring, Sitexar, ML Lab, React Lab, Code Review Env, Smart City Guide, Dictionary App UI, Englisho Learning, Placement Prep, Puttur Bus and several UI prototypes.`
+    text: `Other projects on the site: ADA Hub (13 VTU algorithm lab programs in C, live at https://ada-lab.vercel.app), Lunar Mission Planner (ISRO hackathon interface prototype with simulated data, https://isrohack.netlify.app), Smart City Guide (open-source Java app forked 40+ times, https://smartcity-opensource.netlify.app), MediQ Health Platform, Highly Available Web App and Microservices on GKE (Google Cloud labs), Event-Driven System, Distributed Database, Cloud Monitoring, Sitexar, ML Lab, React Lab, Code Review Env, Smart City Guide, Dictionary App UI, Englisho Learning, Placement Prep, Puttur Bus and several UI prototypes.`
   },
   {
     id: 'experience', label: 'About > Experience',
