@@ -549,27 +549,19 @@ function enhanceHeroAndProofBento() {
 
     aboutText.append(lede, ctaRow, story);
 
-    // Infinite Identity Marquee Strip
-    const marquee = document.createElement('div');
-    marquee.className = 'craft-marquee-strip';
-    const items = [
-      'Software Engineer',
-      'Full-Stack Developer',
-      'React.js Developer',
-      'AI / ML Healthcare Builder',
-      'Cloud Engineer (GCP & GKE)',
-      'UI/UX Designer',
-      '2× VTU Rank #1 (Code360)',
-      '80+ Open-Source Repos',
-      'Systems Thinker',
-      'Open to ' + ((window.RK_NOW && window.RK_NOW.year) || new Date().getFullYear()) + ' Internships'
-    ];
-    const repeated = [...items, ...items]
-      .map((txt) => `<span>${txt}</span><span class="craft-marquee-dot" aria-hidden="true">/</span>`)
-      .join('');
-    marquee.innerHTML = `<div class="craft-marquee-track">${repeated}</div>`;
-    aboutText.insertAdjacentElement('afterend', marquee);
-    // Marquee sits after the proof cards, so the proof lands above the fold.
+    // Wins strip: dated, checkable items from the resume (replaces a scrolling list of role labels)
+    const wins = document.createElement('section');
+    wins.className = 'rk-wins';
+    wins.setAttribute('aria-label', 'Wins and programmes');
+    wins.innerHTML = '<h3>Also pinned to the wall</h3><ul>' + [
+      ['IEEE I2 CONNECT-2K24', 'Winner'],
+      ['ISRO National-Level Hackathon 2K26', 'Participant'],
+      ['Gnani AI Great Indian AI Internship Challenge', 'Built Shramik-Nyay'],
+      ['Google 5-Day AI Agents Intensive', 'Completed'],
+      ['NPTEL, IIT Madras: Joy of Computing in Python', '78%']
+    ].map(([what, result]) => `<li><button type="button" class="rk-win"><b>${result}</b><span>${what}</span></button></li>`).join('') + '</ul>';
+    wins.addEventListener('click', (e) => { if (e.target.closest('.rk-win') && window.RK_OPEN) window.RK_OPEN('#resume'); });
+    aboutText.insertAdjacentElement('afterend', wins);
 
     // Proof-of-Work Bento Grid right below Marquee
     const bento = document.createElement('div');

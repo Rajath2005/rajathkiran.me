@@ -141,7 +141,8 @@
       '<button type="button" class="rk-pad-btn" data-clear>' + svg('trash', 18) + '<span>Clear</span></button>' +
       '<button type="button" class="rk-pad-btn rk-pad-save" data-save>' + svg('download', 18) + '<span>Save PNG</span></button>' +
       '<button type="button" class="rk-pad-x" data-close aria-label="Close doodle pad">' + svg('close', 22) + '</button></div>' +
-      '<div class="rk-pad-paper"><canvas aria-label="Drawing area. Use a mouse, finger or pen to draw." role="img"></canvas></div></div>';
+      '<div class="rk-pad-paper"><canvas aria-label="Drawing area. Use a mouse, finger or pen to draw." role="img"></canvas>' +
+      '<p class="rk-pad-prompt">Draw anything. A rubber duck, your tech stack, or the bug that got away.</p></div></div>';
     document.body.appendChild(pad);
 
     var canvas = pad.querySelector('canvas'), ctx = canvas.getContext('2d'), paper = pad.querySelector('.rk-pad-paper');
@@ -165,11 +166,12 @@
         ctx.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2); ctx.stroke();
       }
     }
-    function redraw() { ctx.clearRect(0, 0, canvas.width, canvas.height); strokes.forEach(line); }
+    var prompt = pad.querySelector('.rk-pad-prompt');
+    function redraw() { ctx.clearRect(0, 0, canvas.width, canvas.height); strokes.forEach(line); prompt.hidden = strokes.length > 0; }
     function pt(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, f: e.pressure && e.pressure !== .5 ? e.pressure : .5 }; }
 
     canvas.addEventListener('pointerdown', function (e) {
-      cur = { c: colour, w: size, p: [pt(e)] }; strokes.push(cur); canvas.setPointerCapture(e.pointerId); line(cur);
+      cur = { c: colour, w: size, p: [pt(e)] }; strokes.push(cur); prompt.hidden = true; canvas.setPointerCapture(e.pointerId); line(cur);
     });
     canvas.addEventListener('pointermove', function (e) {
       if (!cur) return; cur.p.push(pt(e));

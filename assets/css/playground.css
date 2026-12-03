@@ -245,3 +245,35 @@ body.rk-lock .navbar { visibility: hidden; }
 .rk-pile-info strong { display: inline; color: var(--ink-primary); }
 
 @media (min-width: 1001px) { .rk-drawer-grid { grid-template-columns: 1.35fr 1fr 1fr 1fr 1fr; } .rk-tile { padding: 16px; } }
+
+/* ---------- wins strip (replaces the text ticker) ---------- */
+.rk-wins { margin: 28px 0 8px; }
+.rk-wins h3 { margin: 0 0 14px; font: 800 18px 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink-primary); }
+.rk-wins ul { list-style: none; margin: 0; padding: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 14px; }
+.rk-wins li { display: flex; flex: 1 1 190px; }
+.rk-win { position: relative; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; padding: 18px 14px 14px; cursor: pointer; font: inherit; color: var(--ink-primary);
+  background: var(--surface-card); border: 1.5px solid var(--border-strong); border-radius: 14px; box-shadow: 0 4px 0 var(--border-strong); transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
+.rk-win::before { content: ''; position: absolute; top: -8px; left: 50%; width: 52px; height: 15px; transform: translateX(-50%) rotate(-3deg); background: rgba(222, 204, 160, .55); border-inline: 1px dashed rgba(90, 70, 30, .25); }
+.rk-wins li:nth-child(odd) .rk-win { transform: rotate(-1.2deg); } .rk-wins li:nth-child(even) .rk-win { transform: rotate(1deg); }
+.rk-wins li .rk-win:hover { transform: rotate(0) translateY(-4px); }
+.rk-win:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: 3px; }
+.rk-win b { display: inline-block; padding: 2px 9px; border-radius: 7px; font: 800 12px 'JetBrains Mono', monospace; color: var(--accent-pill-text); background: var(--accent-pill-bg); }
+.rk-win span { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .rk-win { transition: none; } }
+
+/* ---------- night sky names and finale ---------- */
+.rk-star-name { opacity: .6; }
+@media (max-width: 640px) { .rk-star-name { max-width: 92px; white-space: normal; text-align: center; line-height: 1.2; } }
+.rk-sky-complete .rk-sky-lines line { stroke: #ffe08c; stroke-width: 2.2; filter: drop-shadow(0 0 7px #ffcf4d); animation: rkGlow 2s ease-in-out infinite; }
+.rk-sky-complete .rk-star-core { background: #ffe9ae; box-shadow: 0 0 0 4px rgba(255, 224, 140, .3), 0 0 28px 9px rgba(255, 207, 77, .8); }
+@keyframes rkGlow { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .rk-sky-complete .rk-sky-lines line { animation: none; } }
+
+/* ---------- doodle prompt, demo clips ---------- */
+.rk-pad-prompt { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%) rotate(-2deg); width: min(420px, 86%); margin: 0; text-align: center; pointer-events: none; font: 600 28px/1.3 'Caveat', cursive; color: rgba(31, 29, 43, .55); }
+.rk-pad-prompt[hidden] { display: none; }
+.rk-clip { margin: 0 0 18px; }
+.rk-clip video { display: block; width: 100%; border-radius: 14px; border: 1.5px solid var(--border-strong); box-shadow: var(--shadow-offset); background: #0f0e22; }
+.rk-clip figcaption { margin-top: 10px; font-size: 13px; color: var(--ink-secondary); }
+
+.rk-wins { margin-bottom: 40px; }

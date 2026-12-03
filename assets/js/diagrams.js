@@ -77,6 +77,19 @@
     });
   }
 
+  // Demo recordings. To add one: put the file in assets/media/ and list it here, e.g.
+  //   'ayudost-ai': { src: 'assets/media/ayudost.mp4', caption: 'Asking AyuChat a question' }
+  // Nothing is shown (and nothing is requested) for projects without an entry.
+  var CLIPS = {};
+  function addClip(slug, before) {
+    var c = CLIPS[slug]; if (!c || before.parentNode.querySelector('.rk-clip')) return;
+    var f = document.createElement('figure'); f.className = 'rk-clip';
+    var v = document.createElement('video'); v.src = c.src; v.muted = true; v.loop = true; v.playsInline = true; v.controls = true; v.preload = 'metadata';
+    v.setAttribute('aria-label', c.caption); if (!RM) v.autoplay = true;
+    var cap = document.createElement('figcaption'); cap.textContent = c.caption;
+    f.appendChild(v); f.appendChild(cap); before.parentNode.insertBefore(f, before);
+  }
+
   window.addEventListener('rk:sheet', function (e) {
     var slug = slugOf(e.detail && e.detail.title); if (slug.indexOf('copd') === 0) slug = 'copd-detection-severity-classification';
     var d = D[slug]; if (!d) return;
@@ -91,6 +104,7 @@
         box.parentNode.insertBefore(strip, box);
       }
       var fig = make(d); box.parentNode.insertBefore(fig, box.nextSibling);
+      addClip(slug, box);
       if (RM || !('IntersectionObserver' in window)) { fig.classList.add('drawn'); return; }
       var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { fig.classList.add('drawn'); io.disconnect(); setTimeout(function () { addPackets(fig); }, (d.nodes.length * 320) + 900); } }); }, { threshold: 0.35 });
       io.observe(fig);

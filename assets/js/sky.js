@@ -34,7 +34,7 @@
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Night sky of projects');
     root.innerHTML = '<canvas class="rk-sky-bg" aria-hidden="true"></canvas><svg class="rk-sky-lines" aria-hidden="true"></svg>' +
       '<div class="rk-sky-stars"></div>' +
-      '<div class="rk-sky-head"><div><h2>Night sky</h2><p class="rk-sky-sub">Each bright star is a project. Pick one, then another, to draw a line between them.</p></div>' +
+      '<div class="rk-sky-head"><div><h2>Night sky</h2><p class="rk-sky-sub">Each bright star is a project. Pick one, then another, to draw a line between them. Connect all ten.</p></div>' +
       '<button type="button" class="rk-sky-x" aria-label="Close night sky">' + (window.RK_ICON ? window.RK_ICON('close', 22) : '×') + '</button></div>' +
       '<div class="rk-sky-card" role="status" aria-live="polite"></div>' +
       '<p class="rk-sky-foot"><span class="rk-sky-count">0 of 10 connected</span></p>';
@@ -93,6 +93,8 @@
     card.classList.add('on');
     card.querySelector('.rk-sky-open').addEventListener('click', function () { close(); if (window.RK_OPEN) window.RK_OPEN('#projects/' + s[0]); });
     if (visited.length === STARS.length && first) {
+      line(visited[visited.length - 1], visited[0], true); pairs.push([visited[visited.length - 1], visited[0]]);
+      root.classList.add('rk-sky-complete');
       var done = document.createElement('p'); done.className = 'rk-sky-done'; done.textContent = 'All ten connected. That is the whole sky.'; card.appendChild(done);
     }
   }
