@@ -102,3 +102,13 @@ Rajath Kiran A is a Software Engineer and Computer Science student (B.E., gradua
 
 ## Last Updated
 June 2026
+
+## Recently added projects
+- SHWASA (respiratory-sound research workspace, not for clinical diagnosis): https://shwasa.vercel.app
+- Cloud Intelligence Center: https://cloud.rajathkiran.me
+- ADA Hub (VTU algorithm lab programs in C): https://ada-lab.vercel.app
+- Lunar Mission Planner (hackathon interface prototype, simulated data): https://isrohack.netlify.app
+- The Serpent Kingdom (browser game, source): https://github.com/Rajath2005/game-snake
+- Node.js Learning Hub: https://node-rajath.vercel.app
+- CloudLab Prep Portal: https://gcp-gamma.vercel.app
+- Flask To-do List: https://to-do-list-79tt.onrender.com

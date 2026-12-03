@@ -22,8 +22,11 @@
     document.querySelectorAll('section.projects .project-item').forEach(function (li) {
       var t = li.querySelector('.project-title'), d = li.querySelector('.project-desc');
       if (!t || !d) return;
-      var hit = PROJECTS.filter(function (p) { return p[0] === slugOf(t.textContent); })[0];
-      if (hit) hit[2] = d.textContent.trim().replace(/\s+/g, ' ').slice(0, 78);
+      var slug = slugOf(t.textContent), text = d.textContent.trim().replace(/\s+/g, ' ');
+      if (text.length > 78) text = text.slice(0, 77).replace(/\s+\S*$/, '') + '…';
+      var hit = PROJECTS.filter(function (p) { return p[0] === slug; })[0];
+      if (hit) hit[2] = text;
+      else if (slug !== 'github-profile') PROJECTS.push([slug, t.textContent.trim(), text]);
     });
   }
   var TABS = ['about', 'resume', 'projects', 'blog', 'contact'];

@@ -358,3 +358,33 @@ section.projects ul.project-list > li.project-item > a:not(.project-source-link)
 @media (max-width: 639px) {
   section.projects ul.project-list > li.project-item { transform: none !important; margin-bottom: 26px !important; }
 }
+
+/* phones: after the three featured projects, the rest become compact rows so 36 projects stay scannable */
+@media (max-width: 639px) {
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) { margin-bottom: 14px !important; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) > a:not(.project-source-link) { display: grid !important; grid-template-columns: 92px minmax(0, 1fr) !important; align-items: center !important; gap: 12px !important; padding: 10px !important; border-radius: 14px !important; transform: none !important; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) .project-img-wrapper { width: 92px !important; height: 68px !important; min-height: 0 !important; margin: 0 !important; border-radius: 9px !important; overflow: hidden; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) .project-img-wrapper img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: top; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) .project-content { padding: 0 !important; min-width: 0; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) .project-title { font-size: 15px !important; margin: 0 0 3px !important; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) .project-category { font-size: 11px !important; margin: 0 !important; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) .project-desc,
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) .project-tech-tags,
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) .project-img-wrapper > :not(img),
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured)::before,
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) .craft-hero-proj-badge { display: none !important; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) > .project-source-link { margin: 4px 14px 0 4px !important; min-height: 32px; vertical-align: middle; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) > .rk-try { margin: 6px 0 0 !important; min-height: 32px; }
+}
+@media (max-width: 639px) {
+  section.projects ul.project-list.rk-grid > li.project-item.active:not(.is-featured):not(.rk-miss) { display: flex !important; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) > a:not(.project-source-link) { flex: 0 0 100%; width: 100%; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) > .project-source-link,
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) > .rk-try { margin: 0 !important; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) > .rk-try { margin-left: auto !important; }
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) > a:not(.project-source-link)::after,
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured)::after { display: none !important; }
+}
+@media (max-width: 639px) {
+  section.projects ul.project-list.rk-grid > li.project-item:not(.is-featured) > a.project-source-link { flex: 0 1 auto !important; width: auto !important; font-size: 10.5px !important; }
+}
