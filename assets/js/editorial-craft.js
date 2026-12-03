@@ -631,7 +631,7 @@ function upgradeProjectFallbackToCaseStudy() {
 
   // Only projects that open the editorial sheet (embeddable demos use the iframe).
   const sheetLinks = () =>
-    [...document.querySelectorAll('section.projects .project-item.active > a[data-project-url]')].filter(
+    [...document.querySelectorAll('section.projects .project-item.active:not(.rk-miss) > a[data-project-url]')].filter(
       (a) => a.getAttribute('data-embeddable') !== 'true'
     );
 
@@ -639,10 +639,10 @@ function upgradeProjectFallbackToCaseStudy() {
 
   function pickData(title, category, desc, tags) {
     const lower = `${title} ${category}`.toLowerCase();
-    if (lower.includes('copd') || lower.includes('shwasa')) return CASE_STUDY_DATA.copd;
+    if (lower.includes('copd detection')) return CASE_STUDY_DATA.copd;
     if (lower.includes('mediq')) return CASE_STUDY_DATA.mediq;
     if (lower.includes('ayudost')) return CASE_STUDY_DATA.ayudost;
-    if (['cloud', 'gke', 'spanner', 'pub/sub'].some((k) => lower.includes(k))) return CASE_STUDY_DATA.cloud;
+    if (!/cloudlab|intelligence center/.test(lower) && ['cloud', 'gke', 'spanner', 'pub/sub'].some((k) => lower.includes(k))) return CASE_STUDY_DATA.cloud;
     // No hand-written case study: show only what the card itself says. No invented problem statement.
     return { eyebrow: category, problem: '', architecture: desc, stack: tags };
   }
@@ -679,7 +679,7 @@ function upgradeProjectFallbackToCaseStudy() {
         <div class="cs-sheet-links">
           ${sourceUrl ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="craft-ghost-pill"><span>Source ↗</span></a>` : ''}
           <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="craft-cta-pill">
-            <span>Open live project</span><span aria-hidden="true">↗</span>
+            <span>${/github\.com/.test(targetUrl) ? 'View on GitHub' : 'Open live project'}</span><span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>

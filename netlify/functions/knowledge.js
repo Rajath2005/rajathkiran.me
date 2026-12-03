@@ -44,7 +44,7 @@ const BLOCKS = [
   },
   {
     id: 'projects-more', label: 'Projects',
-    text: `Other projects on the site: ADA Hub (13 VTU algorithm lab programs in C, live at https://ada-lab.vercel.app), Lunar Mission Planner (ISRO hackathon interface prototype with simulated data, https://isrohack.netlify.app), Smart City Guide (open-source Java app forked 40+ times, https://smartcity-opensource.netlify.app), MediQ Health Platform, Highly Available Web App and Microservices on GKE (Google Cloud labs), Event-Driven System, Distributed Database, Cloud Monitoring, Sitexar, ML Lab, React Lab, Code Review Env, Smart City Guide, Dictionary App UI, Englisho Learning, Placement Prep, Puttur Bus and several UI prototypes.`
+    text: `Other projects on the site: SHWASA (respiratory-sound research workspace, not for clinical diagnosis, https://shwasa.vercel.app), Cloud Intelligence Center (syncs the public Google Cloud skill profile, https://cloud.rajathkiran.me), The Serpent Kingdom (canvas roguelite snake game), Node.js Learning Hub, CloudLab Prep Portal, Flask To-do List, ADA Hub (13 VTU algorithm lab programs in C, live at https://ada-lab.vercel.app), Lunar Mission Planner (ISRO hackathon interface prototype with simulated data, https://isrohack.netlify.app), Smart City Guide (open-source Java app forked 40+ times, https://smartcity-opensource.netlify.app), MediQ Health Platform, Highly Available Web App and Microservices on GKE (Google Cloud labs), Event-Driven System, Distributed Database, Cloud Monitoring, Sitexar, ML Lab, React Lab, Code Review Env, Smart City Guide, Dictionary App UI, Englisho Learning, Placement Prep, Puttur Bus and several UI prototypes.`
   },
   {
     id: 'experience', label: 'About > Experience',
