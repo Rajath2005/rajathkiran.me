@@ -80,14 +80,31 @@
   // Demo recordings. To add one: put the file in assets/media/ and list it here, e.g.
   //   'ayudost-ai': { src: 'assets/media/ayudost.mp4', caption: 'Asking AyuChat a question' }
   // Nothing is shown (and nothing is requested) for projects without an entry.
-  var CLIPS = {};
+  var CLIPS = {
+    'shramik-nyay': { src: 'assets/media/shramik-nyay.mp4', poster: 'assets/media/shramik-nyay.webp', caption: 'The built-in sample conversation filling nine answers and drafting a wage claim. Sample details, not a real worker. Silent screen recording.' },
+    'ayudost-ai': { src: 'assets/media/ayudost.mp4', poster: 'assets/media/ayudost.webp', caption: 'Looking up a home remedy for headache in the AyuDost web app. Silent screen recording.' }
+  };
+  // Plays only while on screen in an open sheet; a visitor's own pause is respected.
+  function playWhileSeen(v) {
+    var held = false, seen = false, auto = false, sheet = v.closest('.active');
+    function stop() { if (!v.paused) { auto = true; v.pause(); } }
+    v.addEventListener('pause', function () { if (!auto) held = true; auto = false; });
+    v.addEventListener('play', function () { held = false; });
+    function sync() {
+      if (!v.isConnected || !seen || (sheet && !sheet.classList.contains('active'))) stop();
+      else if (!RM && !held && v.paused) { var p = v.play(); if (p) p.catch(function () {}); }
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; sync(); }, { threshold: 0.4 }).observe(v);
+    if (sheet) new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ['class'] });
+  }
   function addClip(slug, before) {
     var c = CLIPS[slug]; if (!c || before.parentNode.querySelector('.rk-clip')) return;
     var f = document.createElement('figure'); f.className = 'rk-clip';
-    var v = document.createElement('video'); v.src = c.src; v.muted = true; v.loop = true; v.playsInline = true; v.controls = true; v.preload = 'metadata';
-    v.setAttribute('aria-label', c.caption); if (!RM) v.autoplay = true;
+    var v = document.createElement('video'); if (c.poster) v.poster = c.poster; v.width = 1280; v.height = 800; v.src = c.src; v.muted = true; v.loop = true; v.playsInline = true; v.controls = true; v.preload = 'metadata';
+    v.setAttribute('aria-label', c.caption);
     var cap = document.createElement('figcaption'); cap.textContent = c.caption;
     f.appendChild(v); f.appendChild(cap); before.parentNode.insertBefore(f, before);
+    playWhileSeen(v);
   }
 
   window.addEventListener('rk:sheet', function (e) {

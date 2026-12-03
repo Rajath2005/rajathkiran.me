@@ -706,11 +706,11 @@ function upgradeProjectFallbackToCaseStudy() {
         </div>
       </div>
       <nav class="cs-nav" aria-label="Case studies">
-        <button type="button" class="cs-nav-btn" data-cs-step="-1" ${prev ? '' : 'disabled'}>
+        <button type="button" class="cs-nav-btn" data-cs-step="-1" aria-label="Previous project${prev ? ': ' + esc(nameOf(prev)) : ''}" ${prev ? '' : 'disabled'}>
           <span aria-hidden="true">←</span><span class="cs-nav-name">${esc(prev ? nameOf(prev) : '')}</span>
         </button>
         <span class="cs-nav-count">${idx + 1} / ${list.length}</span>
-        <button type="button" class="cs-nav-btn" data-cs-step="1" ${next ? '' : 'disabled'}>
+        <button type="button" class="cs-nav-btn" data-cs-step="1" aria-label="Next project${next ? ': ' + esc(nameOf(next)) : ''}" ${next ? '' : 'disabled'}>
           <span class="cs-nav-name">${esc(next ? nameOf(next) : '')}</span><span aria-hidden="true">→</span>
         </button>
       </nav>
