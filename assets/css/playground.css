@@ -277,3 +277,9 @@ body.rk-lock .navbar { visibility: hidden; }
 .rk-clip figcaption { margin-top: 10px; font-size: 13px; color: var(--ink-secondary); }
 
 .rk-wins { margin-bottom: 40px; }
+
+/* very narrow phones: long profile names must not widen the page */
+.coding-profiles-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.coding-profile-item { min-width: 0; }
+.coding-profile-link { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 380px) { .coding-profiles-list { grid-template-columns: minmax(0, 1fr) !important; } }
