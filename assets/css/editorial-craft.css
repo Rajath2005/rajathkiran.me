@@ -243,12 +243,14 @@ body[data-theme="dark"] .notebook-ruler {
   }
 }
 
-/* Hide default cursor on desktop */
-@media (min-width: 769px) {
-
-  body,
-  body * {
-    cursor: none !important;
+/* Native dialogs paint above every document z-index. Only replace the
+   system pointer when the custom arrow can actually be seen. */
+body { cursor: auto; }
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+  body:has(> .gurjot-cursor:not([hidden])):not(.rk-lock, .craft-pal-lock,
+    :has(dialog[open], [role="dialog"].active, .modal-container.active)) {
+    &, & * { cursor: none !important; }
+    & > .gurjot-cursor { display: flex; }
   }
 }
 
@@ -285,7 +287,7 @@ body[data-theme="dark"] #bg-canvas {
   left: 0;
   z-index: 999999;
   pointer-events: none;
-  display: flex;
+  display: none;
   align-items: flex-start;
   gap: 6px;
   will-change: transform;
@@ -338,13 +340,6 @@ body[data-theme="dark"] #bg-canvas {
 /* Hover state: arrow scales slightly */
 .gurjot-cursor.hovering .gurjot-cursor__arrow {
   transform: scale(0.85);
-}
-
-/* Hide on mobile/touch devices */
-@media (max-width: 768px) {
-  .gurjot-cursor {
-    display: none !important;
-  }
 }
 
 /* Legacy pill cursor — hidden, replaced by gurjot-cursor */

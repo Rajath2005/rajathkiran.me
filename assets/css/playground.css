@@ -504,7 +504,18 @@ body[data-theme="dark"] .desk-face { filter:drop-shadow(0 0 4px #56ffc395); }
 .duck-note strong { color:#513c9c; font:700 21px/1 Caveat,cursive; }
 .duck-note h2 { color:inherit; font:700 32px/1 Caveat,cursive; margin:14px 0; }
 .duck-note p { margin-top:13px; color:inherit; }
-.duck-note button { display:grid; place-items:center; padding:0; position:absolute; top:3px; right:4px; width:40px; height:40px; color:inherit; font-size:26px; }
+.duck-note form {
+  position:sticky; top:0; height:0; z-index:1;
+}
+.duck-note button {
+  display:grid; place-items:center; padding:0; position:absolute; top:-24px; right:-18px;
+  width:44px; height:44px; border:1.5px solid currentColor; border-radius:50%;
+  background:#fff7ce; color:inherit; font:700 24px/1 'Plus Jakarta Sans',sans-serif;
+  cursor:pointer; user-select:none;
+}
+.duck-note button:is(:hover,:focus-visible) { background:#e6e1ff; color:#372884; }
+.duck-note strong { display:block; padding-right:32px; }
+html:has(.duck-note[open]) { overflow:hidden; }
 @media (min-width:1100px) {
   body .rk-desk .rk-desk-item {
     filter:drop-shadow(2px calc(3px + var(--lift,0px)) calc(var(--lift,0px) / 4) #211e3544);
