@@ -260,7 +260,13 @@
     });
     about.appendChild(s);
     refreshCount();
-    mobilePill();
+    const shortcut = about.querySelector('.rk-drawer-pill');
+    shortcut?.addEventListener('click', function () {
+      const heading = s.querySelector('h3');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      s.scrollIntoView({ behavior: RM ? 'instant' : 'smooth', block: 'start' });
+    });
     contactActions();
   }
   // Contact: the quickest ways to reach him, above the form.
@@ -280,17 +286,6 @@
       else { var a = document.querySelector('a.resume-btn[download]'); if (a) a.click(); }
     });
     form.parentNode.insertBefore(wrap, form);
-  }
-  // Phones and tablets have no desk, so give the drawer a visible way in from the hero.
-  function mobilePill() {
-    var tries = 0, iv = setInterval(function () {
-      var row = document.querySelector('.craft-cta-row');
-      if (row && !row.querySelector('.rk-drawer-pill')) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'craft-ghost-pill rk-drawer-pill'; b.innerHTML = '<span>Play with the desk drawer</span>';
-        b.addEventListener('click', function () { var d = document.querySelector('.rk-drawer'); if (d) d.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
-        row.appendChild(b); clearInterval(iv);
-      } else if (++tries > 40) clearInterval(iv);
-    }, 250);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildDrawer); else buildDrawer();
 })();

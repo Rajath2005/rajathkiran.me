@@ -5,13 +5,12 @@
  * Everything here is skipped for reduced motion, and the tilt is skipped without a fine pointer.
  */
 (function () {
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ---------- 1. tilt + glare ---------- */
   function tilt(el) {
-    if (el.__rkTilt) return;
-    el.__rkTilt = true;
+    if (el.classList.contains('rk-tilt')) return;
     el.classList.add('rk-tilt');
     var glare = document.createElement('span');
     glare.className = 'rk-glare';
@@ -19,11 +18,13 @@
     el.appendChild(glare);
     var raf = 0;
     el.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      var r = el.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      if (e.pointerType !== 'mouse' || reduce.matches) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(function () {
+        var r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var x = (e.clientX - r.left) / r.width;
+        var y = (e.clientY - r.top) / r.height;
         el.style.setProperty('--ry', ((x - 0.5) * 9).toFixed(2) + 'deg');
         el.style.setProperty('--rx', ((0.5 - y) * 7).toFixed(2) + 'deg');
         el.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
@@ -37,15 +38,15 @@
     });
   }
   function initTilt() {
-    if (reduce || !fine) return;
-    document.querySelectorAll('.craft-proof-card, section.projects .project-item > a[data-project-url]').forEach(tilt);
+    if (reduce.matches || !fine) return;
+    document.querySelectorAll('.craft-proof-card, .service-item, .testimonials-item .content-card, .coding-profile-item, .certificate-item, section.projects .project-item > a[data-project-url]').forEach(tilt);
   }
 
   /* ---------- 2. About pen line ---------- */
   var SVGNS = 'http://www.w3.org/2000/svg';
   function initPen() {
     var art = document.querySelector('article.about');
-    if (!art || window.innerWidth < 900) return;
+    if (!art) return;
     var svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('class', 'rk-pen');
     svg.setAttribute('aria-hidden', 'true');
@@ -61,6 +62,7 @@
     var pins = [];
 
     function layout() {
+      if (window.innerWidth < 900 || !art.classList.contains('active')) return;
       var box = art.getBoundingClientRect();
       if (box.height < 400) return;
       var heads = art.querySelectorAll('.service-title, .testimonials-title, .coding-profiles-title, .craft-footer-eyebrow');
@@ -83,27 +85,31 @@
         c.setAttribute('class', 'rk-pen-pin'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 5);
         svg.appendChild(c); return { el: c, y: y };
       });
-      draw();
+      draw(box);
     }
-    function draw() {
-      var box = art.getBoundingClientRect();
+    function draw(box) {
       var lastY = pins.length ? pins[pins.length - 1].y : box.height;
       var reach = (window.innerHeight * 0.6 - box.top) - 150;           // how far down the line the viewport has reached
-      var p = reduce ? 1 : Math.max(0, Math.min(1, reach / Math.max(1, lastY - 150)));
+      var p = reduce.matches ? 1 : Math.max(0, Math.min(1, reach / Math.max(1, lastY - 150)));
       ink.style.strokeDashoffset = String(1 - p);
-      pins.forEach(function (pin) { pin.el.classList.toggle('is-on', reduce || window.innerHeight * 0.6 - box.top >= pin.y); });
+      pins.forEach(function (pin) { pin.el.classList.toggle('is-on', reduce.matches || window.innerHeight * 0.6 - box.top >= pin.y); });
     }
     layout();
     var ticking = false;
     window.addEventListener('scroll', function () {
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(function () { ticking = false; draw(); });
+      if (ticking || reduce.matches || window.innerWidth < 900 || !art.classList.contains('active')) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; draw(art.getBoundingClientRect()); });
     }, { passive: true });
-    window.addEventListener('resize', layout);
+    reduce.addEventListener('change', layout);
     if (window.ResizeObserver) new ResizeObserver(layout).observe(art);
-    setTimeout(layout, 1500); // headings are inserted by other scripts
+    else window.addEventListener('resize', layout);
   }
 
-  function start() { initTilt(); initPen(); setTimeout(initTilt, 1500); }
+  function start() {
+    initTilt();
+    reduce.addEventListener('change', initTilt);
+    initPen();
+  }
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 })();

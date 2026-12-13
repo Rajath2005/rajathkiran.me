@@ -142,10 +142,11 @@ const ITEMS = [
     id: 'ieee', lane: 'win', short: 'IEEE I² CONNECT-2K24 winner', title: 'IEEE I² CONNECT-2K24 winner', org: 'Competition win',
     years: '2024', start: 2024.5, end: 2024.5, point: true, approx: ['start'], lens: '*',
     bullets: ['Winner, IEEE I² CONNECT-2K24. The certificate is in the credentials below.'],
-    links: [{ label: 'See the certificate', href: '#resume-credentials' }]
+    links: [{ label: 'See the certificate', href: '#resume-credentials', cert: 1 }]
   },
   {
     id: 'nptel', lane: 'win', short: 'NPTEL, Python (78%)', title: 'NPTEL (IIT Madras), The Joy of Computing Using Python', org: '12-week course',
+    links: [{ label: 'See the certificate', href: '#resume-credentials', cert: 26 }],
     years: 'Nov 2025', start: 2025 + 10.5 / 12, end: 2025 + 10.5 / 12, point: true, lens: '*', facts: ['Score: 78%'],
     skills: ['Python']
   },
@@ -213,7 +214,7 @@ const STOPS = [...ITEMS].sort((a, b) => a.start - b.start);
 const BRANCHES = ITEMS.filter((i) => !i.point && (i.lane === 'proj' || i.lane === 'work'));
 
 function computeTrail(W, narrow) {
-  const ROW = narrow ? 104 : 96, YEAR_GAP = 34, TOP = 74;
+  const ROW = W < 300 ? 148 : narrow ? 104 : 96, YEAR_GAP = 34, TOP = 74;
   const cx = narrow ? 20 : Math.round(W / 2);
   let y = TOP, prevYear = null;
   STOPS.forEach((it) => {
@@ -357,12 +358,54 @@ function buildDetail(it) {
     ${it.bullets ? `<ul class="dt-bullets">${it.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
     ${flowHtml}
     ${it.stack ? `<p class="dt-stack"><span>Built with</span> ${esc(it.stack)}</p>` : ''}
-    ${it.links ? `<p class="dt-links">${it.links.map((l) => `<a href="${l.href}" ${l.href.startsWith('#') ? '' : 'target="_blank" rel="noopener noreferrer"'}>${esc(l.label)}</a>`).join('')}</p>` : ''}`;
+    ${it.links ? `<p class="dt-links">${it.links.map((l) => `<a href="${l.href}" ${l.cert ? `data-read-cert="${l.cert}"` : ''} ${l.href.startsWith('#') ? '' : 'target="_blank" rel="noopener noreferrer"'}>${esc(l.label)}</a>`).join('')}</p>` : ''}`;
+}
+
+// Short annotations use the same entry IDs as the timeline. The links
+// themselves are always derived from ITEMS, including educational entries.
+const skillNotes = {
+  ayudost: 'AyurChat checks generated answers after searching two databases.',
+  portfolio: 'A framework-free portfolio with a filterable gallery and a serverless chat function.',
+  copd: 'Two models screen for COPD and classify severity from respiratory audio.',
+  shramik: 'A voice report becomes a checked wage claim in one of three languages.',
+  nexara: 'Delivered a plumbing website and an NGO website in six weeks.'
+};
+
+function annotation(item, skill) {
+  if (item.id === 'shramik' && skill !== 'Gnani AI') return 'The Python backend streams PCM audio over WebSockets for transcription.';
+  if (item.id === 'copd') {
+    if (['React.js', 'JavaScript'].includes(skill)) return 'A React web app serves the screening and severity models.';
+    if (['Audio Signal Processing', 'Feature Extraction'].includes(skill)) return 'Respiratory cycles become 128-band log-Mel spectrograms.';
+  }
+  if (item.id === 'ayudost') {
+    if (['Pinecone', 'MongoDB', 'Gemini'].includes(skill)) return 'Pinecone and MongoDB search in parallel before Gemini checks the answer.';
+    if (['Node.js', 'Express.js', 'REST APIs', 'PostgreSQL'].includes(skill)) return 'Express APIs and PostgreSQL support authentication and appointment booking.';
+  }
+  if (item.id === 'portfolio' && skill === 'Gemini') return 'The chat function keeps the Gemini key on the server.';
+  return skillNotes[item.id] || item.org;
+}
+
+const skillSketches = {
+  copd: 'M2 16h4l3 -8 4 18 4 -23 4 19 3 -10 2 4h4',
+  shramik: 'M5 4h22v18H15l-7 6v-6H5z M10 12v3m4 -6v9m4 -7v5m4 -4v3',
+  ayudost: 'M16 27C-9 10 9 -2 16 9C23 -2 41 10 16 27Z M8 15h5l2 -4 3 8 2 -4h4',
+  browser: 'M3 5h26v22H3z M3 11h26 M7 8h1m3 0h1 M12 16l-4 3 4 3m8 -6 4 3 -4 3',
+  study: 'M2 12l14 -7 14 7 -14 7z M7 15v8q9 6 18 0v-8 M29 13v10'
+};
+
+function skillEntry(item) {
+  const sketch = skillSketches[item.id] || skillSketches[item.stack ? 'browser' : 'study'];
+  return `<button type="button" class="sk-entry" data-entry="${item.id}">
+    <svg aria-hidden="true" viewBox="0 0 32 32"><path d="${sketch}"/></svg>
+    <span><b>${esc(item.short)}</b>${esc(annotation(item, state.skill))}</span>
+    <span aria-hidden="true" class="sk-arrow"></span>
+  </button>`;
 }
 
 function buildSkills() {
   return `
   <div class="sk">
+    <p class="sk-status" id="sk-status" role="status"></p>
     ${SKILL_GROUPS.map((g) => `
       <div class="sk-group">
         <h4 class="sk-label">${g.label}</h4>
@@ -370,7 +413,7 @@ function buildSkills() {
           ${g.skills.map((s) => `<li><button type="button" class="sk-chip" data-skill="${esc(s)}" aria-pressed="false">${esc(s)}</button></li>`).join('')}
         </ul>
       </div>`).join('')}
-    <p class="sk-status" id="sk-status" role="status" aria-live="polite"></p>
+
   </div>`;
 }
 
@@ -469,6 +512,14 @@ function init() {
   const lensNote = root.querySelector('#lens-note');
   const skStatus = root.querySelector('#sk-status');
 
+  const slip = document.createElement('div');
+  slip.className = 'sk-slip';
+  let returnEntry = null;
+  for (const chip of chips) {
+    const count = itemsForSkill(chip.dataset.skill).length;
+    if (count) chip.dataset.matches = count;
+  }
+
   function paint() {
     const lit = state.skill ? new Set(itemsForSkill(state.skill).map((i) => i.id)) : null;
     bars.forEach((li) => {
@@ -493,15 +544,38 @@ function init() {
       c.setAttribute('aria-pressed', String(state.skill === s));
     });
     lensNote.textContent = LENSES.find((l) => l.id === state.lens).note;
-    if (state.skill) {
-      const names = itemsForSkill(state.skill).map((i) => i.short);
-      skStatus.textContent = names.length
-        ? `${state.skill}: used in ${names.join(', ')}. Highlighted in the timeline above.`
-        : `${state.skill} is on my resume. No project above uses it directly.`;
-    } else {
-      skStatus.textContent = 'Pick a skill to highlight where I used it in the timeline.';
-    }
   }
+
+  function revealSkill(chip) {
+    const top = chip.getBoundingClientRect().top;
+    state.skill = state.skill === chip.dataset.skill ? null : chip.dataset.skill;
+    returnEntry = null;
+    detail.querySelector('[data-skill-return]')?.remove();
+    paint();
+    slip.remove();
+    const matches = itemsForSkill(state.skill);
+    describeSkills(matches);
+    if (state.skill) {
+      slip.innerHTML = `<div class="sk-slip-head">
+        <b>${esc(state.skill)}</b>
+        <button type="button" data-dismiss aria-label="Close skill notes">×</button>
+      </div>
+      ${matches.length ? matches.map(skillEntry).join('') : '<p>Listed on my résumé without a linked timeline entry.</p>'}`;
+      chip.closest('.sk-group').append(slip);
+    }
+    // Moving the slip between groups changes the clicked chip's position.
+    // Keep it in place unless the first result would fall below the fold.
+    const rect = chip.getBoundingClientRect();
+    const target = state.skill ? Math.min(top, Math.max(92, innerHeight - 310)) : top;
+    window.scrollBy({ top: rect.top - target, behavior: 'instant' });
+  }
+
+  function describeSkills(matches) {
+    skStatus.textContent = state.skill
+      ? `${state.skill} · ${matches.length} timeline ${matches.length === 1 ? 'entry' : 'entries'}`
+      : 'Choose a skill to see its timeline entries. Numbers show how many match.';
+  }
+  describeSkills([]);
 
   function showDetail() {
     const it = byId[state.selected];
@@ -543,11 +617,33 @@ function init() {
   );
 
   root.querySelector('.sk').addEventListener('click', (e) => {
-    const c = e.target.closest('.sk-chip');
-    if (!c) return;
-    state.skill = state.skill === c.dataset.skill ? null : c.dataset.skill;
-    paint();
-    if (state.skill) tl.closest('.rs-sec').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+    const chip = e.target.closest('.sk-chip');
+    if (chip) return revealSkill(chip);
+    if (e.target.closest('[data-dismiss]')) {
+      const active = chips.find(c => c.dataset.skill === state.skill);
+      active.focus({ preventScroll: true });
+      revealSkill(active);
+      active.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      return;
+    }
+    const entry = e.target.closest('[data-entry]');
+    if (!entry) return;
+    returnEntry = entry;
+    select(entry.dataset.entry, false);
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'dt-back';
+    back.dataset.skillReturn = '';
+    back.textContent = '← Back to ' + state.skill;
+    detail.querySelector('.dt-head').prepend(back);
+    back.focus({ preventScroll: true });
+    detail.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'instant' : 'smooth' });
+  });
+
+  detail.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-skill-return]') || !returnEntry?.isConnected) return;
+    returnEntry.focus({ preventScroll: true });
+    returnEntry.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'instant' : 'smooth' });
   });
 
   const noteEls = Object.fromEntries([...notesBox.children].map((n) => [n.dataset.for, n]));
@@ -600,12 +696,14 @@ function init() {
     });
 
     // connectors, dots
-    const noteW = narrow ? Math.max(W - (cx + 26 + lanes * OFF + 8), 150) : Math.min(340, cx - 44);
+    // Right-side notes start beyond the branch lanes. Size each side independently.
     const leftEdge = cx - 34, rightEdge = cx + 26 + lanes * OFF + 10;
     STOPS.forEach((it, i) => {
       const left = !narrow ? i % 2 === 0 : false;
       const px = cx + wob(it._y);
       const edge = left ? leftEdge : rightEdge;
+      const available = left ? edge : W - edge;
+      const noteW = narrow ? available - 2 : Math.min(340, available - 8);
       out += `<path class="tr-conn" data-y="${it._y}" d="M ${px} ${it._y} L ${edge} ${it._y}"/>`;
       out += `<circle class="tr-dot tr-${it.lane}" data-y="${it._y}" cx="${px}" cy="${it._y}" r="6.5"/>`;
       const li = noteEls2[i];

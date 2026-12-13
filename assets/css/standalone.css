@@ -142,3 +142,47 @@ main { margin: 0 auto !important; }
 .main-content article, .main-content article.active { background: transparent !important; box-shadow: none !important; border: 0 !important; backdrop-filter: none !important; padding: 0 !important; margin: 0 !important; }
 .main-content article::before, .main-content article::after { display: none !important; }
 .article-title { font-weight: 800 !important; }
+
+/* Keep the case studies readable at the same scale as the notebook. */
+body { cursor: auto; }
+main:has(.main-content) { padding-inline: clamp(12px, 3vw, 32px); }
+.main-content .navbar-list { padding: 0; }
+.main-content .navbar-link { padding: 12px 18px; font-size: 14px; }
+.main-content .article-title {
+  display: block;
+  text-align: left;
+  font-size: clamp(28px, 5vw, 44px);
+  letter-spacing: -.035em;
+  line-height: 1.15;
+  text-wrap: balance;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  text-transform: none;
+}
+.main-content .article-title::after {
+  width: min(45%, 180px);
+  height: 8px;
+  clip-path: polygon(0 59%, 10% 27%, 40% 5%, 73% 20%, 100% 50%, 99% 81%, 68% 60%, 41% 51%, 12% 76%, 1% 100%);
+}
+.main-content [data-now] { display: inline; }
+.main-content .about-text {
+  text-align: left;
+  font-size: clamp(15px, 1.7vw, 17px);
+  text-wrap: pretty;
+}
+.main-content .h3 { text-transform: none; margin-bottom: 10px; }
+.about-text > ul:not([style*="list-style-type: none"]) li {
+  list-style: disc;
+  padding-left: 4px;
+  margin-block: 6px;
+}
+.about-text li::marker { color: var(--accent-purple); }
+.about-text > div:has(.form-btn) { flex-wrap: wrap; }
+.about-text a.form-btn { width: fit-content; margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .main-content .article-title::after {
+    transform-origin: left;
+    animation: ink-line .45s cubic-bezier(.22,1,.36,1) backwards;
+  }
+  @keyframes ink-line { from { transform: scaleX(0); } }
+}

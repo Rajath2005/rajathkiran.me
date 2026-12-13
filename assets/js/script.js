@@ -3,9 +3,9 @@
 /**
  * Standardize Imports - ES Modules best practice
  */
-import { animatePageChange } from './animations.js';
-import { initTiltEffect } from './tilt-effect.js';
-import { initCustomCursor } from './cursor.js';
+import { turnPage } from './animations.js?v=1.1';
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // Element toggle function with error handling
 const elementToggleFunc = (elem) => {
@@ -17,7 +17,7 @@ const elementToggleFunc = (elem) => {
 };
 
 /**
- * TYPING EFFECT
+ * IDENTITY BAR
  */
 const roles = [
   "Full Stack Developer",
@@ -27,42 +27,40 @@ const roles = [
   "UI/UX Developer",
   "Open Source Builder"
 ];
-let roleIndex = 0;
-let charIndex = 0;
 const changingText = document.getElementById("changing-text");
 
-function typeEffect() {
-  if (!changingText) return;
-  if (charIndex < roles[roleIndex].length) {
-    changingText.textContent += roles[roleIndex][charIndex];
-    charIndex++;
-    setTimeout(typeEffect, 100);
-  } else {
-    setTimeout(eraseEffect, 1000);
-  }
-}
-
-function eraseEffect() {
-  if (!changingText) return;
-  if (charIndex > 0) {
-    changingText.textContent = roles[roleIndex].substring(0, charIndex - 1);
-    charIndex--;
-    setTimeout(eraseEffect, 50);
-  } else {
-    roleIndex = (roleIndex + 1) % roles.length;
-    setTimeout(typeEffect, 500);
-  }
-}
-
-// Start typing effect safely
-document.addEventListener("DOMContentLoaded", () => {
-  if (!changingText) return;
-  // Show a full role immediately (no blank or half-typed pill on first paint); only then start cycling.
+if (changingText) {
+  let roleIndex = 0;
+  let timer;
+  let visible = false;
   changingText.textContent = roles[0];
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  charIndex = roles[0].length;
-  setTimeout(eraseEffect, 2600);
-});
+
+  // Settle a whole job title into the label. Never show a blank or partial role.
+  function rotateRole() {
+    roleIndex = (roleIndex + 1) % roles.length;
+    changingText.textContent = roles[roleIndex];
+    changingText.animate?.([
+      { opacity: 0, transform: 'translateY(45%) rotate(1.5deg)' },
+      { opacity: 1, transform: 'none' }
+    ], { duration: 340, easing: 'cubic-bezier(.18,.85,.24,1)' });
+  }
+
+  function syncRotation() {
+    clearInterval(timer);
+    if (visible && !document.hidden && !reducedMotion.matches) {
+      timer = setInterval(rotateRole, 3600);
+    }
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncRotation();
+    }).observe(changingText);
+    document.addEventListener('visibilitychange', syncRotation);
+    reducedMotion.addEventListener('change', syncRotation);
+  }
+}
 
 /**
  * SIDEBAR
@@ -213,24 +211,9 @@ if (projectModalCloseBtn) projectModalCloseBtn.addEventListener("click", project
 if (projectOverlay) projectOverlay.addEventListener("click", projectModalToggleFunc);
 
 /**
- * CERTIFICATES MODAL
+ * EXPERIENCE SLIDES
  */
 document.addEventListener("DOMContentLoaded", function () {
-  const modal = document.getElementById("modal");
-  const modalImg = document.getElementById("modal-image");
-  const captionText = document.getElementById("caption");
-  const closeBtn = document.querySelector(".close");
-
-  document.querySelectorAll(".thumbnail").forEach((img) => {
-    img.addEventListener("click", function () {
-      if (modal && modalImg) {
-        modal.classList.add("active");
-        modalImg.src = this.getAttribute("data-full");
-        if (captionText) captionText.innerText = this.alt;
-      }
-    });
-  });
-
   const slides = document.querySelectorAll(".experience-card");
   const dotsContainer = document.querySelector(".pagination-dots");
 
@@ -258,15 +241,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (slides.length > 0) showSlide(0);
 
-  if (closeBtn && modal) {
-    closeBtn.addEventListener("click", () => modal.classList.remove("active"));
-  }
-
-  if (modal) {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) modal.classList.remove("active");
-    });
-  }
 });
 
 /**
@@ -325,69 +299,41 @@ filterBtn.forEach(btn => {
 });
 
 /**
- * CONTACT FORM
- */
-const form = document.querySelector("[data-form]");
-const formInputs = document.querySelectorAll("[data-form-input]");
-const formBtn = document.querySelector("[data-form-btn]");
-const formStatus = document.createElement('span');
-if (formBtn) { formStatus.className = 'form-transmission-status'; formStatus.setAttribute('aria-live', 'polite'); formBtn.parentElement?.appendChild(formStatus); }
-form?.addEventListener('submit', () => {
-  if (formStatus) { formStatus.textContent = 'TRANSMISSION SENT'; formStatus.classList.add('transmission-state'); }
-});
-
-formInputs.forEach(input => {
-  input.addEventListener("input", function () {
-    if (form && formBtn) {
-      if (form.checkValidity()) {
-        formBtn.removeAttribute("disabled");
-      } else {
-        formBtn.setAttribute("disabled", "");
-      }
-    }
-  });
-});
-
-/**
  * PAGE NAVIGATION
  */
-const navigationLinks = document.querySelectorAll("[data-nav-link]");
-const pages = document.querySelectorAll("[data-page]");
+const navigationLinks = [...document.querySelectorAll("[data-nav-link]")];
+const pages = [...document.querySelectorAll("[data-page]")];
 
-navigationLinks.forEach(link => {
-  link.addEventListener("click", function () {
-    const clickedLinkText = this.textContent.trim().toLowerCase();
+navigationLinks.forEach((link, index) => {
+  const page = pages.find(item => item.dataset.page === link.textContent.trim().toLowerCase());
+  if (!page) return;
+  if (page.classList.contains('active')) link.setAttribute('aria-current', 'page');
 
-  const doNavigation = () => {
-  document.body.dataset.activeModule = clickedLinkText;
-  pages.forEach((page, index) => {
-        if (clickedLinkText === page.dataset.page) {
-          page.classList.add("active");
-          if (navigationLinks[index]) navigationLinks[index].classList.add("active");
-          setTimeout(() => animatePageChange(page), 100);
-        } else {
-          page.classList.remove("active");
-          if (navigationLinks[index]) navigationLinks[index].classList.remove("active");
-        }
+  link.addEventListener('click', () => {
+    const previous = navigationLinks.findIndex(item => item.classList.contains('active'));
+    turnPage(previous, index, () => {
+      document.body.dataset.activeModule = page.dataset.page;
+      pages.forEach(item => item.classList.toggle('active', item === page));
+      navigationLinks.forEach(item => {
+        item.classList.toggle('active', item === link);
+        if (item === link) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
       });
+    });
+  });
+
+  link.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    const count = navigationLinks.length;
+    const targets = {
+      ArrowRight: (index + 1) % count,
+      ArrowLeft: (index + count - 1) % count,
+      Home: 0,
+      End: count - 1
     };
-
-    // Direction follows tab order so the page content slides like turning a page.
-    const fromIndex = [...pages].findIndex((p) => p.classList.contains("active"));
-    const toIndex = [...pages].findIndex((p) => p.dataset.page === clickedLinkText);
-    window.scrollTo(0, 0);
-    if (fromIndex === toIndex) return; // already on this page: just return to the top
-
-    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const root = document.documentElement;
-      root.dataset.vtDir = toIndex > fromIndex ? "forward" : "back";
-      const transition = document.startViewTransition(doNavigation);
-      // A skipped transition (hidden tab, rapid clicks) rejects these promises; the navigation itself still ran.
-      transition.ready.catch(() => {});
-      transition.finished.catch(() => {}).finally(() => delete root.dataset.vtDir);
-    } else {
-      doNavigation();
-    }
+    if (!Object.hasOwn(targets, event.key)) return;
+    event.preventDefault();
+    navigationLinks[targets[event.key]].focus();
   });
 });
 
@@ -415,11 +361,6 @@ document.addEventListener("DOMContentLoaded", function () {
  * SCROLL & INTERACTIVE INIT
  */
 document.addEventListener('DOMContentLoaded', () => {
-  if (window.matchMedia("(min-width: 768px)").matches) {
-    initTiltEffect();
-    initCustomCursor();
-  }
-
   const scrollIndicator = document.getElementById('scroll-indicator');
   if (scrollIndicator) {
     scrollIndicator.style.cursor = 'pointer';
@@ -435,9 +376,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (targetSection) {
           const headerOffset = 50;
           const offsetPosition = targetSection.getBoundingClientRect().top + window.pageYOffset - headerOffset;
-          window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+          window.scrollTo({ top: offsetPosition, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
         } else {
-          window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' });
+          window.scrollBy({ top: window.innerHeight * 0.8, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
         }
       }
     });
@@ -838,51 +779,44 @@ const initScrollFeatures = () => {
   const progressBar = document.getElementById('scroll-progress-bar');
   const backToTopBtn = document.getElementById('back-to-top');
 
-  let isScrollingFeatures = false;
-  window.addEventListener('scroll', () => {
-    if (!isScrollingFeatures) {
-      window.requestAnimationFrame(() => {
-        // Progress Bar
-        if (progressBar) {
-          const scrollHeight = Math.max(
-            document.body.scrollHeight, document.documentElement.scrollHeight,
-            document.body.offsetHeight, document.documentElement.offsetHeight,
-            document.body.clientHeight, document.documentElement.clientHeight
-          );
-          const scrollTotal = scrollHeight - window.innerHeight;
-          const scrollPosition = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
-          
-          let progress = 0;
-          if (scrollTotal > 0) {
-            progress = (scrollPosition / scrollTotal) * 100;
-          }
-          progressBar.style.width = `${progress}%`;
-        }
+  // A compositor-only scale keeps progress updates out of layout.
+  if (progressBar) {
+    progressBar.style.width = '100%';
+    progressBar.style.transformOrigin = 'left';
+    progressBar.style.transition = 'none';
+  }
 
-        // Back to Top Button Visibility
-        if (backToTopBtn) {
-          if (window.scrollY > 300) {
-            backToTopBtn.style.opacity = '1';
-            backToTopBtn.style.visibility = 'visible';
-            backToTopBtn.style.transform = 'translateY(0)';
-          } else {
-            backToTopBtn.style.opacity = '0';
-            backToTopBtn.style.visibility = 'hidden';
-            backToTopBtn.style.transform = 'translateY(10px)';
-          }
-        }
-        isScrollingFeatures = false;
-      });
-      isScrollingFeatures = true;
+  let frame;
+  function updateProgress() {
+    frame = null;
+    const distance = document.documentElement.scrollHeight - window.innerHeight;
+    const fraction = distance > 0 ? window.scrollY / distance : 0;
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, fraction))})`;
     }
-  }, { passive: true });
+    if (backToTopBtn) {
+      const visible = window.scrollY > 300;
+      backToTopBtn.style.opacity = visible ? '1' : '0';
+      backToTopBtn.style.visibility = visible ? 'visible' : 'hidden';
+      backToTopBtn.style.transform = visible ? 'translateY(0)' : 'translateY(10px)';
+    }
+  }
+
+  function scheduleProgress() {
+    if (!frame) frame = requestAnimationFrame(updateProgress);
+  }
+
+  updateProgress();
+  window.addEventListener('scroll', scheduleProgress, { passive: true });
+  window.addEventListener('resize', scheduleProgress);
+  if (window.ResizeObserver) new ResizeObserver(scheduleProgress).observe(document.body);
 
   // Back to Top Click
   if (backToTopBtn) {
     backToTopBtn.addEventListener('click', () => {
       window.scrollTo({
         top: 0,
-        behavior: 'smooth'
+        behavior: reducedMotion.matches ? 'instant' : 'smooth'
       });
     });
   }

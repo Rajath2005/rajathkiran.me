@@ -62,30 +62,17 @@
   <link rel="stylesheet" href="./assets/css/ai-chat.css">
   <link rel="stylesheet" href="./assets/css/playground.css">
 <link rel="stylesheet" href="./assets/css/identity-bar.css?v=1.0">
+<link rel="stylesheet" href="./assets/css/projects.css">
+<link rel="stylesheet" href="./assets/css/sections.css">
+  <link rel="stylesheet" href="./assets/css/materials.css">
   <!-- Preload Critical Image (LCP) -->
   <link rel="preload" as="image" href="./assets/images/raj.webp">
 
-  <!--
-    - google font link
-  -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://unpkg.com" crossorigin>
-  <link rel="preload" as="style"
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600&family=Syne:wght@800&display=swap">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600&family=Syne:wght@800&display=swap"
-    rel="stylesheet">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/caveat-latin-wght-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/css/fonts.css">
   <style>
     @media (max-width: 768px) {
-      .sidebar {
-        margin-bottom: 96px !important;
-      }
-
-      .sidebar.active {
-        padding-bottom: 110px !important;
-      }
-
       .sidebar.active ~ .main-content .navbar {
         visibility: hidden !important;
         pointer-events: none !important;
@@ -350,7 +337,7 @@
       background-size: 38px 38px;
       font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
       overflow: hidden;
-      transition: transform 0.75s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.55s ease;
+      transition: transform 0.44s cubic-bezier(0.68, 0, 0.22, 1);
     }
 
     #premium-preloader[data-pl-theme="dark"] {
@@ -504,14 +491,15 @@
 
     .pl-bar-fill {
       height: 100%;
-      width: 0%;
+      transform-origin: left;
+      transform: scaleX(0);
       background: var(--pl-accent);
       border-radius: 999px;
-      transition: width 0.08s linear;
+      transition: transform 0.08s linear;
     }
 
-    #premium-preloader.warp-exit .pl-studio-card {
-      transform: rotate(0deg) scale(0.96) translateY(-15px);
+    #premium-preloader.fade-out .pl-studio-card {
+      transform: rotate(2deg) scale(0.97) translateY(-12px);
     }
 
     #premium-preloader.fade-out {
@@ -558,13 +546,14 @@
   <div id="premium-preloader">
     <script>
       (function() {
-        var saved = localStorage.getItem('rk_theme_mode') || 'light';
+        var saved = 'light';
+        try { saved = localStorage.getItem('rk_theme_mode') || saved; } catch (e) {}
         document.getElementById('premium-preloader').setAttribute('data-pl-theme', saved);
         document.body.setAttribute('data-theme', saved);
         // Repeat visits in this session and reduced-motion visitors never see the intro.
         var seen = false;
         try { seen = sessionStorage.getItem('rk_boot_seen') === '1'; } catch (e) {}
-        if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (seen || location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           document.getElementById('premium-preloader').style.display = 'none';
         }
       })();
@@ -705,21 +694,21 @@
 
         <ul class="social-list">
           <li class="social-item">
-            <a href="https://www.linkedin.com/in/rajath-kiran/" class="social-link" target="_blank">
+            <a href="https://www.linkedin.com/in/rajath-kiran/" class="social-link" aria-label="LinkedIn" target="_blank">
               <ion-icon name="logo-linkedin"></ion-icon>
               <span class="social-label">LinkedIn</span>
               <span class="social-arrow">→</span>
             </a>
           </li>
           <li class="social-item">
-            <a href="https://t.me/Rajath_ajeru" class="social-link" target="_blank">
+            <a href="https://t.me/Rajath_ajeru" class="social-link" aria-label="Telegram" target="_blank">
               <ion-icon name="paper-plane-outline"></ion-icon>
               <span class="social-label">Telegram</span>
               <span class="social-arrow">→</span>
             </a>
           </li>
           <li class="social-item">
-            <a href="https://github.com/Rajath2005" class="social-link" target="_blank">
+            <a href="https://github.com/Rajath2005" class="social-link" aria-label="GitHub" target="_blank">
               <ion-icon name="logo-github"></ion-icon>
               <span class="social-label">GitHub</span>
               <span class="social-arrow">→</span>
@@ -783,6 +772,65 @@
         </header>
 
 
+
+        <div class="desk-tools" hidden>
+          <button class="desk-terminal" type="button" aria-label="Open interactive terminal" aria-haspopup="dialog">
+            <svg viewBox="0 0 300 248" fill="none" stroke="#211e35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <!-- The power lead and the ink shadow sit behind the case. -->
+              <ellipse cx="149" cy="218" rx="116" ry="10" fill="#7562e0" fill-opacity=".16" stroke="none"/>
+              <path d="M208 192c51 9 67-30 46-35-24-6-20 62 36 44" stroke-width="4"/>
+              <g class="crt-case" transform="rotate(-4 140 128)">
+                <path fill="#8d7bcf" d="M58 173h170v28q0 10-10 10H62z"/>
+                <path fill="#e3dcff" d="M54 170h145v40H54z"/>
+                <path fill="#aaa0ea" d="M61 37l40-9h113q17 0 17 17v119q0 12-9 15l-37 10z"/>
+                <path fill="#f1edff" d="M58 37l43-10h111q9 0 14 6l-38 12z"/>
+                <path d="M214 63v26m6-28v26m-12-22v26m-6-24v26" stroke-width="3"/>
+                <rect x="42" y="37" width="155" height="152" rx="16" fill="#c9bdff"/>
+                <path d="M49 84V55q0-11 11-11h109" stroke="#f9f6ff" stroke-width="5"/>
+                <rect x="56" y="52" width="127" height="96" rx="15" fill="#9582e1"/>
+                <rect class="desk-glass" x="61" y="58" width="117" height="85" rx="13" fill="#26243f"/>
+                <g class="crt-display">
+                <path d="M68 85v-9q0-10 10-10h26" stroke="#595278" stroke-width="3.6"/>
+                <g class="desk-face" stroke="#adf4d6" stroke-width="6">
+                  <path class="desk-eyes" d="M98 87v13m42-13v13"/>
+                  <path class="desk-smile" d="M110 111q9 11 19 0" stroke-width="4"/>
+                  <path d="M82 106h7m61 0h7" stroke="#f9a9ae" stroke-width="5"/>
+                </g>
+                <g class="desk-readout" stroke="#adf4d6" stroke-width="3">
+                  <path/>
+                  <text x="119" y="125" text-anchor="middle" font-family="monospace" font-size="15" font-weight="bold" fill="#adf4d6" stroke="none"></text>
+                </g>
+                <path class="desk-prompt" stroke="#adf4d6" stroke-width="7" d="M94 87l15 13-15 13m27 0h23"/>
+                </g>
+                <path d="M127 163h49" stroke-width="5"/>
+                <path d="M155 172h13" stroke-width="3"/>
+                <circle cx="66" cy="167" r="5" fill="#82e7ae"/>
+                <path d="M81 164v6m6-6v6m6-6v6" stroke-width="2"/>
+                <path d="M54 196h140l-17 24H29v-8z" fill="#fff9e9"/>
+                <path d="M29 212h143l22-16v9l-18 16H34q-5 0-5-5z" fill="#ad9de3"/>
+                <path d="M56 201h117m-125 6h30m58 0h30" stroke-dasharray="6 5" stroke-width="3"/>
+                <path d="M85 207h42" stroke-width="3"/>
+              </g>
+              <g stroke="currentColor" stroke-width="2.5">
+                <path d="M23 55L8 49m24-8L21 26m28 5-3-16"/>
+                <path fill="#ffd366" d="M257 68q-2 20-16 22 15 1 16 20 2-19 16-20-14-2-16-22Z"/>
+                <path fill="#b7a6ff" d="M22 112q-1 14-11 15 10 2 11 14 1-12 11-14-10-1-11-15Z"/>
+                <path d="M278 50v13m-6-6h12"/>
+              </g>
+            </svg>
+          </button>
+          <button type="button" class="craft-ghost-pill rk-drawer-pill">Play with the desk drawer</button>
+        </div>
+
+        <div class="rk-desk" role="group" aria-label="Desk shortcuts" hidden></div>
+        <dialog class="duck-note" aria-labelledby="duck-title">
+          <form method="dialog"><button aria-label="Close debugging note" autofocus>×</button></form>
+          <strong>Rubber duck debugging / 01</strong>
+          <h2 id="duck-title">I threw the mug. Why did Contact open?</h2>
+          <p>A mug on this desk doubles as a contact button. The browser can send a click when you let go, even after a long throw.</p>
+          <p><b>The fix</b> — Remember where the pointer started. Once it travels six pixels, treat that gesture as a drag, even if it comes back to the same spot.</p>
+          <p>Keyboard clicks skip the distance check. Try the mug with Enter.</p>
+        </dialog>
 
         <section class="about-text">
           <p>
@@ -2277,10 +2325,10 @@
 
 
       <!-- Project Showcase Modal -->
-      <div class="project-modal-container" data-project-modal-container>
+      <div class="project-modal-container" data-project-modal-container role="dialog" aria-modal="true" aria-label="Project details">
         <div class="overlay" data-overlay></div>
         <section class="project-modal">
-          <button class="modal-close-btn" data-project-modal-close>
+          <button class="modal-close-btn" data-project-modal-close aria-label="Close project">
             <ion-icon name="close-outline"></ion-icon>
           </button>
           <div class="demo-frame" data-demo-frame>
@@ -2291,7 +2339,7 @@
                 style="width: 30px; height: 30px; border-radius: 50%; background: var(--neon-blue); animation: pulse 1.5s infinite; opacity: 0.8;">
               </div>
             </div>
-            <iframe src="" frameborder="0" class="demo-iframe" data-demo-iframe></iframe>
+            <iframe src="" frameborder="0" class="demo-iframe" data-demo-iframe title="Project demo"></iframe>
             <div class="demo-fallback" data-demo-fallback style="display: none;">
               <div class="fallback-icon">
                 <ion-icon name="alert-circle-outline"></ion-icon>
@@ -2336,26 +2384,32 @@
     </header>
     <div id="ai-chat-messages" class="rk-chat-log" role="log" aria-live="polite" aria-relevant="additions"></div>
     <form id="ai-chat-form" class="rk-chat-form" autocomplete="off">
-      <textarea id="ai-chat-input" rows="1" maxlength="600" placeholder="Ask about his skills or projects" aria-label="Your question" required></textarea>
+      <textarea id="ai-chat-input" rows="1" maxlength="600" placeholder="Ask about Rajath" aria-label="Your question" required></textarea>
       <button type="submit" class="rk-chat-send" aria-label="Send message"><ion-icon name="send-outline"></ion-icon></button>
     </form>
     <p class="rk-chat-foot">Can miss details. For anything important, email rajathajeru@gmail.com.</p>
   </div>
 
-  <!-- Modal Structure -->
-  <div id="modal" class="modal">
-    <span class="close" id="cert-modal-close">&times;</span>
-    <div class="modal-loader" id="cert-modal-loader"
-      style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-      <div class="pulse-dot"
-        style="width: 40px; height: 40px; border-radius: 50%; background: var(--neon-blue); animation: pulse 1.5s infinite;">
+  <dialog id="cert-reader" aria-labelledby="cert-title">
+    <div class="cert-sheet">
+      <div class="cert-head">
+        <div aria-live="polite" aria-atomic="true">
+          <span class="cert-position"></span>
+          <h3 id="cert-title"></h3>
+        </div>
+        <button type="button" data-close aria-label="Close certificate" autofocus>×</button>
+      </div>
+      <div class="cert-page" tabindex="0" role="region" aria-label="Certificate preview">
+        <img alt="">
+      </div>
+      <div class="cert-tools">
+        <button type="button" data-step="-1" aria-label="Previous certificate">←</button>
+        <button type="button" data-zoom aria-pressed="false">Zoom</button>
+        <button type="button" data-step="1" aria-label="Next certificate">→</button>
+        <div class="cert-links"></div>
       </div>
     </div>
-    <img class="modal-content" id="modal-image" style="display: none;">
-    <iframe class="modal-content" id="modal-iframe" frameborder="0"
-      style="display: none; min-height: 80vh; width: 90%; max-width: 1000px; background: #fff; margin: auto;"></iframe>
-    <div id="caption"></div>
-  </div>
+  </dialog>
 
   <!-- Scroll Progress Bar -->
   <div id="scroll-progress-container"
@@ -2389,6 +2443,8 @@
   <script src="./assets/js/command-palette.js?v=1.0" type="module"></script>
   <script src="./assets/js/resume-studio.js?v=1.0" type="module"></script>
   <script src="./assets/js/contact-form.js" defer></script>
+  <script src="./assets/js/sections.js" defer></script>
+  <script src="./assets/js/page-faults.js" defer></script>
   <script src="./assets/js/deep-links.js" defer></script>
   <script src="./assets/js/motion.js" defer></script>
   <script src="./assets/js/keepsakes.js" defer></script>
@@ -2401,7 +2457,6 @@
   <script src="./assets/js/projects-tier.js" defer></script>
   <script src="./assets/js/explorer.js" defer></script>
   <script src="./assets/js/diagrams.js" defer></script>
-  <script src="./assets/js/spectro3d.js" defer></script>
 
   <!--
     - ionicon link
@@ -2412,85 +2467,63 @@
   <!-- Editorial Studio Preloader Script -->
   <script>
     (() => {
+      const preloader = document.getElementById('premium-preloader');
+      if (preloader.style.display === 'none') return;
+
       const fillBar = document.getElementById('orbit-progress');
       const pctNum = document.getElementById('pl-pct-num');
       const stepText = document.getElementById('pl-step-text');
-      let progress = 0;
-      let loaded = false;
+      const started = performance.now();
+      let frame;
+      let exiting = false;
 
-      const steps = [
-        { at: 15, text: 'Mounting GCP & GKE topology...' },
-        { at: 45, text: 'Loading AI healthcare case studies...' },
-        { at: 75, text: 'Preparing studio workspace...' },
-        { at: 95, text: 'Welcome.' }
-      ];
-
-      function updateProgress(targetPct, duration) {
-        const start = progress;
-        const startTime = performance.now();
-
-        function step(now) {
-          const elapsed = now - startTime;
-          const t = Math.min(elapsed / duration, 1);
-          const easeT = 1 - Math.pow(1 - t, 3);
-
-          progress = Math.round(start + (targetPct - start) * easeT);
-
-          if (fillBar) fillBar.style.width = `${progress}%`;
-          if (pctNum) pctNum.textContent = `${progress}%`;
-
-          for (let i = steps.length - 1; i >= 0; i--) {
-            if (progress >= steps[i].at && stepText) {
-              stepText.textContent = steps[i].text;
-              break;
-            }
-          }
-
-          if (t < 1 && !loaded) {
-            requestAnimationFrame(step);
-          }
-        }
-        requestAnimationFrame(step);
+      function advance(now) {
+        const t = Math.max(0, Math.min((now - started) / 450, 1));
+        const progress = Math.round(94 * (1 - (1 - t) ** 3));
+        fillBar.style.transform = 'scaleX(' + progress / 100 + ')';
+        pctNum.textContent = progress + '%';
+        const label = progress >= 75 ? 'Preparing studio workspace...'
+          : progress >= 45 ? 'Loading AI healthcare case studies...'
+          : progress >= 15 ? 'Mounting GCP & GKE topology...' : 'Assembling curated work...';
+        if (stepText.textContent !== label) stepText.textContent = label;
+        if (t < 1) frame = requestAnimationFrame(advance);
       }
 
-      updateProgress(70, 450);
-
-      let exiting = false;
-      function triggerWarpExit() {
+      function finish(skip) {
         if (exiting) return;
         exiting = true;
-        loaded = true;
+        cancelAnimationFrame(frame);
+        document.removeEventListener('keydown', onKey);
         try { sessionStorage.setItem('rk_boot_seen', '1'); } catch (e) {}
-        const preloader = document.getElementById('premium-preloader');
-        if (!preloader) return;
+        preloader.inert = true;
+        if (skip) {
+          preloader.style.display = 'none';
+          return;
+        }
 
-        if (fillBar) fillBar.style.width = '100%';
-        if (pctNum) pctNum.textContent = '100%';
-        if (stepText) stepText.textContent = 'Welcome.';
-
-        setTimeout(() => {
-          preloader.classList.add('warp-exit');
-          setTimeout(() => {
-            preloader.classList.add('fade-out');
-            setTimeout(() => { preloader.style.display = 'none'; }, 750);
-          }, 150);
-        }, 100);
+        fillBar.style.transform = 'scaleX(1)';
+        pctNum.textContent = '100%';
+        stepText.textContent = 'Welcome.';
+        preloader.classList.add('fade-out');
+        setTimeout(() => { preloader.style.display = 'none'; }, 480);
       }
 
-      // Ready = this inline script is running (DOM parsed) and fonts settled; never the CDN scripts. Show the intro for at least
-      // 450 ms so it reads as a title card, and give up waiting on fonts after 0.8 s no matter what.
-      const minShow = new Promise((r) => setTimeout(r, 450));
-      const fontsReady = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
-      Promise.all([minShow, Promise.race([fontsReady, new Promise((r) => setTimeout(r, 800))])])
-        .then(triggerWarpExit);
-      setTimeout(triggerWarpExit, 1500); // hard ceiling
+      function onKey(event) {
+        if (['Escape', 'Enter', ' '].includes(event.key)) {
+          event.preventDefault();
+          finish(true);
+        }
+      }
 
-      // Skip: button, Escape, Enter, Space or a click on the card backdrop.
-      const skip = document.getElementById('pl-skip');
-      if (skip) skip.addEventListener('click', triggerWarpExit);
-      document.addEventListener('keydown', (e) => {
-        if (!exiting && ['Escape', 'Enter', ' '].includes(e.key)) triggerWarpExit();
+      document.addEventListener('keydown', onKey);
+      preloader.addEventListener('click', event => {
+        if (event.target === preloader || event.target.closest('#pl-skip')) finish(true);
       });
+      frame = requestAnimationFrame(advance);
+      // Give the title card one beat. Never block navigation on late assets.
+      const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+      Promise.all([delay(450), Promise.race([document.fonts?.ready, delay(800)])])
+        .then(() => finish(false));
     })();
   </script>
 </body>

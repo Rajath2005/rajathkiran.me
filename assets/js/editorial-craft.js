@@ -1,3 +1,7 @@
+import { putturClock } from './puttur.js';
+import { library } from './library.js';
+import { breathLab } from './spectro3d.js';
+import { claimDemo } from './claim-demo.js';
 /**
  * EDITORIAL STUDIO CRAFT CONTROLLER v5.0 (editorial-craft.js)
  * Top-1% Design-Engineer UX Suite:
@@ -37,7 +41,8 @@ const CASE_STUDY_DATA = {
 };
 
 export function initEditorialCraft() {
-  const savedTheme = localStorage.getItem('rk_theme_mode') || 'light';
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('rk_theme_mode') || 'light'; } catch { /* Private browsing */ }
   document.body.setAttribute('data-theme', savedTheme);
   const preloader = document.getElementById('premium-preloader');
   if (preloader) preloader.setAttribute('data-pl-theme', savedTheme);
@@ -89,12 +94,15 @@ function mountLightDarkDock(initialTheme) {
   document.body.appendChild(dock);
 
   dock.querySelectorAll('.theme-pill-btn').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
     btn.addEventListener('click', () => {
       const mode = btn.getAttribute('data-set-theme');
       document.body.setAttribute('data-theme', mode);
-      localStorage.setItem('rk_theme_mode', mode);
-      dock.querySelectorAll('.theme-pill-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      try { localStorage.setItem('rk_theme_mode', mode); } catch { /* Session only */ }
+      dock.querySelectorAll('.theme-pill-btn').forEach((option) => {
+        option.classList.toggle('active', option === btn);
+        option.setAttribute('aria-pressed', String(option === btn));
+      });
     });
   });
 }
@@ -121,7 +129,7 @@ function initNotebookRulers() {
 // ============================================================================
 function initCursorGlowCanvas() {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  if (document.getElementById('cursor-glow-canvas')) return;
+  if (document.getElementById('cursor-glow-canvas') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const canvas = document.createElement('canvas');
   canvas.id = 'cursor-glow-canvas';
@@ -147,8 +155,10 @@ function initCursorGlowCanvas() {
     if (!isActive) {
       isActive = true;
       canvas.classList.add('active');
-      if (!rafId) rafId = requestAnimationFrame(render);
+      animX = mouseX;
+      animY = mouseY;
     }
+    if (!rafId) rafId = requestAnimationFrame(render);
   });
 
   document.addEventListener('mouseleave', () => {
@@ -211,7 +221,7 @@ function initCursorGlowCanvas() {
         }
       }
     }
-    rafId = requestAnimationFrame(render);
+    if (Math.hypot(mouseX - animX, mouseY - animY) > 0.5) rafId = requestAnimationFrame(render);
   }
 }
 
@@ -248,9 +258,12 @@ function initGurjotCursor() {
   themeObs.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
 
   let mouseX = 0, mouseY = 0;
-  let cursorX = 0, cursorY = 0;
+  let frame = 0;
+  cursor.hidden = true;
+  cursor.setAttribute('aria-hidden', 'true');
+  document.addEventListener('mouseleave', () => { cursor.hidden = true; });
   let currentLabel = '';
-  let isHovering = false;
+  let previousTarget;
 
   // Comprehensive context rules — page-aware labels for every section
   const CONTEXT_RULES = [
@@ -305,8 +318,11 @@ function initGurjotCursor() {
     { selector: '.cs-sheet-links .craft-ghost-pill', label: 'View source ↗' },
     { selector: '.cs-nav-btn', label: 'Flip ↔' },
     { selector: '.craft-story summary', label: 'Read more' },
+    { selector: '.craft-hint-note button, .craft-hint-note a', label: '' },
     { selector: '.craft-hint-note', label: 'Drag me' },
 
+    { selector: '.desk-terminal', label: 'Open terminal' },
+    { selector: '.rk-desk-item', label: '' },
     // AI Chat
     { selector: '#ai-chat-btn', label: 'Ask a question' },
 
@@ -318,8 +334,16 @@ function initGurjotCursor() {
     mouseX = e.clientX;
     mouseY = e.clientY;
 
+    cursor.hidden = false;
+    if (!frame) frame = requestAnimationFrame(() => {
+      cursor.classList.toggle('near-right', mouseX > innerWidth - 205);
+      cursor.classList.toggle('near-bottom', mouseY > innerHeight - 40);
+      cursor.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+      frame = 0;
+    });
     const target = e.target;
-    if (!target || typeof target.closest !== 'function') return;
+    if (target === previousTarget || !(target instanceof Element)) return;
+    previousTarget = target;
 
     // Hide inside modals
     if (target.closest('.modal-container.active, .modal.active, .project-modal-container.active, .ai-chat-panel.open, .rk-chat.active')) {
@@ -357,22 +381,12 @@ function initGurjotCursor() {
       labelEl.classList.remove('visible');
     }
   }
-
-  // Smooth spring animation loop
-  function animate() {
-    const ease = 0.18;
-    cursorX += (mouseX - cursorX) * ease;
-    cursorY += (mouseY - cursorY) * ease;
-    cursor.style.transform = `translate(${cursorX}px, ${cursorY}px)`;
-    requestAnimationFrame(animate);
-  }
-  animate();
 }
 
 // ============================================================================
 // 3. HERO, MARQUEE & PROOF-OF-WORK BENTO GRID
 // ============================================================================
-// Draggable sticky note in the empty right half of the hero. It carries one real
+// Draggable sticky note beside the terminal. It carries one real
 // hint (the palette), can be dragged around, and stays dismissed once closed.
 function initHintNote() {
   const about = document.querySelector('article.about');
@@ -389,6 +403,7 @@ function initHintNote() {
     <span class="craft-hint-tape" aria-hidden="true"></span>
     <button type="button" class="craft-hint-close" aria-label="Dismiss tip">×</button>
     <p class="craft-hint-text">psst, press <kbd>${isMac ? '⌘ K' : 'Ctrl K'}</kbd><br>to jump to any project,<br>or ask about me.</p>
+    <a class="desk-feature" href="https://shramik.rajathkiran.me/" target="_blank" rel="noopener">Try Shramik-Nyay</a>
   `;
   about.appendChild(note);
 
@@ -408,7 +423,7 @@ function initHintNote() {
   // Drag with pointer events; tilt follows horizontal velocity, then settles.
   let drag = null;
   note.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.craft-hint-close')) return;
+    if (e.target.closest('button,a')) return;
     const box = about.getBoundingClientRect();
     const r = note.getBoundingClientRect();
     drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, box, w: r.width, h: r.height, lastX: e.clientX };
@@ -419,7 +434,7 @@ function initHintNote() {
     if (!drag) return;
     const x = Math.min(Math.max(e.clientX - drag.dx - drag.box.left, 0), drag.box.width - drag.w);
     const y = Math.min(Math.max(e.clientY - drag.dy - drag.box.top, 0), drag.box.height - drag.h);
-    const tilt = Math.max(-9, Math.min(9, (e.clientX - drag.lastX) * 1.2));
+    const tilt = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.max(-9, Math.min(9, (e.clientX - drag.lastX) * 1.2));
     drag.lastX = e.clientX;
     note.style.left = `${x}px`;
     note.style.top = `${y}px`;
@@ -487,6 +502,37 @@ function countUpProof(root) {
   });
 }
 
+// Reuse the drawer's terminal on the cover. Read layout once per frame while
+// the pointer is over the illustration or the draggable desk objects.
+function setupDeskTools(actions) {
+  const tools = document.querySelector('.desk-tools');
+  if (!tools) return;
+  actions.after(tools, document.querySelector('.rk-desk'));
+  tools.hidden = false;
+  const computer = tools.querySelector('.desk-terminal');
+  computer.addEventListener('click', () => window.RK_TERMINAL?.open());
+  const cover = tools.closest('article');
+  const face = computer.querySelector('.desk-face');
+  const track = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let frame;
+  cover.addEventListener('pointermove', event => {
+    if (!track.matches || event.pointerType !== 'mouse') return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const screen = computer.getBoundingClientRect();
+      if (screen.bottom < 0) return;
+      const dx = event.clientX - (screen.left + screen.width * .4);
+      const dy = event.clientY - (screen.top + screen.height * .4);
+      const distance = Math.max(100, Math.hypot(dx, dy));
+      face.style.transform = `translate(${dx / distance * 8}px, ${dy / distance * 5}px)`;
+    });
+  });
+  cover.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(frame);
+    face.style.transform = '';
+  });
+}
+
 function enhanceHeroAndProofBento() {
   const aboutTitle = document.querySelector('article.about > header .article-title');
   if (aboutTitle && !aboutTitle.hasAttribute('data-crafted')) {
@@ -517,7 +563,7 @@ function enhanceHeroAndProofBento() {
     ctaBtn.id = 'craft-hero-cta';
     ctaBtn.type = 'button';
     ctaBtn.className = 'craft-cta-pill';
-    ctaBtn.innerHTML = `<span>See my projects</span>`;
+    ctaBtn.innerHTML = `<span>See my projects</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>`;
     ctaBtn.addEventListener('click', () => {
       document.querySelectorAll('[data-nav-link]').forEach((nav) => {
         if (nav.textContent.trim().toLowerCase() === 'projects') nav.click();
@@ -548,6 +594,7 @@ function enhanceHeroAndProofBento() {
     ctaRow.append(ctaBtn, askBtn);
 
     aboutText.append(lede, ctaRow, story);
+    setupDeskTools(ctaRow);
 
     // Wins strip: dated, checkable items from the resume (replaces a scrolling list of role labels)
     const wins = document.createElement('section');
@@ -677,9 +724,9 @@ function upgradeProjectFallbackToCaseStudy() {
           <h3 class="cs-sheet-title">${esc(title)}</h3>
         </div>
         <div class="cs-sheet-links">
-          ${sourceUrl ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="craft-ghost-pill"><span>Source ↗</span></a>` : ''}
+          ${sourceUrl ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="craft-ghost-pill"><span>Source</span><ion-icon name="open" aria-hidden="true"></ion-icon></a>` : ''}
           <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="craft-cta-pill">
-            <span>${/github\.com/.test(targetUrl) ? 'View on GitHub' : 'Open live project'}</span><span aria-hidden="true">↗</span>
+            <span>${/github\.com/.test(targetUrl) ? 'View on GitHub' : 'Open live project'}</span><ion-icon name="open" aria-hidden="true"></ion-icon>
           </a>
         </div>
       </div>
@@ -715,19 +762,28 @@ function upgradeProjectFallbackToCaseStudy() {
         </button>
       </nav>
     `;
-    window.dispatchEvent(new CustomEvent('rk:sheet', { detail: { title } }));
+    if (title === 'AyuDost AI') library(fallbackBox, modal);
+    if (title === 'Shramik-Nyay') claimDemo(fallbackBox, modal);
+    if (title === 'SHWASA' || title.startsWith('COPD Detection')) breathLab(fallbackBox, modal);
+    window.dispatchEvent(new CustomEvent('rk:sheet', { detail: { title, link } }));
   }
 
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let sheetTurn;
   function step(delta) {
+    if (fallbackBox.style.display === 'none') return;
     const list = sheetLinks();
     const target = list[list.indexOf(currentLink) + delta];
     if (!target) return;
-    fallbackBox.classList.add('cs-swap');
-    setTimeout(() => {
-      renderSheet(target);
-      fallbackBox.scrollTop = 0;
-      fallbackBox.classList.remove('cs-swap');
-    }, 120);
+    sheetTurn?.cancel();
+    renderSheet(target);
+    fallbackBox.scrollTop = 0;
+    if (!reduce.matches && fallbackBox.animate) {
+      sheetTurn = fallbackBox.animate([
+        { transform: `perspective(900px) translateX(${delta * 3}%) rotateY(${delta * -5}deg)`, opacity: .72 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 260, easing: 'cubic-bezier(.2,.75,.25,1)' });
+    }
   }
 
   fallbackBox.addEventListener('click', (e) => {
@@ -751,29 +807,49 @@ function upgradeProjectFallbackToCaseStudy() {
   });
 
   // ---- Shared-element transition: card image <-> sheet banner (Chromium; graceful elsewhere) ----
-  const canMorph =
-    typeof document.startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!canMorph) return;
+  if (!document.startViewTransition) return;
 
+  let activeMorph, namedImage;
+  reduce.addEventListener('change', () => {
+    if (reduce.matches) {
+      sheetTurn?.cancel();
+      activeMorph?.skipTransition();
+    }
+  });
   let replaying = false;
   const replay = (el) => {
     replaying = true;
     el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     replaying = false;
   };
-  const morph = (update) => {
+  const morph = (source, update) => {
+    sheetTurn?.cancel();
+    activeMorph?.skipTransition();
+    if (namedImage) namedImage.style.viewTransitionName = '';
+    namedImage = source;
+    namedImage.style.viewTransitionName = 'cs-hero';
     modal.classList.add('cs-morphing'); // freezes the modal's own CSS transitions so the snapshot is stable
-    const t = document.startViewTransition(update);
+    const t = document.startViewTransition(() => {
+      if (activeMorph !== t) return;
+      source.style.viewTransitionName = '';
+      namedImage = update();
+      if (namedImage) namedImage.style.viewTransitionName = 'cs-hero';
+    });
+    activeMorph = t;
+    t.ready.catch(() => {});
     t.finished.finally(() => {
+      if (activeMorph !== t) return;
+      activeMorph = null;
       modal.classList.remove('cs-morphing');
-      document.querySelectorAll('[style*="view-transition-name"]').forEach((n) => (n.style.viewTransitionName = ''));
+      if (namedImage) namedImage.style.viewTransitionName = '';
+      namedImage = null;
     }).catch(() => {});
   };
 
   document.addEventListener(
     'click',
     (e) => {
-      if (replaying) return;
+      if (replaying || reduce.matches || e.target.closest('.proj-spec-toggle-btn')) return;
 
       const link = e.target.closest('section.projects .project-item > a[data-project-url]');
       if (link && link.getAttribute('data-embeddable') !== 'true' && !modal.classList.contains('active')) {
@@ -781,29 +857,23 @@ function upgradeProjectFallbackToCaseStudy() {
         if (!cardImg) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        cardImg.style.viewTransitionName = 'cs-hero';
-        morph(() => {
-          cardImg.style.viewTransitionName = '';
+        morph(cardImg, () => {
           replay(link);
-          const banner = fallbackBox.querySelector('.cs-sheet-banner img');
-          if (banner) banner.style.viewTransitionName = 'cs-hero';
+          return fallbackBox.querySelector('.cs-sheet-banner img, .claim-clip');
         });
         return;
       }
 
       const closer = e.target.closest('[data-project-modal-close], .project-modal-container .overlay');
       if (closer && modal.classList.contains('active') && currentLink) {
-        const banner = fallbackBox.querySelector('.cs-sheet-banner img');
+        const banner = fallbackBox.querySelector('.cs-sheet-banner img, .claim-clip');
         const cardImg = currentLink.querySelector('.project-img-wrapper img');
         if (!banner || !cardImg || fallbackBox.style.display === 'none') return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        banner.style.viewTransitionName = 'cs-hero';
-        morph(() => {
-          banner.style.viewTransitionName = '';
+        morph(banner, () => {
           replay(closer);
-          cardImg.closest('.project-item')?.scrollIntoView({ block: 'center' });
-          cardImg.style.viewTransitionName = 'cs-hero';
+          return cardImg;
         });
       }
     },
@@ -824,6 +894,16 @@ function initStickyStackDepthEffect() {
     document.body.appendChild(dotsContainer);
   }
 
+  const projectList = document.querySelector('section.projects .project-list');
+  const clearDepth = () => {
+    dotsContainer.classList.remove('visible');
+    projectList.querySelectorAll('.project-item > a:first-child').forEach((link) => {
+      link.style.removeProperty('transform');
+      link.style.removeProperty('filter');
+    });
+  };
+  if (projectList) new MutationObserver(clearDepth).observe(projectList, { attributeFilter: ['class'] });
+
   window.addEventListener('scroll', () => {
     const projectsArticle = document.querySelector('article.projects');
     if (!projectsArticle || !projectsArticle.classList.contains('active')) {
@@ -831,7 +911,12 @@ function initStickyStackDepthEffect() {
       return;
     }
 
-    const cards = Array.from(projectsArticle.querySelectorAll('.project-item.active'));
+    const cards = Array.from(projectsArticle.querySelectorAll('.project-item.active:not(.rk-miss)'));
+    if (projectsArticle.querySelector('.rk-grid-on') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dotsContainer.classList.remove('visible');
+      return;
+    }
+    const bounds = cards.map(card => card.getBoundingClientRect());
 
     // Sync progress dots count
     if (dotsContainer.children.length !== cards.length) {
@@ -852,7 +937,7 @@ function initStickyStackDepthEffect() {
       const innerLink = card.querySelector('a');
       if (!innerLink) return;
 
-      const rect = card.getBoundingClientRect();
+      const rect = bounds[i];
 
       // Track which card is most visible
       if (rect.top < window.innerHeight * 0.5 && rect.bottom > 100) {
@@ -865,7 +950,7 @@ function initStickyStackDepthEffect() {
         return;
       }
 
-      const nextRect = nextCard.getBoundingClientRect();
+      const nextRect = bounds[i + 1];
       const overlap = Math.max(0, Math.min(1, (rect.bottom - nextRect.top) / 260));
       const scale = 1 - overlap * 0.04;
       const blur = overlap * 2;
@@ -892,18 +977,17 @@ function initStickyStackDepthEffect() {
 // 5b. SCROLL REVEAL INTERSECTION OBSERVER
 // ============================================================================
 function initScrollRevealObserver() {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-visible');
-          // Don't unobserve — keep re-revealing on navigation
-        } else {
-          entry.target.classList.remove('is-visible');
+          revealObserver.unobserve(entry.target);
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    { threshold: 0, rootMargin: '0px 0px 32px 0px' }
   );
 
   // Tag elements for scroll reveal
@@ -911,7 +995,7 @@ function initScrollRevealObserver() {
     '.service-item',
     '.content-card',
     '.blog-post-item > a',
-    '.project-item.active',
+    '.project-item',
     '.coding-profile-item',
     '.certificate-item',
     '.craft-proof-card',
@@ -937,23 +1021,6 @@ function initScrollRevealObserver() {
       }
     });
   });
-
-  // Re-observe on page navigation (when articles become active)
-  const navObserver = new MutationObserver(() => {
-    revealSelectors.forEach((sel) => {
-      document.querySelectorAll(sel).forEach((el) => {
-        if (!el.classList.contains('scroll-reveal')) {
-          el.classList.add('scroll-reveal');
-          revealObserver.observe(el);
-        }
-      });
-    });
-  });
-
-  const mainContent = document.querySelector('.main-content');
-  if (mainContent) {
-    navObserver.observe(mainContent, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  }
 }
 
 // ============================================================================
@@ -972,10 +1039,15 @@ function initCopyEmailAndLiveClock() {
   }
 
   document.querySelectorAll('a[href^="mailto:"]').forEach((mailLink) => {
-    mailLink.addEventListener('click', (e) => {
-      if (mailLink.classList.contains('craft-cta-pill')) return; // Let main footer CTA open mail client if desired
+    mailLink.addEventListener('click', async (e) => {
+      if (mailLink.closest('.craft-cta-pill, .rk-quick') || !navigator.clipboard) return;
       e.preventDefault();
-      navigator.clipboard?.writeText('rajathajeru@gmail.com');
+      try {
+        await navigator.clipboard.writeText('rajathajeru@gmail.com');
+        toast.textContent = 'Copied rajathajeru@gmail.com';
+      } catch {
+        toast.textContent = 'Copy unavailable. Email rajathajeru@gmail.com';
+      }
       toast.setAttribute('aria-hidden', 'false');
       toast.classList.add('show');
       setTimeout(() => {
@@ -985,24 +1057,8 @@ function initCopyEmailAndLiveClock() {
     });
   });
 
-  // Live IST Clock inside Contact section
-  const mapSub = document.querySelector('.stylized-map-card p');
-  if (mapSub) {
-    const updateClock = () => {
-      try {
-        const nowIST = new Date().toLocaleTimeString('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: true
-        });
-        mapSub.innerHTML = `Local Time: <strong>${nowIST} IST (UTC+5:30)</strong> • Open to Remote & Relocation`;
-      } catch (_) {}
-    };
-    updateClock();
-    setInterval(updateClock, 1000);
-  }
+  const card = document.querySelector('.stylized-map-card');
+  if (card) putturClock(card);
 }
 
 function numberProjectCaseStudies() {
@@ -1456,7 +1512,7 @@ function mountHeroBuilderDeck() {
   deckStage.innerHTML = `
     <div class="craft-deck-card" data-pos="0">
       <div class="deck-card-img">
-        <img src="assets/images/COPD-Project.webp" alt="SHWASA COPD AI" loading="eager">
+        <img src="assets/images/COPD-Project.webp" alt="SHWASA COPD AI" loading="lazy">
       </div>
       <div>
         <span class="deck-card-tag">VTU major project</span>
@@ -1499,6 +1555,20 @@ function mountHeroBuilderDeck() {
 
   splitWrap.appendChild(deckStage);
 
+  deckStage.setAttribute('role', 'button');
+  deckStage.tabIndex = 0;
+  const describeDeck = () => {
+    const front = deckStage.querySelector('[data-pos="0"] .deck-card-title');
+    deckStage.setAttribute('aria-label', `${front.textContent}. Shuffle projects`);
+  };
+  describeDeck();
+  deckStage.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      deckStage.click();
+    }
+  });
+
   // Click or Tap to shuffle the 3D Polaroid Stack with spring physics
   const cards = Array.from(deckStage.querySelectorAll('.craft-deck-card'));
   deckStage.addEventListener('click', () => {
@@ -1507,6 +1577,7 @@ function mountHeroBuilderDeck() {
       const next = (current + 2) % 3; // Cycles front card to back
       card.setAttribute('data-pos', String(next));
     });
+    describeDeck();
   });
 }
 
@@ -1565,31 +1636,18 @@ function initSpringSlidingPills() {
     };
 
     const items = container.querySelectorAll(itemSelector);
-    items.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        requestAnimationFrame(() => syncGlider(btn));
-      });
-    });
-
-    // Sync when switching to Projects tab so filter bar glider measures accurately
-    document.querySelectorAll('[data-nav-link]').forEach((nav) => {
-      nav.addEventListener('click', () => {
-        setTimeout(() => {
-          const active = container.querySelector(`${itemSelector}.active`) || items[0];
-          syncGlider(active);
-        }, 80);
-      });
-    });
-
-    window.addEventListener('resize', () => {
+    const sync = () => {
       const active = container.querySelector(`${itemSelector}.active`) || items[0];
       syncGlider(active);
+    };
+    const selection = new MutationObserver(sync);
+    const layout = new ResizeObserver(sync);
+    layout.observe(container);
+    items.forEach(item => {
+      selection.observe(item, { attributeFilter: ['class'] });
+      layout.observe(item);
     });
-
-    setTimeout(() => {
-      const active = container.querySelector(`${itemSelector}.active`) || items[0];
-      syncGlider(active);
-    }, 100);
+    sync();
   };
 
   attachGlider('.navbar-list', '.navbar-link');
@@ -1600,7 +1658,7 @@ function initSpringSlidingPills() {
 // 2. TACTILE MAGNETIC BUTTON PHYSICS (Desktop Cursor Pull)
 // ============================================================================
 function initMagneticButtons() {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
 
   const targets = document.querySelectorAll(
     '.craft-cta-pill, .craft-ghost-pill, .info_more-btn, .craft-black-pill, #ai-chat-btn, #back-to-top, .theme-pill-btn'
@@ -1611,7 +1669,7 @@ function initMagneticButtons() {
       const rect = el.getBoundingClientRect();
       const dx = e.clientX - (rect.left + rect.width / 2);
       const dy = e.clientY - (rect.top + rect.height / 2);
-      el.style.transform = `translate3d(${(dx * 0.22).toFixed(1)}px, ${(dy * 0.22).toFixed(1)}px, 0)`;
+      el.style.transform = `translate3d(${(dx * 0.07).toFixed(1)}px, ${(dy * 0.1).toFixed(1)}px, 0)`;
     });
 
     el.addEventListener('mouseleave', () => {
@@ -1702,3 +1760,51 @@ if (document.readyState === 'loading') {
 } else {
   initEditorialCraft();
 }
+// Defer the optional WebGL miniature until the HTML desk is usable.
+function enableMiniatures() {
+  const media = matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  const computer = document.querySelector('.desk-terminal');
+  if (!computer || navigator.connection?.saveData) return;
+  let inView = false;
+  const start = async () => {
+    if (!inView || !media.matches || computer.classList.contains('modeled')) return;
+    try {
+      const { mount } = await import('./miniatures.js');
+      if (inView && media.matches && !computer.classList.contains('modeled')) mount(computer, media);
+    } catch (err) {
+      console.warn('Using illustrated desk', err);
+    }
+  };
+  media.addEventListener('change', () => { if (media.matches) start(); });
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (!inView || !media.matches || computer.classList.contains('modeled')) return;
+    if ('requestIdleCallback' in window) requestIdleCallback(start,{timeout:1200});
+    else setTimeout(start,500);
+  }).observe(computer);
+}
+window.addEventListener('load', enableMiniatures, { once:true });
+
+// Keep the taped edge anchored. Sample the pointer only while it crosses paper.
+function paperResponse() {
+  const motion = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  const selector = '.project-item > a[data-project-url], .craft-hint-note';
+  let frame;
+  document.addEventListener('pointermove', event => {
+    if (!motion.matches || event.pointerType !== 'mouse') return;
+    const sheet = event.target.closest(selector);
+    if (!sheet || sheet.classList.contains('is-dragging')) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const rect = sheet.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (event.clientX - rect.left) / rect.width - .5;
+      const y = (event.clientY - rect.top) / rect.height;
+      const note = sheet.classList.contains('craft-hint-note');
+      sheet.style.setProperty('--paper-x', (note ? -6 - 8*y : -2 - 4*y) + 'deg');
+      sheet.style.setProperty('--paper-y', (-x * (note ? 12 : 7)) + 'deg');
+      sheet.style.setProperty('--gleam', (x * 105) + '%');
+    });
+  });
+}
+paperResponse();

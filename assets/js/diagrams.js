@@ -7,9 +7,9 @@
   // at: [column, row] on a grid of `cols` columns; rows are spaced so a link can run between them.
   var D = {
     'ayudost-ai': {
-      title: 'How AyuChat answers (simplified)', cols: 5,
+      title: 'How AyurChat answers (simplified)', cols: 5,
       note: 'The full pipeline has 10 steps; these are the stages named in the write-up.',
-      nodes: [['Question', 'from the user', 0, 0.5], ['Pinecone', 'vector search', 1, 0], ['MongoDB', 'keyword search', 1, 1], ['Gemini', 'drafts the answer', 2, 0.5], ['Check', 'hallucination stage', 3, 0.5], ['Answer', 'shown in AyuChat', 4, 0.5]],
+      nodes: [['Question', 'from the user', 0, 0.5], ['Pinecone', 'vector search', 1, 0], ['MongoDB', 'keyword search', 1, 1], ['Gemini', 'drafts the answer', 2, 0.5], ['Check', 'hallucination stage', 3, 0.5], ['Answer', 'shown in AyurChat', 4, 0.5]],
       links: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [4, 5]]
     },
     'copd-detection-severity-classification': {
@@ -78,7 +78,7 @@
   }
 
   // Demo recordings. To add one: put the file in assets/media/ and list it here, e.g.
-  //   'ayudost-ai': { src: 'assets/media/ayudost.mp4', caption: 'Asking AyuChat a question' }
+  //   'ayudost-ai': { src: 'assets/media/ayudost.mp4', caption: 'Browsing the remedy library' }
   // Nothing is shown (and nothing is requested) for projects without an entry.
   var CLIPS = {
     'shramik-nyay': { src: 'assets/media/shramik-nyay.mp4', poster: 'assets/media/shramik-nyay.webp', caption: 'The built-in sample conversation filling nine answers and drafting a wage claim. Sample details, not a real worker. Silent screen recording.' },
@@ -98,7 +98,7 @@
     if (sheet) new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ['class'] });
   }
   function addClip(slug, before) {
-    var c = CLIPS[slug]; if (!c || before.parentNode.querySelector('.rk-clip')) return;
+    var c = CLIPS[slug]; if (!c || before.parentNode.querySelector('.rk-clip, .claim-demo')) return;
     var f = document.createElement('figure'); f.className = 'rk-clip';
     var v = document.createElement('video'); if (c.poster) v.poster = c.poster; v.width = 1280; v.height = 800; v.src = c.src; v.muted = true; v.loop = true; v.playsInline = true; v.controls = true; v.preload = 'metadata';
     v.setAttribute('aria-label', c.caption);

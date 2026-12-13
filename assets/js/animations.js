@@ -1,72 +1,67 @@
-/**
- * Scroll Animations (P7)
- * Implements native IntersectionObserver for stagger-sequences and state-transitions.
- */
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let activeTurn;
+const bookmarks = new Map();
 
-export const initScrollAnimations = (context = document) => {
-    const enableScrollAnimations = window.matchMedia("(min-width: 768px)").matches;
-    const observerOptions = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.1
-    };
+// Keep the page swap, scroll restoration and snapshot together. A newer request wins
+// even when the browser runs the skipped transition’s update callback late.
+export function turnPage(from, to, update) {
+  activeTurn?.skipTransition();
+  activeTurn = null;
+  const root = document.documentElement;
+  delete root.dataset.vtDir;
+  root.style.removeProperty('--fold-top');
 
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-            } else {
-                // Optional: remove to allow re-animating when scrolling back up
-                entry.target.classList.remove('is-visible');
-            }
-        });
-    }, observerOptions);
+  if (from === to) {
+    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    return;
+  }
 
-    // 1. Animate Individual Sections and Articles (Exclude projects section)
-    const sections = context.querySelectorAll('section:not(.journey-horizontal-section):not(.projects), .timeline-item.premium-card');
-    sections.forEach(section => {
-        section.classList.add('animate-on-scroll');
-        const parentArticle = section.closest('article');
-        if (parentArticle && parentArticle.classList.contains('active')) {
-            section.classList.add('is-visible');
-            if (!enableScrollAnimations) {
-                return;
-            }
-        }
-        if (enableScrollAnimations) {
-            observer.observe(section);
-        } else {
-            section.classList.add('is-visible');
-        }
-    });
+  function showPage() {
+    bookmarks.set(from, window.scrollY);
+    update();
+    window.scrollTo({ top: bookmarks.get(to) ?? 0, behavior: 'instant' });
+  }
 
-    // Projects section: Always visible on page load (no scroll animation)
-    const projectsSection = context.querySelector('section.projects');
-    if (projectsSection) {
-        projectsSection.classList.add('is-visible');
-    }
+  if (!document.startViewTransition || reducedMotion.matches || document.hidden) {
+    showPage();
+    return;
+  }
 
-    // 2. Animate Lists with Stagger Sequence
-    const lists = context.querySelectorAll('.service-list, .testimonials-list, .coding-profiles-list, .skills-list, .timeline-list');
-    lists.forEach(list => {
-        list.classList.add('stagger-sequence');
-        if (enableScrollAnimations) {
-            observer.observe(list);
-        } else {
-            list.classList.add('is-visible');
-        }
-    });
+  if (!window.scrollY && !bookmarks.get(to)) {
+    const top = document.querySelector('article.active')?.getBoundingClientRect().top ?? 0;
+    root.style.setProperty('--fold-top', Math.max(0, top) + 'px');
+  }
+  root.dataset.vtDir = to > from ? 'forward' : 'back';
+  const turn = document.startViewTransition(() => {
+    if (activeTurn === turn) showPage();
+  });
+  activeTurn = turn;
+  // A skipped transition rejects ready, but still runs its DOM update.
+  turn.ready.catch(() => {});
+  turn.finished.finally(() => {
+    if (activeTurn !== turn) return;
+    activeTurn = null;
+    delete root.dataset.vtDir;
+    root.style.removeProperty('--fold-top');
+  });
+}
 
-    // 3. Special handling for Timeline Line drawing if needed
-    initTimelineLineAnimation(context);
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) activeTurn?.skipTransition();
+});
 
-    // 4. Horizontal Journey Storytelling
-    initHorizontalJourney(context);
-};
+// Resume Studio replaces the original journey. Only initialize the fallback
+// when it will actually be visible. Card reveals belong to editorial-craft.js.
+document.addEventListener('DOMContentLoaded', () => {
+  const resume = document.querySelector('article.resume');
+  if (!resume || resume.classList.contains('studio-on')) return;
+  initTimelineLineAnimation(resume);
+  initHorizontalJourney(resume);
+});
 
 export const initHorizontalJourney = (context = document) => {
     // Check if the wrapper exists in the provided context or globally
-    const wrapper = document.querySelector('#journey-wrapper');
+    const wrapper = context.querySelector('#journey-wrapper');
     const track = document.querySelector('#journey-track');
     const panels = document.querySelectorAll('.journey-panel');
 
@@ -203,57 +198,5 @@ export const initTimelineLineAnimation = (context = document) => {
     timelineLines.forEach(line => {
         line.style.transition = 'height 1.5s ease-in-out';
         lineObserver.observe(line);
-    });
-};
-
-// Initial Load Animation
-document.addEventListener('DOMContentLoaded', () => {
-    initScrollAnimations();
-    
-    // CRITICAL FIX: Make sure project items are visible on initial load
-    const projectItems = document.querySelectorAll('.project-item');
-    projectItems.forEach(item => {
-        item.classList.add('is-visible');
-    });
-
-    // Sidebar entrance
-    const sidebar = document.querySelector('.sidebar');
-    if (sidebar) {
-        sidebar.style.opacity = '0';
-        sidebar.style.transform = 'translateX(-50px)';
-        sidebar.style.transition = 'opacity 0.8s ease-out, transform 0.8s ease-out';
-        
-        setTimeout(() => {
-            sidebar.style.opacity = '1';
-            sidebar.style.transform = 'translateX(0)';
-        }, 100);
-    }
-});
-
-// Function to animate page transition (exported for script.js)
-export const animatePageChange = (activePage) => {
-    requestAnimationFrame(() => {
-        activePage.classList.add('is-visible');
-        initScrollAnimations(activePage);
-        
-        const animatedElements = activePage.querySelectorAll('section, .service-list, .testimonials-list, .coding-profiles-list, .skills-list, .timeline-list, .timeline-item');
-        animatedElements.forEach(el => {
-            el.classList.add('is-visible');
-        });
-
-        if (activePage.classList.contains('projects')) {
-            const projectItems = activePage.querySelectorAll('.project-item');
-            projectItems.forEach(item => {
-                item.classList.add('is-visible');
-            });
-            
-            const projectList = activePage.querySelector('.project-list');
-            if (projectList) {
-                projectList.classList.add('is-visible');
-                projectList.style.display = 'grid';
-                projectList.style.opacity = '1';
-                projectList.style.visibility = 'visible';
-            }
-        }
     });
 };

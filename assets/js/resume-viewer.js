@@ -44,7 +44,7 @@
   /* ---- Fit Scale ---- */
   function getFitScale(page) {
     const baseVp = page.getViewport({ scale: 1, rotation });
-    const availW = Math.max(320, (container?.clientWidth || window.innerWidth) - 24);
+    const availW = Math.max(240, (container?.clientWidth || window.innerWidth) - 24);
     return Math.max(0.5, Math.min(availW / baseVp.width, 3));
   }
 
@@ -113,9 +113,16 @@
   }
 
   /* ---- Load PDF ---- */
+  function showFallback() {
+    document.body.dataset.documentState = 'unavailable';
+    document.querySelector('.viewer-fallback').hidden = false;
+    if (progressBar) progressBar.style.display = 'none';
+  }
+
   async function loadPdf() {
     try {
-      const task = pdfjsLib.getDocument(pdfUrl);
+      pdfjsLib.GlobalWorkerOptions.workerSrc = './assets/vendor/pdfjs-3.9.179/pdf.worker.min.js';
+      const task = pdfjsLib.getDocument({ url: pdfUrl, isEvalSupported: false });
       task.onProgress = prog => {
         if (!progressFill) return;
         progressBar.style.display = 'block';
@@ -128,7 +135,7 @@
       if (progressBar) setTimeout(() => progressBar.style.display = 'none', 400);
     } catch (e) {
       console.error('Failed to load PDF', e);
-      showToast('Failed to load resume PDF');
+      showFallback();
     }
   }
 
@@ -297,8 +304,5 @@
 
   /* ---- Init ---- */
   if (window.pdfjsLib) loadPdf();
-  else {
-    console.error('pdfjsLib missing');
-    showToast('PDF viewer failed to load');
-  }
+  else showFallback();
 })();

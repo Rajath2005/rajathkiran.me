@@ -218,7 +218,7 @@ function build() {
         <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
         <input type="text" role="combobox" aria-expanded="true" aria-controls="craft-pal-list"
           aria-autocomplete="list" autocomplete="off" spellcheck="false"
-          placeholder="Jump to a page, project or action…" aria-label="Search commands">
+          placeholder="Search commands…" aria-label="Search commands">
         <kbd>esc</kbd>
       </div>
       <ul id="craft-pal-list" role="listbox" aria-label="Results"></ul>

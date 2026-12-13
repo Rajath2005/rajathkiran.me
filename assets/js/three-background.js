@@ -34,7 +34,7 @@ const renderer = new THREE.WebGLRenderer({
   canvas,
   alpha: true,
   antialias: !isMobile,
-  powerPreference: 'high-performance'
+  powerPreference: 'low-power'
 });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio, 1.5));
@@ -119,23 +119,36 @@ document.addEventListener('mousemove', (e) => {
   mouseY = (e.clientY / window.innerHeight - 0.5) * 1.2;
 });
 
-let isPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let isPaused = false;
+let lastFrame = 0;
 let raf = 0;
-const startLoop = () => { if (!raf && !isPaused && !document.hidden) raf = requestAnimationFrame(tick); };
+const startLoop = () => { if (!raf && !isPaused && !document.hidden && !reducedMotion.matches) raf = requestAnimationFrame(tick); };
 window.pauseThreeBackground = () => { isPaused = true; };
 window.resumeThreeBackground = () => { isPaused = false; startLoop(); };
 // No frames while the tab is hidden or the visitor asked for less motion.
 document.addEventListener('visibilitychange', startLoop);
 
-const tick = () => {
+reducedMotion.addEventListener('change', startLoop);
+
+const tick = (now) => {
   raf = 0;
-  if (!isPaused && !document.hidden) {
+  if (!isPaused && !document.hidden && !reducedMotion.matches) {
+    // Render the quiet backdrop at most 30 times a second, with time-based drift.
+    const elapsed = now - lastFrame;
+    if (elapsed < 1000 / 30 - 1) {
+      startLoop();
+      return;
+    }
+    lastFrame = now;
+    const frames = Math.min(elapsed * .06, 4);
+    const ease = 1 - .96 ** frames;
     // Update node drift
     const posArr = pointsGeo.attributes.position.array;
     for (let i = 0; i < NODE_COUNT; i++) {
       const n = nodes[i];
-      n.x += n.vx;
-      n.y += n.vy;
+      n.x += n.vx * frames;
+      n.y += n.vy * frames;
       if (Math.abs(n.x) > 13) n.vx *= -1;
       if (Math.abs(n.y) > 8) n.vy *= -1;
 
@@ -153,8 +166,8 @@ const tick = () => {
         const dx = nodes[i].x - nodes[j].x;
         const dy = nodes[i].y - nodes[j].y;
         const dz = nodes[i].z - nodes[j].z;
-        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist < 4.2 && lineIdx < MAX_LINES * 6) {
+        const distanceSquared = dx * dx + dy * dy + dz * dz;
+        if (distanceSquared < 4.2 ** 2 && lineIdx < MAX_LINES * 6) {
           lArr[lineIdx++] = nodes[i].x;
           lArr[lineIdx++] = nodes[i].y;
           lArr[lineIdx++] = nodes[i].z;
@@ -164,12 +177,12 @@ const tick = () => {
         }
       }
     }
-    for (let k = lineIdx; k < lArr.length; k++) lArr[k] = 0;
+    lineGeo.setDrawRange(0, lineIdx / 3);
     lineGeo.attributes.position.needsUpdate = true;
 
-    camera.position.x += (targetCam.x + mouseX - camera.position.x) * 0.04;
-    camera.position.y += (targetCam.y - mouseY - camera.position.y) * 0.04;
-    camera.position.z += (targetCam.z - camera.position.z) * 0.04;
+    camera.position.x += (targetCam.x + mouseX - camera.position.x) * ease;
+    camera.position.y += (targetCam.y - mouseY - camera.position.y) * ease;
+    camera.position.z += (targetCam.z - camera.position.z) * ease;
     camera.lookAt(0, 0, 0);
 
     renderer.render(scene, camera);

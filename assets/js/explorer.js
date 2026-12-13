@@ -6,7 +6,71 @@
 (function () {
   var LIVE = /^https:\/\/([a-z0-9-]+\.)*(netlify\.app|vercel\.app|onrender\.com|rajathkiran\.me)(\/|$)/i;
   var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  var icon = function (n, s) { return window.RK_ICON ? window.RK_ICON(n, s || 18) : ''; };
+
+  // The sheet opens from cards, the command palette, and shared URLs.
+  // Follow the modal state so all three routes keep the same keyboard behaviour.
+  function manageSheetFocus() {
+    var modal = document.querySelector('[data-project-modal-container]');
+    var closeButton = modal.querySelector('[data-project-modal-close]');
+    var sheet = modal.querySelector('[data-demo-fallback]');
+    var label = modal.getAttribute('aria-label');
+    var previousFocus, returnLink, open = false;
+    new MutationObserver(function () {
+      var active = modal.classList.contains('active');
+      if (active === open) return;
+      open = active;
+      if (open) {
+        previousFocus = document.activeElement;
+        sheet.scrollTop = 0;
+        // Wait for the inherited visibility of the newly opened sheet to settle.
+        requestAnimationFrame(function () {
+          if (open) closeButton.focus({ preventScroll: true });
+        });
+      } else {
+        modal.setAttribute('aria-label', label);
+        // A study can be reached directly or by paging through a filtered collection.
+        var target = returnLink || previousFocus;
+        if (returnLink && returnLink.getClientRects().length) {
+          var rect = returnLink.getBoundingClientRect();
+          if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
+            returnLink.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+        }
+        returnLink = null;
+        if (target && target.isConnected) target.focus({ preventScroll: true });
+      }
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+    window.addEventListener('rk:sheet', function (event) {
+      returnLink = event.detail.link;
+      // Stepping to another study replaces the focused navigation button.
+      var title = sheet.querySelector('.cs-sheet-title');
+      if (!title) return;
+      modal.setAttribute('aria-label', event.detail.title);
+      title.tabIndex = -1;
+      if (open && document.activeElement === document.body) title.focus({ preventScroll: true });
+    });
+    modal.addEventListener('keydown', function (event) {
+      if (event.target.matches('video') && event.key.startsWith('Arrow')) event.stopPropagation();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeButton.click();
+      }
+      if (event.key !== 'Tab') return;
+      var controls = Array.from(modal.querySelectorAll('button:enabled, a[href], iframe, video[controls], [tabindex="0"]'))
+        .filter(function (control) { return control.getClientRects().length; });
+      var last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === closeButton) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        closeButton.focus();
+      }
+    });
+  }
+  manageSheetFocus();
 
   function init() {
     var section = document.querySelector('section.projects');
@@ -41,16 +105,27 @@
     var bar = el('div', 'rk-explore');
     bar.innerHTML =
       '<div class="rk-explore-row">' +
-      '<label class="rk-search">' + icon('search', 18) + '<span class="rk-sr">Search projects</span><input type="search" placeholder="Search projects, e.g. voice or Python" autocomplete="off"></label>' +
+      '<label class="rk-search"><ion-icon name="search"></ion-icon><span class="rk-sr">Search projects</span><input type="search" placeholder="Search projects" autocomplete="off"></label>' +
+      '<button type="button" class="rk-toggle rk-filter-toggle" aria-controls="rk-filters" aria-expanded="false"><span>Filters</span><ion-icon name="chevron-down"></ion-icon></button>' +
       '<button type="button" class="rk-toggle" data-live-only aria-pressed="false"><span class="rk-dot" aria-hidden="true"></span>Live demos</button>' +
       '<div class="rk-view rk-view-layout" role="group" aria-label="Layout"><button type="button" data-view="grid">Grid</button><button type="button" data-view="list">List</button></div>' +
-      '</div><div class="rk-techs" role="group" aria-label="Filter by technology"></div>' +
+      '</div><div id="rk-filters"><div class="rk-techs" role="group" aria-label="Filter by technology"></div></div>' +
       '<div class="rk-explore-foot"><p class="rk-count" role="status" aria-live="polite"></p><button type="button" class="rk-clear" hidden>Clear filters</button></div>';
     list.parentNode.insertBefore(bar, list);
     var empty = el('p', 'rk-empty', 'No project matches those filters. Clear them, or try a different word.'); empty.hidden = true;
     list.parentNode.insertBefore(empty, list);
     var input = bar.querySelector('input'), techs = bar.querySelector('.rk-techs'), count = bar.querySelector('.rk-count'),
       clear = bar.querySelector('.rk-clear'), liveBtn = bar.querySelector('[data-live-only]');
+    var filters = bar.querySelector('#rk-filters');
+    var filterToggle = bar.querySelector('.rk-filter-toggle');
+    var categories = section.querySelector('.filter-list');
+    var categoryButtons = categories.querySelectorAll('[data-filter-btn]');
+    filters.prepend(categories);
+    filterToggle.addEventListener('click', function () {
+      var expanded = filterToggle.getAttribute('aria-expanded') === 'true';
+      filterToggle.setAttribute('aria-expanded', String(!expanded));
+      filters.classList.toggle('is-open', !expanded);
+    });
 
     top.forEach(function (t) {
       var b = el('button', 'rk-tech', t); b.type = 'button'; b.appendChild(el('i', '', String(counts[t])));
@@ -61,8 +136,13 @@
 
     function apply() {
       var words = state.q.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+      var available = {};
       data.forEach(function (d) {
-        var ok = (!state.tech || d.tags.indexOf(state.tech) >= 0) && (!state.live || !!d.live) && words.every(function (w) { return d.text.indexOf(w) >= 0; });
+        var matches = (!state.live || !!d.live) && words.every(function (w) { return d.text.indexOf(w) >= 0; });
+        if (matches && d.li.classList.contains('active')) {
+          d.tags.forEach(function (tag) { available[tag] = (available[tag] || 0) + 1; });
+        }
+        var ok = matches && (!state.tech || d.tags.includes(state.tech));
         d.li.classList.toggle('rk-miss', !ok);
         if (ok && d.li.classList.contains('active')) shown++;
       });
@@ -73,11 +153,21 @@
         else if (li.classList.contains('active') && !li.classList.contains('rk-miss')) any = true;
       });
       if (head) head.hidden = !any;
-      var filtered = !!(state.q || state.tech || state.live);
-      count.textContent = shown + (shown === 1 ? ' project' : ' projects') + (filtered ? (shown === 1 ? ' matches' : ' match') : '');
+      var selected = categories.querySelector('.active');
+      var category = selected && selected !== categoryButtons[0] ? selected.textContent.trim() : '';
+      var activeFilters = [category, state.tech].filter(Boolean);
+      var filtered = !!(state.q || activeFilters.length || state.live);
+      categoryButtons.forEach(function (button) { button.setAttribute('aria-pressed', String(button === selected)); });
+      filterToggle.querySelector('span').textContent = activeFilters.length ? 'Filters (' + activeFilters.length + ')' : 'Filters';
+      count.textContent = shown + (filtered ? ' of ' + data.length : '') + ' projects';
       clear.hidden = !filtered; empty.hidden = shown > 0;
       liveBtn.setAttribute('aria-pressed', String(state.live));
-      [].forEach.call(techs.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tech') === state.tech)); });
+      [].forEach.call(techs.children, function (b) {
+        var tag = b.dataset.tech;
+        b.setAttribute('aria-pressed', String(tag === state.tech));
+        b.querySelector('i').textContent = available[tag] || 0;
+        b.disabled = !available[tag] && tag !== state.tech;
+      });
     }
     function setView(v, remember) {
       list.classList.toggle('rk-grid', v === 'grid'); section.classList.toggle('rk-grid-on', v === 'grid');
@@ -86,9 +176,16 @@
     }
     input.addEventListener('input', function () { state.q = input.value.trim(); apply(); });
     liveBtn.addEventListener('click', function () { state.live = !state.live; apply(); });
-    clear.addEventListener('click', function () { state = { q: '', tech: '', live: false }; input.value = ''; apply(); input.focus(); });
+    clear.addEventListener('click', function () {
+      state = { q: '', tech: '', live: false };
+      input.value = '';
+      categoryButtons[0].click();
+      input.focus({ preventScroll: true });
+    });
     [].forEach.call(bar.querySelectorAll('[data-view]'), function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view'), true); }); });
-    section.addEventListener('click', function (e) { if (e.target.closest('[data-filter-btn], [data-select-item]')) setTimeout(apply, 0); });
+    section.addEventListener('click', function (e) {
+      if (e.target.closest('[data-filter-btn], [data-select-item]')) apply();
+    });
     setView(view); apply();
 
     /* ---------- live preview ---------- */
@@ -100,8 +197,8 @@
         '<div class="rk-pv-id"><h3 id="rk-pv-title"></h3><span class="rk-pv-url"></span></div>' +
         '<div class="rk-view" role="group" aria-label="Preview size"><button type="button" data-mode="desktop">Desktop</button><button type="button" data-mode="phone">Phone</button></div>' +
         '<div class="rk-pv-acts"><button type="button" data-step="-1" aria-label="Previous live project">←</button><button type="button" data-step="1" aria-label="Next live project">→</button>' +
-        '<a class="rk-pv-open" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>' +
-        '<button type="button" class="rk-pv-x" aria-label="Close preview">' + (icon('close', 20) || '×') + '</button></div></div>' +
+        '<a class="rk-pv-open" target="_blank" rel="noopener noreferrer">Open in new tab <ion-icon name="open"></ion-icon></a>' +
+        '<button type="button" class="rk-pv-x" aria-label="Close preview"><ion-icon name="close"></ion-icon></button></div></div>' +
         '<div class="rk-pv-stage"><div class="rk-pv-shell"></div><p class="rk-pv-note" role="status"></p></div></div>';
       document.body.appendChild(dlg);
       stage = dlg.querySelector('.rk-pv-stage'); shell = dlg.querySelector('.rk-pv-shell'); note = dlg.querySelector('.rk-pv-note');
@@ -140,7 +237,7 @@
       mine.addEventListener('load', function () {
         if (frame !== mine) return;
         clearTimeout(slow); shell.classList.remove('is-loading');
-        note.textContent = 'Running live. Microphone and other device features only work in a new tab.';
+        note.textContent = 'Open in a new tab for device access or if the preview is blocked.';
       });
       slow = setTimeout(function () { note.textContent = 'Still loading. Free hosting can take a minute to wake up, or open it in a new tab.'; }, 7000);
       mine.src = d.live; shell.appendChild(mine); fit();

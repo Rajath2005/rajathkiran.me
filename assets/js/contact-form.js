@@ -11,22 +11,33 @@
     status.setAttribute('data-kind', kind);
   }
 
+  form.addEventListener('input', function () {
+    if (status.textContent) say('', '');
+  });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (btn.disabled) return;
     if (!form.checkValidity()) { form.reportValidity(); return; }
     btn.disabled = true;
+    form.setAttribute('aria-busy', 'true');
     label.textContent = 'Sending';
-    say('', '');
-    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+    const message = new FormData(form);
+    say('', 'Sending your message…');
+    fetch(form.action, { method: 'POST', body: message, headers: { Accept: 'application/json' } })
       .then(function (r) {
         if (!r.ok) throw new Error('bad status ' + r.status);
-        form.reset();
-        say('ok', 'Sent. Thanks, I will reply by email.');
+        // Keep edits made while the request was in flight.
+        const current = new FormData(form);
+        const edited = [...message].some(([key, value]) => current.get(key) !== value);
+        if (!edited) form.reset();
+        say('ok', edited ? 'Sent. Your latest edits are still here.' : 'Sent. Thanks, I will reply by email.');
       })
       .catch(function () {
         say('error', 'That did not go through. Your message is still here. Try again, or email rajathajeru@gmail.com.');
       })
       .then(function () {
+        form.removeAttribute('aria-busy');
         btn.disabled = false;
         label.textContent = 'Send message';
       });
