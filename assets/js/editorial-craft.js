@@ -677,12 +677,12 @@ function upgradeProjectFallbackToCaseStudy() {
     String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   // Only projects that open the editorial sheet (embeddable demos use the iframe).
-  const sheetLinks = () =>
-    [...document.querySelectorAll('section.projects .project-item.active:not(.rk-miss) > a[data-project-url]')].filter(
-      (a) => a.getAttribute('data-embeddable') !== 'true'
-    );
-
   let currentLink = null;
+  const sheetLinks = () =>
+    [...document.querySelectorAll('section.projects .project-item > a[data-project-url]')].filter(
+      // The desk printer can open a study outside the current search results.
+      (a) => a === currentLink || (a.parentElement.matches('.active:not(.rk-miss)') && a.dataset.embeddable !== 'true')
+    );
 
   function pickData(title, category, desc, tags) {
     const lower = `${title} ${category}`.toLowerCase();
@@ -692,6 +692,58 @@ function upgradeProjectFallbackToCaseStudy() {
     if (!/cloudlab|intelligence center/.test(lower) && ['cloud', 'gke', 'spanner', 'pub/sub'].some((k) => lower.includes(k))) return CASE_STUDY_DATA.cloud;
     // No hand-written case study: show only what the card itself says. No invented problem statement.
     return { eyebrow: category, problem: '', architecture: desc, stack: tags };
+  }
+
+  const nameOf = (a) => a.querySelector('.project-title')?.textContent.trim() || '';
+
+  // Build the index only on demand, using the same filtered order as page turns.
+  function openIndex() {
+    const links = sheetLinks();
+    const index = document.createElement('dialog');
+    index.className = 'cs-index';
+    index.setAttribute('aria-labelledby', 'cs-index-title');
+    index.innerHTML = `
+      <header>
+        <h2 id="cs-index-title">Project index</h2>
+        <button type="button" aria-label="Close project index">×</button>
+      </header>
+      <ol>${links.map((link, i) => {
+        const image = link.querySelector('.project-secondary-image') || link.querySelector('.project-img-wrapper img');
+        const category = link.querySelector('.project-category')?.textContent.trim();
+        return `<li><button type="button" data-index-row="${i}" ${link === currentLink ? 'aria-current="page" autofocus' : ''}>
+          <span aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+          ${image ? `<img loading="lazy" src="${esc(image.src)}" alt="">` : '<span></span>'}
+          <span>${esc(nameOf(link))}<small>${esc(category)}</small></span>
+        </button></li>`;
+      }).join('')}</ol>`;
+    document.body.append(index);
+    index.addEventListener('close', () => index.remove(), { once:true });
+    index.addEventListener('keydown', event => {
+      event.stopPropagation();
+      const row = event.target.closest('li');
+      if (!row || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const target = {
+        ArrowUp: row.previousElementSibling, ArrowDown: row.nextElementSibling,
+        Home: row.parentElement.firstElementChild, End: row.parentElement.lastElementChild
+      }[event.key];
+      target?.firstElementChild.focus();
+    });
+    index.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) {
+        const rect = index.getBoundingClientRect();
+        if (event.clientX >= rect.left && event.clientX <= rect.right &&
+            event.clientY >= rect.top && event.clientY <= rect.bottom) return;
+      }
+      index.close();
+      if (button?.hasAttribute('data-index-row')) {
+        const target = links[Number(button.dataset.indexRow)];
+        if (target !== currentLink) turnTo(target, links);
+      }
+    });
+    index.showModal();
+    index.querySelector('[aria-current]')?.scrollIntoView({block:'center', behavior:'instant'});
   }
 
   function renderSheet(link) {
@@ -713,7 +765,7 @@ function upgradeProjectFallbackToCaseStudy() {
     const idx = list.indexOf(link);
     const prev = idx > 0 ? list[idx - 1] : null;
     const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
-    const nameOf = (a) => a.closest('.project-item').querySelector('.project-title')?.textContent?.trim() || '';
+
 
     fallbackBox.className = 'craft-case-study-sheet';
     fallbackBox.style.setProperty('--cs-tint', getComputedStyle(li).backgroundColor);
@@ -756,7 +808,9 @@ function upgradeProjectFallbackToCaseStudy() {
         <button type="button" class="cs-nav-btn" data-cs-step="-1" aria-label="Previous project${prev ? ': ' + esc(nameOf(prev)) : ''}" ${prev ? '' : 'disabled'}>
           <span aria-hidden="true">←</span><span class="cs-nav-name">${esc(prev ? nameOf(prev) : '')}</span>
         </button>
-        <span class="cs-nav-count">${idx + 1} / ${list.length}</span>
+        <button type="button" class="cs-nav-count" aria-haspopup="dialog" aria-label="Index of projects, page ${idx + 1} of ${list.length}">
+          <span>Index</span> ${idx + 1}/${list.length}
+        </button>
         <button type="button" class="cs-nav-btn" data-cs-step="1" aria-label="Next project${next ? ': ' + esc(nameOf(next)) : ''}" ${next ? '' : 'disabled'}>
           <span class="cs-nav-name">${esc(next ? nameOf(next) : '')}</span><span aria-hidden="true">→</span>
         </button>
@@ -773,8 +827,12 @@ function upgradeProjectFallbackToCaseStudy() {
   function step(delta) {
     if (fallbackBox.style.display === 'none') return;
     const list = sheetLinks();
-    const target = list[list.indexOf(currentLink) + delta];
-    if (!target) return;
+    turnTo(list[list.indexOf(currentLink) + delta], list);
+  }
+
+  function turnTo(target, list) {
+    if (!target || target === currentLink) return;
+    const delta = Math.sign(list.indexOf(target) - list.indexOf(currentLink));
     sheetTurn?.cancel();
     renderSheet(target);
     fallbackBox.scrollTop = 0;
@@ -787,6 +845,7 @@ function upgradeProjectFallbackToCaseStudy() {
   }
 
   fallbackBox.addEventListener('click', (e) => {
+    if (e.target.closest('.cs-nav-count')) return openIndex();
     const btn = e.target.closest('[data-cs-step]');
     if (btn && !btn.disabled) step(Number(btn.getAttribute('data-cs-step')));
   });
