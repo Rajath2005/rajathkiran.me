@@ -1760,27 +1760,51 @@ if (document.readyState === 'loading') {
 } else {
   initEditorialCraft();
 }
-// Defer the optional WebGL miniature until the HTML desk is usable.
+// Share a single eligibility check for the desk and its decorative backdrop.
+// Keep the illustrated desk on touch devices and constrained connections.
 function enableMiniatures() {
   const media = matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
   const computer = document.querySelector('.desk-terminal');
-  if (!computer || navigator.connection?.saveData) return;
+  if (!computer || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2) return;
+  const canRender = () => media.matches && !document.hidden && !navigator.connection?.saveData &&
+    !['slow-2g', '2g'].includes(navigator.connection?.effectiveType);
   let inView = false;
+  let pending = false;
+  let backdropStarted = false;
   const start = async () => {
-    if (!inView || !media.matches || computer.classList.contains('modeled')) return;
     try {
+      if (!inView || !canRender()) return;
       const { mount } = await import('./miniatures.js');
-      if (inView && media.matches && !computer.classList.contains('modeled')) mount(computer, media);
+      if (!inView || !canRender()) return;
+      mount(computer, media);
+      // Only load the background if WebGL succeeded, with headroom for
+      // a second context. Keep the interactive models on mid-tier devices.
+      if (!backdropStarted && computer.classList.contains('modeled') &&
+          !(navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4)) {
+        const { startBackdrop } = await import('./three-background.js');
+        if (canRender()) {
+          startBackdrop(media);
+          backdropStarted = true;
+        }
+      }
     } catch (err) {
-      console.warn('Using illustrated desk', err);
+      console.warn('Optional desk rendering unavailable', err);
+    } finally {
+      pending = false;
     }
   };
-  media.addEventListener('change', () => { if (media.matches) start(); });
+  function schedule() {
+    if (pending || !inView || !canRender() || computer.classList.contains('modeled')) return;
+    pending = true;
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1200 });
+    else setTimeout(start, 500);
+  }
+  media.addEventListener('change', schedule);
+  document.addEventListener('visibilitychange', schedule);
+  navigator.connection?.addEventListener?.('change', schedule);
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    if (!inView || !media.matches || computer.classList.contains('modeled')) return;
-    if ('requestIdleCallback' in window) requestIdleCallback(start,{timeout:1200});
-    else setTimeout(start,500);
+    schedule();
   }).observe(computer);
 }
 window.addEventListener('load', enableMiniatures, { once:true });

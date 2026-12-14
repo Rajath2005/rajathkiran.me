@@ -65,6 +65,7 @@
 <link rel="stylesheet" href="./assets/css/projects.css">
 <link rel="stylesheet" href="./assets/css/sections.css">
   <link rel="stylesheet" href="./assets/css/materials.css">
+  <link rel="stylesheet" href="./assets/css/printer.css">
   <!-- Preload Critical Image (LCP) -->
   <link rel="preload" as="image" href="./assets/images/raj.webp">
 
@@ -2429,14 +2430,6 @@
     - custom js link
   -->
   <script src="./assets/js/script.js?v=1.1" type="module"></script>
-  <script type="module">
-    // The 3D backdrop is decoration: load it after the page is usable, and not at all for reduced motion.
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const go = () => import('./assets/js/three-background.js').catch(() => {});
-      const later = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500));
-      if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
-    }
-  </script>
   <script src="./assets/js/animations.js?v=1.1" type="module"></script>
   <script src="./assets/js/os-intelligence.js" type="module"></script>
   <script src="./assets/js/editorial-craft.js?v=2.0" type="module"></script>
@@ -2451,6 +2444,7 @@
   <script src="./assets/js/sound.js" defer></script>
   <script src="./assets/js/skillpile.js" defer></script>
   <script src="./assets/js/desk.js" defer></script>
+  <script type="module" src="./assets/js/printer.js"></script>
   <script src="./assets/js/terminal.js" defer></script>
   <script src="./assets/js/sky.js" defer></script>
   <script src="./assets/js/tools.js" defer></script>

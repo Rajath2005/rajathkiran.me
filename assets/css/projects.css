@@ -214,14 +214,43 @@ body:has(.project-modal-container.active) :is(#back-to-top, #ai-chat-btn, #theme
 @media (max-width: 640px) {
   .rk-pv-acts .rk-pv-open { padding-inline: 8px; text-align: center; }
   .cs-sheet-title { font-size: 22px; }
-  .cs-sheet-header { padding-right: 0; }
+  .cs-sheet-header { padding-right: 0; flex-direction: column; align-items: flex-start; }
   .cs-sheet-header > div:first-child { padding-right: 42px; }
   .cs-sheet-links { gap: 8px; }
   .cs-sheet-links a { font-size: 13px !important; padding: 10px 14px !important; }
-  .cs-nav-btn { min-width: 48px; justify-content: center; }
+  .project-modal-container { align-items: flex-end; }
+  .project-modal-container .project-modal {
+    width: 100%;
+    height: min(95dvh, 100dvh - env(safe-area-inset-top));
+    border-radius: 24px 24px 0 0 !important;
+    border-bottom: none !important;
+  }
+  .project-modal .modal-close-btn { width: 44px !important; height: 44px !important; }
+  .cs-sheet-links :is(a, button) { min-height: 44px; }
+  .cs-nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    padding: 10px var(--sheet-padding) calc(12px + env(safe-area-inset-bottom));
+  }
+  .cs-nav .cs-nav-btn { max-width: none; min-height: 46px; justify-content: center; padding: 6px; }
+  .cs-nav-btn .cs-nav-name { display: none; }
+  .cs-nav-btn[data-cs-step="-1"]::after { content: "Prev"; }
+  .cs-nav-btn[data-cs-step="1"]::before { content: "Next"; }
   .craft-case-study-sheet .rk-facts { gap: 8px; }
   .craft-case-study-sheet .rk-fact { flex-basis: 42%; }
   .craft-case-study-sheet .rk-fact b { font-size: clamp(18px, 5vw, 23px); }
+}
+
+@media (max-width: 900px) {
+  .craft-case-study-sheet :is(.cs-sheet-header, .cs-sheet-banner-wrap, .cs-sheet-grid, .cs-sheet-actions, .rk-facts, .cs-nav-count) {
+    touch-action: pan-y pinch-zoom;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .craft-case-study-sheet { transition: translate .22s cubic-bezier(.2,.9,.25,1); }
+  .craft-case-study-sheet.is-pulling { transition: none; }
 }
 
 /* Shramik-Nyay • chapter controls on a sheet of squared paper */

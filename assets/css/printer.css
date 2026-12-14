@@ -1,0 +1,129 @@
+/* Fold the lid and right wall around the printer front. All dimensions
+   scale with the machine, from the desk shortcut to the enlarged reader. */
+.press {
+  display:block; width:100%; aspect-ratio:3.3; position:relative;
+  transform-style:preserve-3d; transform:perspective(900px) rotateX(-15deg) rotateY(-9deg);
+  --outline:#292340;
+}
+.press-front,.press-lid,.press-side {
+  display:block; position:absolute; inset:0;
+  border:2px solid var(--outline); border-radius:9% / 24%;
+  background:linear-gradient(#dfd7ff,#b1a3ef);
+}
+.press-lid {
+  transform-origin:top; transform:rotateX(-90deg);
+  background:linear-gradient(110deg,#f4eeff,#ccc1ff);
+}
+.press-side {
+  left:auto; width:30.3%; transform-origin:right; transform:rotateY(-90deg);
+  background:#8573c2; border-radius:16%;
+}
+.press-lid i {
+  position:absolute; inset:18% 13%; border-radius:10px;
+  border:2px solid #8378ae; background:#eae4ff;
+}
+.press-front { box-shadow:inset 0 4px #ffffff90,inset 0 -5px #513c9c33; }
+.press-lamp,.press-slot,.press-grille { position:absolute; display:block; }
+.press-lamp {
+  left:10%; top:21%; width:6%; aspect-ratio:1; border-radius:50%;
+  background:#89f1c8; box-shadow:0 0 0 1.5px #25243f,0 0 7px #89f1c8;
+}
+.press-grille {
+  right:10%; width:24%; height:18%; top:22%;
+  background:repeating-linear-gradient(90deg,#524681 0 8%,transparent 8% 18%);
+}
+.press-slot { inset:57% 7% 18%; background:#242039; border-radius:8px; box-shadow:0 2px #f0eaff; }
+.print-project {
+  position:absolute; width:110px; height:90px; right:-9%; bottom:0;
+  color:#241f39; z-index:3; padding:0 9px 20px;
+  filter:drop-shadow(2px 4px 1px #1a104438);
+}
+.print-project .press { transform:perspective(430px) rotateX(-22deg) rotateY(-16deg) rotateZ(4deg); }
+.press-tag {
+  position:absolute; top:49%; left:50%; translate:-50% 0; rotate:2deg;
+  white-space:nowrap; font:700 17px/1.25 Caveat,cursive;
+  border:1.5px solid #292340; background:#fffbef; padding:3px 6px;
+  border-radius:2px; box-shadow:0 2px #292340;
+}
+.press-preview { visibility:hidden; }
+.desk-tools:has(.print-project:is(:hover,:focus-visible)) .press-preview { visibility:visible; }
+.desk-tools:has(.print-project:is(:hover,:focus-visible)) .desk-face { opacity:0; }
+@media (min-width:1100px) {
+  .about:has(.print-project) .craft-hint-note { top:36px; }
+  .about:not(:has(.craft-hint-note)) .print-project { right:-24%; }
+}
+@media (min-width:1100px) and (max-width:1249px) {
+  .about:has(.craft-hint-note) .print-project { bottom:-54px; right:-15%; }
+}
+@media (min-width:941px) and (max-width:1099px) {
+  .print-project { bottom:44px; right:-14%; }
+}
+@media (max-width:940px) {
+  .desk-tools:has(.print-project) {
+    display:grid; grid-template-columns:minmax(0,180px) minmax(110px,154px);
+    gap:0 3%; margin-block:16px 22px; align-items:center;
+  }
+  .desk-tools:has(.print-project) .desk-terminal { grid-row:1/3; width:100%; }
+  .print-project { position:relative; bottom:auto; right:auto; grid-column:2; grid-row:1; margin:auto; height:82px; }
+  .desk-tools:has(.print-project) .rk-drawer-pill {
+    margin:auto; padding:7px 9px; font-size:16px; max-width:100%; rotate:-3deg;
+  }
+}
+
+html:has(.print-shop[open]) { overflow:hidden; }
+.print-shop {
+  margin:auto; width:min(480px,95vw); max-width:none; max-height:94dvh;
+  padding:18px clamp(12px,4vw,24px) 22px; border:2px solid var(--border-strong);
+  border-radius:22px; color:var(--ink-primary); box-shadow:var(--shadow-offset);
+  background-color:var(--surface-card);
+  background-image:radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size:18px 18px;
+  overscroll-behavior:contain;
+}
+.print-shop::backdrop { background:#17142ba8; }
+.print-shop header,.press-picker,.press-actions { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.print-shop h3 { font:700 32px/1 Caveat,cursive; color:inherit; }
+.print-shop header button,.press-actions button,.press-picker button {
+  color:inherit; padding:0 14px; min-height:44px; border:1.5px solid var(--border-strong);
+  border-radius:24px; font-size:14px; font-weight:700; background:var(--surface-card);
+}
+.print-shop header button { padding:0; width:44px; text-align:center; font-size:24px; }
+.print-shop :focus-visible,.print-project:focus-visible { outline:3px solid var(--accent-text); outline-offset:3px; }
+.press-picker { border-block:1px dashed var(--border-subtle); margin-top:14px; padding:8px 0; }
+.press-picker button { flex:auto; background:transparent; padding:0 5px; border-color:transparent; text-align:center; }
+.press-picker button[aria-pressed=true] { color:var(--accent-pill-text); background:var(--accent-pill-bg); border-color:var(--border-strong); }
+.press-bed { width:min(94%,320px); margin:48px auto 0; position:relative; }
+.press-bed .press { transform:perspective(1000px) rotateX(-17deg); }
+.press-bed .press-lid { top:3px; border-radius:16px; }
+.press-bed .press-side { display:none; }
+.press-bed .press-front { box-shadow:inset 0 5px #ffffff90,inset 0 -10px #513c9c33,0 9px 12px #170f3230; }
+.press-bed .press-front::before {
+  content:'RK  /  03'; position:absolute; top:21%; left:20%;
+  font:700 14px/1.2 'JetBrains Mono',monospace; color:#433574;
+}
+.press-output {
+  position:relative; margin-top:-9.5%; padding:0 11% 15px;
+  clip-path:inset(0 -40px -50px); perspective:650px;
+}
+.press-print {
+  width:100%; background:linear-gradient(#bcb6b4,#fffdf6 9%,#fffdf6 94%,#eee9df);
+  padding:18px 10px 12px; color:#251f3c; text-align:center; border:1px solid #262437;
+  transform-origin:top; transform:translateY(var(--pull,0)) rotateX(-3deg);
+  box-shadow:0 2px #332a4a, 3px 9px 12px #2118352b; touch-action:none; user-select:none; cursor:grab;
+}
+.press-print.pulling { cursor:grabbing; }
+.press-print img { display:block; width:100%; aspect-ratio:1.55; object-fit:contain; background:#f5f3ed; pointer-events:none; }
+.press-caption { display:block; padding-top:10px; font:700 22px/1.1 Caveat,cursive; }
+.press-message { color:var(--ink-secondary); font-size:13px; text-align:center; margin:10px 0 16px; }
+.press-actions { justify-content:center; gap:10px; }
+.press-actions button { box-shadow:0 2px var(--border-strong); }
+.press-actions [data-open-study] { background:#5541c5; color:white; }
+@media (max-width:430px) {
+  .press-picker button { padding:0 3px; font-size:12px; }
+  .press-actions button { padding:0 10px; font-size:13px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .press-tag,.press-print:not(.pulling) { transition:transform .23s ease-out; }
+  .print-project:is(:hover,:focus-visible) .press-tag { transform:translateY(4px); }
+  .press-actions button:active { transform:translateY(2px); box-shadow:none; }
+}

@@ -29,13 +29,49 @@
   100% { opacity:0; transform:translate(4px,-19px); }
 }
 
+/* Keep the drawn ink edge and add a short contact shadow plus soft falloff
+   away from the desk lamp. Restrict the elevation to loose sheets. */
+@media screen and (forced-colors:none) {
+  body {
+    --paper-edge:#18181b;
+    --paper-contact:#25183421;
+    --paper-shade:#34245214;
+    --paper-rim:#fffb;
+    --print-edge:#fffaf0;
+    --desk-pool:#f7d78e38;
+    --desk-contact:#2b154d30;
+  }
+  body[data-theme="dark"] {
+    --paper-edge:#000;
+    --paper-contact:#0007;
+    --paper-shade:#0005;
+    --paper-rim:#ffe9c817;
+    --print-edge:#dcd4c5;
+    --desk-pool:#ffbe702b;
+    --desk-contact:#0009;
+  }
+  :is(.craft-proof-card,.service-item,.cv-sheet,.certificate-item,.memory-note,
+      .blog-post-item > a,.stylized-map-card,.project-item > a[data-project-url]) {
+    --shadow-offset:0 4px var(--paper-edge), 1px 6px 4px -2px var(--paper-contact),
+      4px 11px 17px -6px var(--paper-shade), inset 1px 1px var(--paper-rim);
+  }
+  .desk-terminal {
+    background-image:
+      radial-gradient(ellipse 42% 6% at 53% 89%,var(--desk-contact),transparent),
+      radial-gradient(ellipse 65% 58% at 40% 53%,var(--desk-pool),transparent);
+  }
+}
+
 /* Masking tape has a torn edge on the short ends. The tape stays on the
    stationery while the photographs pivot beneath it. */
-.craft-hint-tape, .desk-tools .rk-drawer-pill::before,
+.craft-hint-tape, .desk-tools .rk-drawer-pill::before, .cs-tape, .cv-tape, .tl-tape,
+.service-item::after, .blog-post-item > a::after, .sk-slip::before,
 section.projects .project-item.active > a[data-project-url]::before {
   clip-path:polygon(0 0,100% 0,98% 19%,100% 34%,98% 48%,100% 64%,98% 77%,100% 100%,0 100%,2% 81%,0 67%,2% 50%,0 33%,2% 14%);
   background-image:repeating-linear-gradient(98deg,#8d74490a 0 1px,transparent 1px 3px),
+    linear-gradient(112deg, transparent 30%, #fff3 45%, transparent 54%),
     linear-gradient(to bottom,#fff4,transparent 45%,#b99f6c30 50%,transparent 55%);
+  box-shadow:inset 0 1px #fff5, inset 0 -1px #614c342b;
 }
 .craft-hint-note {
   --fold:18px;
@@ -68,7 +104,7 @@ section.projects .project-item a[data-project-url] :is(.project-img-wrapper img,
 }
 section.projects .project-item a[data-project-url] :is(.project-img-wrapper,.project-secondary-image) {
   transform-origin:50% 6%;
-  box-shadow:0 0 0 3px #fffaf0,0 0 0 4px #201e32,1px 6px 0 1px #22164330,1px 10px 13px #20133721;
+  box-shadow:0 0 0 3px var(--print-edge,#fffaf0),0 0 0 4px #201e32,1px 6px 0 1px #22164330,1px 10px 13px #20133721;
 }
 section.projects .project-img-wrapper::after {
   content:""; pointer-events:none; position:absolute; inset:0;
@@ -97,7 +133,7 @@ section.projects .project-img-wrapper::after {
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   section.projects .project-item a[data-project-url]:hover :is(.project-img-wrapper,.project-secondary-image) {
     transform:perspective(920px) rotateX(var(--paper-x,4deg)) rotateY(var(--paper-y,0deg)) !important;
-    box-shadow:0 0 0 3px #fffaf0,0 0 0 4px #201e32,2px 7px 0 1px #22164326,3px 17px 16px #20133738;
+    box-shadow:0 0 0 3px var(--print-edge,#fffaf0),0 0 0 4px #201e32,2px 7px 0 1px #22164326,3px 17px 16px #20133738;
   }
   section.projects .project-item a[data-project-url]:hover .project-img-wrapper::after {
     translate:var(--gleam,12%) 0; opacity:1;

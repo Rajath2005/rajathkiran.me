@@ -7,12 +7,68 @@
   var LIVE = /^https:\/\/([a-z0-9-]+\.)*(netlify\.app|vercel\.app|onrender\.com|rajathkiran\.me)(\/|$)/i;
   var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
+  // Keep scrolling, pinch zoom and edge navigation native. Only the notebook
+  // paper can turn a page; interactive diagrams and media own their gestures.
+  function enableSheetSwipe(sheet) {
+    const narrow = matchMedia('(max-width: 900px)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let drag;
+
+    function reset() {
+      if (!drag) return;
+      drag = null;
+      sheet.classList.remove('is-pulling');
+      sheet.style.removeProperty('translate');
+    }
+
+    sheet.addEventListener('touchstart', event => {
+      reset();
+      if (!narrow.matches || event.touches.length !== 1 || window.visualViewport?.scale > 1) return;
+      const target = event.target;
+      if (target.closest('button, a, input, textarea, select, summary, [role="button"], [contenteditable]')) return;
+      if (target !== sheet && !target.closest('.cs-sheet-header, .cs-sheet-banner-wrap, .cs-sheet-grid, .cs-sheet-actions, .rk-facts, .cs-nav-count')) return;
+      const touch = event.touches[0];
+      if (touch.clientX < 32 || touch.clientX > innerWidth - 32) return;
+      drag = { x: touch.clientX, y: touch.clientY, top: sheet.scrollTop, start: event.timeStamp };
+    }, { passive: true });
+
+    sheet.addEventListener('touchmove', event => {
+      // Chromium can flush a queued move from the previous gesture.
+      if (!drag || event.timeStamp < drag.start) return;
+      if (event.touches.length !== 1 || sheet.scrollTop !== drag.top) return reset();
+      const dx = event.touches[0].clientX - drag.x;
+      const dy = event.touches[0].clientY - drag.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+      if (Math.abs(dx) < 2 * Math.abs(dy)) return reset();
+      drag.button = sheet.querySelector(dx < 0 ? '[data-cs-step="1"]' : '[data-cs-step="-1"]');
+      if (!reduced.matches) {
+        const limit = drag.button?.disabled ? 5 : 20;
+        sheet.classList.add('is-pulling');
+        sheet.style.translate = (limit * Math.tanh(dx / 100)) + 'px 0';
+      }
+    }, { passive: true });
+
+    sheet.addEventListener('touchend', event => {
+      if (!drag) return;
+      const { button, x, y, top } = drag;
+      reset();
+      if (!button || button.disabled || !button.isConnected || sheet.scrollTop !== top) return;
+      const dx = event.changedTouches[0].clientX - x;
+      const dy = event.changedTouches[0].clientY - y;
+      if (Math.abs(dx) < 2 * Math.abs(dy) || Math.abs(dx) < Math.min(100, sheet.clientWidth * .2)) return;
+      if (dx * Number(button.dataset.csStep) < 0 && window.getSelection().isCollapsed) button.click();
+    }, { passive: true });
+    sheet.addEventListener('touchcancel', reset);
+    window.addEventListener('rk:sheet', reset);
+  }
+
   // The sheet opens from cards, the command palette, and shared URLs.
   // Follow the modal state so all three routes keep the same keyboard behaviour.
   function manageSheetFocus() {
     var modal = document.querySelector('[data-project-modal-container]');
     var closeButton = modal.querySelector('[data-project-modal-close]');
     var sheet = modal.querySelector('[data-demo-fallback]');
+    enableSheetSwipe(sheet);
     var label = modal.getAttribute('aria-label');
     var previousFocus, returnLink, open = false;
     new MutationObserver(function () {

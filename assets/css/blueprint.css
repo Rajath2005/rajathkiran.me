@@ -1,0 +1,69 @@
+/* Draw the same branched path horizontally or down the narrow sheet. */
+.rk-diagram.blueprint {
+  container-type: inline-size;
+  color: var(--ink-primary);
+  background-color: var(--tint-2);
+  background-image: radial-gradient(var(--border-subtle) .8px, transparent 1px);
+  background-size: 16px 16px;
+  padding: clamp(12px, 2vw, 20px);
+}
+.blueprint figcaption strong { font-size: 18px; }
+.blueprint figcaption span { line-height: 1.55; }
+.bp-map {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr) 4%) minmax(0, 1fr);
+  margin: 18px 0;
+  align-items: center;
+}
+.bp-stage { display: grid; gap: 12px; min-width: 0; }
+.bp-node {
+  padding: 9px 3px;
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  text-align: center;
+  font-size: 13px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 2px var(--border-strong);
+  overflow-wrap: anywhere;
+}
+.bp-node small { font: 600 11px 'JetBrains Mono', monospace; color: var(--accent-text); }
+.bp-node span { font-size: 12px; }
+.blueprint button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (hover: hover) {
+  .blueprint button:hover { border-color: var(--accent-text); box-shadow: 0 2px var(--accent-text); }
+}
+.bp-node[aria-pressed="true"] { background: #5240ba; color: white; }
+.bp-node[aria-pressed="true"] small { color: #fff2b5; }
+.blueprint .bp-traces { height: 100%; }
+.bp-traces path { stroke: var(--accent-text); fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.bp-paper { border-top: 1px dashed var(--border-strong); padding-top: 12px; }
+.bp-controls { display: flex; align-items: center; gap: 8px; }
+.bp-controls b { margin-right: auto; font-size: 15px; color: var(--accent-text); }
+.bp-controls button {
+  text-align: center;
+  font-size: 20px;
+  color: inherit;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-card);
+  box-shadow: 0 2px var(--border-strong);
+}
+.bp-paper #bp-note { margin-top: 10px; color: var(--ink-primary); font-size: 15px; line-height: 1.55; }
+@container (max-width: 680px) {
+  .bp-map { grid-template-columns: minmax(0, 1fr); margin: 10px 0; }
+  .bp-stage { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .bp-node { min-height: 44px; padding: 6px; }
+  .bp-node small { display: none; }
+  .bp-stage:has(> :only-child) .bp-node { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 10px; }
+  .blueprint .bp-traces { height: 15px; }
+  .bp-traces path { transform: matrix(0, 1, 1, 0, 0, 0); }
+  .bp-controls b { font-size: 13px; overflow-wrap: anywhere; }
+  .bp-paper #bp-note { font-size: 14px; }
+}
