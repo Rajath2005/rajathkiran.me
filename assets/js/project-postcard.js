@@ -10,7 +10,38 @@ function lines(ctx, text, width) {
   return rows;
 }
 
-function paint(canvas, photo, title, description, code) {
+// Freeze just the diagram, never the page or any visitor input. Inline its
+// computed colours because an SVG used as an image cannot read the page CSS.
+async function labPhoto(lab) {
+  const source = lab.querySelector('.lab-map.compact');
+  const copy = source.cloneNode(true);
+  copy.setAttribute('width', '1056');
+  copy.setAttribute('height', '792');
+  copy.style.background = getComputedStyle(lab).backgroundColor;
+  const parts = source.querySelectorAll('*');
+  copy.querySelectorAll('*').forEach((part, i) => {
+    const style = getComputedStyle(parts[i]);
+    for (const prop of ['fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'stroke-dasharray']) {
+      part.setAttribute(prop, style.getPropertyValue(prop));
+    }
+    if (part.localName === 'text') {
+      part.setAttribute('text-anchor', 'middle');
+      part.style.font = part.classList.contains('lab-state') ? 'bold 14px monospace' : 'bold 16px sans-serif';
+    }
+  });
+  copy.querySelectorAll('.lab-wire circle').forEach(packet => packet.remove());
+  const svg = new XMLSerializer().serializeToString(copy);
+  const photo = new Image();
+  photo.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try {
+    await photo.decode();
+    return photo;
+  } finally {
+    URL.revokeObjectURL(photo.src);
+  }
+}
+
+function paint(canvas, photo, title, description, code, metrics) {
   const ctx = canvas.getContext('2d');
   const ink = '#191831';
   const violet = '#5443be';
@@ -50,7 +81,7 @@ function paint(canvas, photo, title, description, code) {
   box(-104, top - 21, 164, 45, '#efe2bcd9');
   ctx.restore();
 
-  label('ENGINEERING NOTES', 636, 80, '600 22px "JetBrains Mono", monospace', violet);
+  label(metrics ? 'CLOUD LAB  /  SIMULATION' : 'ENGINEERING NOTES', 636, 80, '600 22px "JetBrains Mono", monospace', violet);
   let size = 52;
   let heading;
   do {
@@ -64,11 +95,24 @@ function paint(canvas, photo, title, description, code) {
     y += size + 12;
   }
   y += 5;
-  ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
+  let bodySize = 24;
+  let body;
+  do {
+    ctx.font = '500 ' + bodySize + 'px "Plus Jakarta Sans", sans-serif';
+    body = lines(ctx, description, 508);
+    if (!metrics || y + (body.length - 1) * (bodySize + 11) < 345) break;
+    bodySize--;
+  } while (bodySize >= 18);
   ctx.fillStyle = '#413c58';
-  for (const line of lines(ctx, description, 508)) {
+  for (const line of body) {
     ctx.fillText(line, 636, y);
-    y += 35;
+    y += bodySize + 11;
+  }
+  if (metrics) {
+    metrics.forEach(([name, value], i) => {
+      label(name, 636 + i * 176, 375, '600 19px "JetBrains Mono", monospace', violet);
+      label(value, 636 + i * 176, 416, '800 32px "Plus Jakarta Sans", sans-serif');
+    });
   }
   box(636, 441, 509, 2, '#d6d0e5');
   label('Scan to open', 636, 543, '700 42px Caveat, cursive', violet);
@@ -127,19 +171,27 @@ export async function openPostcard({ title, link }, url) {
   document.body.append(dialog);
   dialog.showModal();
   try {
-    const photo = new Image();
-    photo.src = link.querySelector('.project-img-wrapper img').src;
-    const description = link.querySelector('.project-desc').textContent;
-    await Promise.all([photo.decode(), ...['800 52px "Plus Jakarta Sans"', '500 24px "Plus Jakarta Sans"',
+    const lab = link.parentElement.dataset.cloudLab &&
+      document.querySelector('.project-modal-container.active .cloud-lab:has(.lab-experiment:not([hidden]))');
+    const snapshot = lab && await labPhoto(lab).catch(() => null);
+    const photo = snapshot || new Image();
+    if (!snapshot) photo.src = link.querySelector('.project-img-wrapper img').src;
+    const description = snapshot ? lab.querySelector('.cloud-note span').textContent : link.querySelector('.project-desc').textContent;
+    const metrics = snapshot && [...lab.querySelectorAll('.lab-meters div')].map(row =>
+      [row.querySelector('dt').textContent, row.querySelector('dd').textContent]);
+    await Promise.all([snapshot || photo.decode(), ...['800 52px "Plus Jakarta Sans"', '500 24px "Plus Jakarta Sans"',
       '700 46px Caveat', '600 22px "JetBrains Mono"'].map(font => document.fonts.load(font).catch(() => {}))]);
     if (!dialog.open) return;
-    paint(canvas, photo, title, description, codes[url]);
+    paint(canvas, photo, title, description, codes[url], metrics);
     const blob = await new Promise(resolve => canvas.toBlob(resolve));
     if (!dialog.open) return;
     save.href = URL.createObjectURL(blob);
     save.download = url.split('/').pop() + '.png';
     save.hidden = canvas.hidden = false;
-    if (status.textContent === 'Preparing postcard…') status.textContent = '1200 × 720 PNG · Scan to open on another device.';
+    if (status.textContent === 'Preparing postcard…') {
+      status.textContent = snapshot ? 'The PNG captures this run. The link and QR code open a fresh lab.' :
+        '1200 × 720 PNG · Scan to open on another device.';
+    }
   } catch {
     status.textContent = 'Postcard unavailable. You can still copy the link.';
   }

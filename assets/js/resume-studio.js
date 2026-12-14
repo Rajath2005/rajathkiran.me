@@ -322,6 +322,7 @@ function buildTimeline() {
 }
 
 const studies = {
+  balance: ['highly-available-web-app', 'Try load balancing'],
   copd: ['copd-detection-severity-classification', 'Explore the breath signal'],
   ayudost: ['ayudost-ai', 'Follow an AyurChat answer'],
   shramik: ['shramik-nyay', 'Trace a wage claim']
@@ -332,7 +333,7 @@ function studyNote(id) {
   if (!study) return '';
   return `<a class="dt-study" href="#projects/${study[0]}" aria-haspopup="dialog">
     <svg aria-hidden="true" viewBox="0 0 32 32"><path pathLength="1" d="${skillSketches[id]}"/></svg>
-    <span><small>Case study</small>${study[1]}</span>
+    <span><small>${id === 'balance' ? 'Cloud lab' : 'Case study'}</small>${study[1]}</span>
     <span aria-hidden="true">→</span>
   </a>`;
 }
@@ -403,6 +404,7 @@ function annotation(item, skill) {
 }
 
 const skillSketches = {
+  balance: 'M9 20H7a5 5 0 0 1 0 -10 9 9 0 0 1 18 1 5 5 0 0 1 0 10h-2M16 15v10m-9 4v-4h18v4m-9 -4v4',
   copd: 'M2 16h4l3 -8 4 18 4 -23 4 19 3 -10 2 4h4',
   shramik: 'M5 4h22v18H15l-7 6v-6H5z M10 12v3m4 -6v9m4 -7v5m4 -4v3',
   ayudost: 'M16 27C-9 10 9 -2 16 9C23 -2 41 10 16 27Z M8 15h5l2 -4 3 8 2 -4h4',
@@ -464,6 +466,7 @@ function buildStudio() {
         </fieldset>
       </div>
       <p class="lens-note" id="lens-note" role="status" aria-live="polite"></p>
+      <div class="lens-lab" hidden>${studyNote('balance')}</div>
       ${buildTimeline()}
       <div class="dt" id="studio-detail" aria-live="polite"></div>
     </section>
@@ -560,6 +563,7 @@ function init() {
       c.classList.toggle('is-off', off);
       c.setAttribute('aria-pressed', String(state.skill === s));
     });
+    root.querySelector('.lens-lab').hidden = state.lens !== 'cloud';
     lensNote.textContent = LENSES.find((l) => l.id === state.lens).note;
   }
 

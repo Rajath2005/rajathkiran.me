@@ -86,7 +86,8 @@
         // A study can be reached directly or by paging through a filtered collection.
         var target = previousFocus;
         if (returnLink && returnLink.getClientRects().length) {
-          target = returnLink;
+          const opener = previousFocus?.closest('.rk-open-lab');
+          target = opener?.parentElement === returnLink.parentElement ? opener : returnLink;
           var rect = returnLink.getBoundingClientRect();
           if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
             returnLink.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -139,10 +140,20 @@
       var url = li.getAttribute('data-live') || (link && link.getAttribute('href')) || '';
       var d = { li: li, title: q('.project-title'), tags: tags, live: LIVE.test(url) ? url : '' };
       d.text = (d.title + ' ' + q('.project-category') + ' ' + q('.project-desc') + ' ' + tags.join(' ')).toLowerCase();
+      if (li.dataset.cloudLab) {
+        d.text += ' interactive cloud labs simulation';
+        var lab = el('button', 'rk-open-lab', 'Run lab');
+        lab.type = 'button';
+        lab.setAttribute('aria-label', 'Run lab for ' + d.title);
+        lab.setAttribute('aria-haspopup', 'dialog');
+        lab.addEventListener('click', function () { link.click(); });
+        li.appendChild(lab);
+      }
       if (d.live) {
         var b = el('button', 'rk-try'); b.type = 'button';
         b.innerHTML = '<span class="rk-dot" aria-hidden="true"></span><span>Preview live</span>';
-        b.setAttribute('aria-label', 'Preview live: ' + d.title);
+        if (li.dataset.cloudLab) b.lastElementChild.textContent = 'Dashboard';
+        b.setAttribute('aria-label', (li.dataset.cloudLab ? 'Dashboard for ' : 'Preview live: ') + d.title);
         b.addEventListener('click', function () { openPreview(d); });
         li.appendChild(b);
       }

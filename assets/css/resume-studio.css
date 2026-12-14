@@ -116,7 +116,14 @@ body[data-theme="dark"] .tr-work { stroke: #f2b84b; }
 .tl-item:nth-child(3n+1) { --tilt: -0.8deg; }
 .tl-item:nth-child(3n+2) { --tilt: 0.7deg; }
 .tl-item.is-drawn { opacity: 1; transform: rotate(var(--tilt, 0deg)); }
-.tl-item.is-drawn.is-dim { opacity: 0.3; }
+/* De-emphasise the paper instead of fading the text or the focus ring. */
+.tl-item.is-dim:not(.is-selected, .is-peek) .tl-hit:not(:hover, :focus-visible) {
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+  border-color: var(--border-subtle);
+  box-shadow: none;
+}
+.tl-item.is-dim .tl-tape { opacity: .35; }
 .tl-hit {
   position: relative; display: block; width: 100%; min-height: 60px; padding: 12px 14px 10px; margin: 0; text-align: left; cursor: pointer;
   font: inherit; color: var(--ink-primary); background: var(--tint-1, #e0e7ff); border: 1.5px solid var(--border-strong); border-radius: 6px;
@@ -261,7 +268,11 @@ body[data-theme="dark"] .tl-when { color: #c9cdf3; }
 }
 .sk-chip:hover { border-color: var(--border-strong); background: var(--accent-pill-bg); color: var(--accent-pill-text); }
 .sk-chip[aria-pressed="true"] { background: var(--accent-purple); border-color: var(--border-strong); color: #fff; box-shadow: 0 2px 0 var(--border-strong); }
-.sk-chip.is-off { opacity: 0.4; }
+.sk-chip.is-off:not(:hover):not([aria-pressed="true"]) {
+  color: var(--ink-secondary);
+  border-style: dashed;
+  background: transparent;
+}
 .sk-chip:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: 2px; }
 .sk-status { margin: 0; min-height: 1.5em; font-size: 14px; color: var(--ink-secondary); }
 

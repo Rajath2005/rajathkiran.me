@@ -31,12 +31,6 @@ const CASE_STUDY_DATA = {
     problem: 'Generic LLMs hallucinate when asked about classical Ayurvedic formulations, dosages, and prakriti-specific contraindications — requiring a grounded, multi-source retrieval architecture with hallucination checks.',
     architecture: 'Architected a 10-step RAG pipeline combining Pinecone vector search, MongoDB keyword search, and a Gemini hallucination-check stage to power AyurChat. Shipped full-stack production app with Node.js/Express REST APIs, PostgreSQL/Supabase, appointment booking, and CI/CD; maintaining an open-source repo with 20+ contributors.',
     stack: ['React.js', 'Node.js & Express', 'Pinecone Vector DB', 'MongoDB', 'Gemini AI (Hallucination Check)', 'Supabase PostgreSQL', 'Docker & CI/CD']
-  },
-  'cloud': {
-    eyebrow: 'Google Cloud infrastructure labs',
-    problem: 'Single-VM deployments suffer from downtime during traffic spikes and lack automated container orchestration or distributed SQL consistency.',
-    architecture: 'Architected multi-VM Compute Engine clusters behind Global HTTP(S) Load Balancers, auto-scaling microservices on GKE, Pub/Sub event buses, and Cloud Spanner SQL.',
-    stack: ['Google Cloud (GCP)', 'Kubernetes (GKE)', 'Docker', 'HTTP(S) LB', 'Cloud Spanner']
   }
 };
 
@@ -689,7 +683,6 @@ function upgradeProjectFallbackToCaseStudy() {
     if (lower.includes('copd detection')) return CASE_STUDY_DATA.copd;
     if (lower.includes('mediq')) return CASE_STUDY_DATA.mediq;
     if (lower.includes('ayudost')) return CASE_STUDY_DATA.ayudost;
-    if (!/cloudlab|intelligence center/.test(lower) && ['cloud', 'gke', 'spanner', 'pub/sub'].some((k) => lower.includes(k))) return CASE_STUDY_DATA.cloud;
     // No hand-written case study: show only what the card itself says. No invented problem statement.
     return { eyebrow: category, problem: '', architecture: desc, stack: tags };
   }
@@ -758,10 +751,12 @@ function upgradeProjectFallbackToCaseStudy() {
     const sourceUrl = li.querySelector('.project-source-link')?.getAttribute('href') || '';
     const stamp = li.querySelector('.craft-hero-proj-badge span:last-child')?.textContent?.trim() || '';
     const tags = [...li.querySelectorAll('.project-tech-tags .tech-tag')].map((t) => t.textContent.trim()).filter(Boolean);
+    const labId = li.dataset.cloudLab;
     const cs = pickData(title, category, desc, tags);
     const stack = cs.stack?.length ? cs.stack : [category];
 
     const list = sheetLinks();
+    const labs = labId ? list.filter(a => a.parentElement.dataset.cloudLab) : [];
     const idx = list.indexOf(link);
     const prev = idx > 0 ? list[idx - 1] : null;
     const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
@@ -772,13 +767,15 @@ function upgradeProjectFallbackToCaseStudy() {
     fallbackBox.innerHTML = `
       <div class="cs-sheet-header">
         <div>
-          <span class="cs-sheet-eyebrow">${esc(cs.eyebrow)}</span>
+          ${labs.length > 1 ? `<select class="cs-lab-select" aria-label="Switch cloud lab" tabindex="0">
+            ${labs.map(a => `<option ${a === link ? 'selected' : ''}>${esc(a.querySelector('.project-category').textContent.trim())}</option>`).join('')}
+          </select>` : `<span class="cs-sheet-eyebrow">${esc(cs.eyebrow)}</span>`}
           <h3 class="cs-sheet-title">${esc(title)}</h3>
         </div>
         <div class="cs-sheet-links">
           ${sourceUrl ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="craft-ghost-pill"><span>Source</span><ion-icon name="open" aria-hidden="true"></ion-icon></a>` : ''}
           <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="craft-cta-pill">
-            <span>${/github\.com/.test(targetUrl) ? 'View on GitHub' : 'Open live project'}</span><ion-icon name="open" aria-hidden="true"></ion-icon>
+            <span>${labId ? 'Cloud dashboard' : /github\.com/.test(targetUrl) ? 'View on GitHub' : 'Open live project'}</span><ion-icon name="open" aria-hidden="true"></ion-icon>
           </a>
         </div>
       </div>
@@ -816,6 +813,18 @@ function upgradeProjectFallbackToCaseStudy() {
         </button>
       </nav>
     `;
+    if (labId) {
+      const select = fallbackBox.querySelector('.cs-lab-select');
+      select?.addEventListener('change', () => {
+        turnTo(labs[select.selectedIndex], list);
+        fallbackBox.querySelector('.cs-lab-select')?.focus({ preventScroll: true });
+      });
+      // The original artwork and description remain usable on a slow or failed import.
+      const banner = fallbackBox.querySelector('.cs-sheet-banner-wrap');
+      import('./cloud-labs.js').then(({ mountLab }) => {
+        if (banner?.isConnected) return mountLab(banner, labId);
+      }).catch(error => console.warn('Cloud simulation unavailable', error));
+    }
     if (title === 'AyuDost AI') library(fallbackBox, modal);
     if (title === 'Shramik-Nyay') claimDemo(fallbackBox, modal);
     if (title === 'SHWASA' || title.startsWith('COPD Detection')) breathLab(fallbackBox, modal);
@@ -852,7 +861,7 @@ function upgradeProjectFallbackToCaseStudy() {
 
   document.addEventListener('keydown', (e) => {
     if (!modal.classList.contains('active') || !fallbackBox.classList.contains('craft-case-study-sheet')) return;
-    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     if (e.key === 'ArrowLeft') step(-1);
     else if (e.key === 'ArrowRight') step(1);
   });
@@ -927,7 +936,7 @@ function upgradeProjectFallbackToCaseStudy() {
       if (closer && modal.classList.contains('active') && currentLink) {
         const banner = fallbackBox.querySelector('.cs-sheet-banner img, .claim-clip');
         const cardImg = currentLink.querySelector('.project-img-wrapper img');
-        if (!banner || !cardImg?.getClientRects().length || fallbackBox.style.display === 'none') return;
+        if (!banner?.getClientRects().length || !cardImg?.getClientRects().length || fallbackBox.style.display === 'none') return;
         e.preventDefault();
         e.stopImmediatePropagation();
         morph(banner, () => {
@@ -1648,8 +1657,7 @@ function decorateHeroProjectBadges() {
     'copd': 'Research',
     'shwasa': 'Research',
     'ayudost': 'Live product',
-    'mediq': 'Production app',
-    'gke': 'Cloud lab'
+    'mediq': 'Production app'
   };
 
   document.querySelectorAll('section.projects .project-item').forEach((item) => {
@@ -1658,10 +1666,10 @@ function decorateHeroProjectBadges() {
     if (!imgWrap || imgWrap.querySelector('.craft-hero-proj-badge')) return;
 
     const matchedKey = Object.keys(badgeMap).find((k) => title.includes(k));
-    if (matchedKey) {
+    if (matchedKey || item.dataset.cloudLab) {
       const badge = document.createElement('div');
       badge.className = 'craft-hero-proj-badge';
-      badge.innerHTML = `<span>${badgeMap[matchedKey]}</span>`;
+      badge.innerHTML = `<span>${item.dataset.cloudLab ? 'Interactive lab' : badgeMap[matchedKey]}</span>`;
       imgWrap.appendChild(badge);
     }
   });

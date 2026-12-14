@@ -790,3 +790,6 @@ html:has(#cert-reader[open]) { overflow: hidden; }
   .message-project strong { font-size: 20px; }
   .contact .rk-quick, .contact-form { scroll-margin-top: 68px; }
 }
+
+.lens-lab:not([hidden]) { display: flex; justify-content: flex-start; margin: 16px 0; }
+.lens-lab .dt-study { transform: rotate(-1deg); }

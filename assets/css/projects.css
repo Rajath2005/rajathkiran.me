@@ -577,3 +577,53 @@ body[data-theme=dark] .claim-demo {
   .cs-index img { transition: transform .18s ease-out; }
   .cs-index button:is(:hover, :focus-visible) img { transform: rotate(-4deg) scale(1.06); }
 }
+
+/* Local lab and hosted dashboard are two different destinations. */
+.rk-open-lab {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  align-self: center;
+  gap: 8px;
+  margin: 8px 0 0 4px;
+  padding: 0 6px;
+  min-height: 44px;
+  color: var(--accent-text);
+  font: 700 21px/1 Caveat, cursive;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rk-open-lab::before {
+  content: '';
+  width: 12px; height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  rotate: -6deg;
+}
+.rk-open-lab:hover::before { translate: 2px; }
+.rk-open-lab:focus-visible, .cs-lab-select:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
+}
+.cs-lab-select {
+  display: block;
+  max-width: 100%;
+  min-height: 40px;
+  margin-bottom: 4px;
+  padding: 4px 8px;
+  font: 700 13px 'JetBrains Mono', monospace;
+  color: var(--accent-text);
+  background: var(--surface-card);
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  cursor: pointer;
+}
+@media (max-width: 639px) {
+  .rk-open-lab { margin: 0; font-size: 19px; }
+  section.projects .project-item[data-cloud-lab] > .rk-try { padding-inline: 10px; min-height: 44px; }
+}
+.rk-search input { scroll-margin-top: 100px; }
+@media (max-width: 760px) {
+  body:has(.rk-search:focus-within) #theme-toggle-dock { visibility: hidden; }
+  .cs-lab-select { font-size: 12px; }
+}

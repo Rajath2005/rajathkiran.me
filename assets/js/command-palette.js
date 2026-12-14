@@ -79,7 +79,13 @@ function buildItems() {
     const title = li.querySelector('.project-title')?.textContent.trim();
     if (!title) return;
     const cat = li.querySelector('.project-category')?.textContent.trim() || 'Project';
-    out.push({ group: 'Projects', label: title, hint: cat, icon: 'albums-outline', run: () => revealProject(li) });
+    if (li.dataset.cloudLab) {
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      out.push({ group: 'Projects', label: title, hint: 'Run lab', icon: 'albums-outline',
+        keywords: 'cloud labs simulation ' + cat, run: () => window.RK_OPEN('#projects/' + slug) });
+    } else {
+      out.push({ group: 'Projects', label: title, hint: cat, icon: 'albums-outline', run: () => revealProject(li) });
+    }
   });
 
   const themeBtn = (mode) => document.querySelector(`[data-set-theme="${mode}"]`);
