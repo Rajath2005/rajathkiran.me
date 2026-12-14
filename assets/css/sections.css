@@ -718,3 +718,75 @@ html:has(#cert-reader[open]) { overflow: hidden; }
   .cert-tools, .cert-links { justify-content: center; }
   .cert-links { margin: 0; flex-basis: 100%; }
 }
+
+/* A folded envelope on the sheet and its removable reference in Contact. */
+.cs-contact {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  padding: 4px 10px;
+  color: var(--accent-text);
+  font: 700 22px/1.15 Caveat, cursive;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  border-radius: 10px;
+}
+.cs-contact:hover { background: var(--accent-pill-bg); color: var(--accent-pill-text); }
+.cs-contact:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.cs-contact svg {
+  width: 30px;
+  flex-shrink: 0;
+  stroke: #292341;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  fill: #fff0b4;
+  transform: rotate(-7deg);
+}
+.envelope-flap { fill: #ffda75; transform-origin: 16px 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .envelope-flap { transition: transform .23s ease-out; }
+  .cs-contact:is(:focus-visible, :hover) .envelope-flap { transform: scaleY(-.65); }
+  .message-project { animation: unfold-skill .25s ease-out; }
+}
+.contact .rk-quick, .contact-form { scroll-margin-top: 94px; }
+.message-project {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 14px;
+  background: var(--tint-1);
+  color: var(--ink-primary);
+}
+.message-project img:not([hidden]) {
+  width: 76px;
+  height: 50px;
+  object-fit: cover;
+  object-position: top;
+  transform: rotate(-4deg);
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px #292341, 2px 3px #292341;
+}
+.message-project small { display: block; color: var(--ink-secondary); font-size: 13px; }
+.message-project strong { font: 700 24px/1.15 Caveat, cursive; overflow-wrap: anywhere; }
+.message-project button {
+  flex: 0 0 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  color: inherit;
+  text-align: center;
+  font-size: 24px;
+}
+.message-project button:hover { background: var(--accent-pill-bg); color: var(--accent-pill-text); }
+@media (max-width: 480px) {
+  .message-project { padding: 10px; gap: 10px; }
+  .message-project img:not([hidden]) { width: 48px; height: 40px; }
+  .message-project strong { font-size: 20px; }
+  .contact .rk-quick, .contact-form { scroll-margin-top: 68px; }
+}
