@@ -913,7 +913,7 @@ function upgradeProjectFallbackToCaseStudy() {
       const link = e.target.closest('section.projects .project-item > a[data-project-url]');
       if (link && link.getAttribute('data-embeddable') !== 'true' && !modal.classList.contains('active')) {
         const cardImg = link.querySelector('.project-img-wrapper img');
-        if (!cardImg) return;
+        if (!cardImg?.getClientRects().length) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         morph(cardImg, () => {
@@ -927,7 +927,7 @@ function upgradeProjectFallbackToCaseStudy() {
       if (closer && modal.classList.contains('active') && currentLink) {
         const banner = fallbackBox.querySelector('.cs-sheet-banner img, .claim-clip');
         const cardImg = currentLink.querySelector('.project-img-wrapper img');
-        if (!banner || !cardImg || fallbackBox.style.display === 'none') return;
+        if (!banner || !cardImg?.getClientRects().length || fallbackBox.style.display === 'none') return;
         e.preventDefault();
         e.stopImmediatePropagation();
         morph(banner, () => {

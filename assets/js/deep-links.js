@@ -13,6 +13,24 @@
     try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) { /* file:// or sandbox */ }
   };
 
+  function studyCard(id) {
+    return Array.from(document.querySelectorAll('section.projects .project-item > a[data-project-url]'))
+      .find(card => slug(card.querySelector('.project-title')?.textContent) === id);
+  }
+
+  // Keep the timeline mounted beneath the reader. A copied link still
+  // opens the canonical project page, as does a modified click.
+  document.addEventListener('click', function (event) {
+    const note = event.target.closest('.dt-study');
+    if (!note || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    const card = studyCard(note.hash.split('/')[1]);
+    if (!card) return;
+    event.preventDefault();
+    note.focus({ preventScroll: true });
+    card.click();
+  });
+
   var pendingStudy;
   function open(hash) {
     var parts = hash.replace(/^#/, '').split('/');
@@ -27,11 +45,7 @@
           pendingStudy = requestAnimationFrame(reveal);
           return;
         }
-        var cards = document.querySelectorAll('section.projects .project-item > a[data-project-url]');
-        for (var i = 0; i < cards.length; i++) {
-          var title = cards[i].querySelector('.project-title');
-          if (title && slug(title.textContent) === parts[1]) { cards[i].click(); break; }
-        }
+        studyCard(parts[1])?.click();
       });
     }
   }
@@ -73,7 +87,7 @@
   var modal = document.querySelector('[data-project-modal-container]');
   if (modal) {
     new MutationObserver(function () {
-      if (!modal.classList.contains('active') && /^#projects\//.test(location.hash)) setHash('projects');
+      if (!modal.classList.contains('active') && /^#projects\//.test(location.hash)) setHash(document.querySelector('article.resume.active') ? 'resume' : 'projects');
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
   }
 

@@ -62,8 +62,7 @@
     window.addEventListener('rk:sheet', reset);
   }
 
-  // The sheet opens from cards, the command palette, and shared URLs.
-  // Follow the modal state so all three routes keep the same keyboard behaviour.
+  // Restore the opener when the associated project card is hidden.
   function manageSheetFocus() {
     var modal = document.querySelector('[data-project-modal-container]');
     var closeButton = modal.querySelector('[data-project-modal-close]');
@@ -85,8 +84,9 @@
       } else {
         modal.setAttribute('aria-label', label);
         // A study can be reached directly or by paging through a filtered collection.
-        var target = returnLink || previousFocus;
+        var target = previousFocus;
         if (returnLink && returnLink.getClientRects().length) {
+          target = returnLink;
           var rect = returnLink.getBoundingClientRect();
           if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
             returnLink.scrollIntoView({ block: 'center', behavior: 'instant' });

@@ -321,6 +321,22 @@ function buildTimeline() {
   </div>`;
 }
 
+const studies = {
+  copd: ['copd-detection-severity-classification', 'Explore the breath signal'],
+  ayudost: ['ayudost-ai', 'Follow an AyurChat answer'],
+  shramik: ['shramik-nyay', 'Trace a wage claim']
+};
+
+function studyNote(id) {
+  const study = studies[id];
+  if (!study) return '';
+  return `<a class="dt-study" href="#projects/${study[0]}" aria-haspopup="dialog">
+    <svg aria-hidden="true" viewBox="0 0 32 32"><path pathLength="1" d="${skillSketches[id]}"/></svg>
+    <span><small>Case study</small>${study[1]}</span>
+    <span aria-hidden="true">→</span>
+  </a>`;
+}
+
 function buildDetail(it) {
   const flow = it.flow;
   const stage = (txt, i) => `<li class="fl-step" style="--i:${i}">${esc(txt)}</li>`;
@@ -352,6 +368,7 @@ function buildDetail(it) {
       <h4 class="dt-title">${esc(it.title)}</h4>
       <p class="dt-meta">${meta}</p>
       <button type="button" class="dt-back" data-back>Back to the timeline</button>
+      ${studyNote(it.id)}
     </header>
     ${it.facts ? `<p class="dt-facts">${it.facts.map(esc).join(' &nbsp;|&nbsp; ')}</p>` : ''}
     ${stats}
