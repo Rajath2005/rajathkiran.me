@@ -91,6 +91,13 @@ function mountLightDarkDock(initialTheme) {
     btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
     btn.addEventListener('click', () => {
       const mode = btn.getAttribute('data-set-theme');
+      // Arm the local fade only for a changed preference with the CRT in view.
+      const crt = document.querySelector('.about .desk-terminal');
+      if (crt && document.body.dataset.theme !== mode) {
+        const rect = crt.getBoundingClientRect();
+        crt.classList.toggle('spill-fade', rect.bottom > 0 && rect.top < innerHeight &&
+          rect.right > 0 && rect.left < innerWidth && !document.hidden);
+      }
       document.body.setAttribute('data-theme', mode);
       try { localStorage.setItem('rk_theme_mode', mode); } catch { /* Session only */ }
       dock.querySelectorAll('.theme-pill-btn').forEach((option) => {
