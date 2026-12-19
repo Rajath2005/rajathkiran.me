@@ -117,13 +117,41 @@ html:has(.print-shop[open]) { overflow:hidden; }
 .press-message { color:var(--ink-secondary); font-size:13px; text-align:center; margin:10px 0 16px; }
 .press-actions { justify-content:center; gap:10px; }
 .press-actions button { box-shadow:0 2px var(--border-strong); }
-.press-actions [data-open-study] { background:#5541c5; color:white; }
 @media (max-width:430px) {
   .press-picker button { padding:0 3px; font-size:12px; }
   .press-actions button { padding:0 10px; font-size:13px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .press-tag,.press-print:not(.pulling) { transition:transform .23s ease-out; }
+  .press-tag { transition:transform .23s ease-out; }
   .print-project:is(:hover,:focus-visible) .press-tag { transform:translateY(4px); }
   .press-actions button:active { transform:translateY(2px); box-shadow:none; }
+}
+
+/* A recessed switch above the rollers and a contact shadow under the slip. */
+.press-bed .press-key {
+  position:absolute; left:51%; top:17%; width:11%; height:19%;
+  border:2px solid var(--outline); border-radius:6px;
+  background:linear-gradient(#fff7be,#ffca75);
+  box-shadow:0 4px var(--outline),inset 0 2px #fff9;
+}
+.press-output::before {
+  content:''; position:absolute; inset:0 11% 15px; transform-origin:top;
+  opacity:.65; box-shadow:4px 9px 13px #21183560; background:#21183522;
+}
+.press-print {
+  position:relative; box-shadow:0 2px #332a4a;
+  background:linear-gradient(#c7bdb2,#fffdf6 7%,#fffdf6 97%,#eee9df);
+}
+.press-print:focus-visible { outline-offset:-5px; outline-color:#5541c5; }
+.press-title { display:block; font:700 18px/1.2 'JetBrains Mono',monospace; margin-top:9px; }
+.press-caption { padding-top:2px; font-size:20px; }
+.press-cta {
+  display:block; margin-top:9px; padding-top:9px; border-top:1px dashed #837895;
+  color:#4936b2; font-size:15px; font-weight:700;
+}
+.press-print:is(:hover,:focus-visible) .press-cta { text-decoration:underline; }
+.press-direct { padding:12px 6px; color:var(--accent-text); text-decoration:underline; font-size:14px; font-weight:700; }
+@media (max-height:740px) {
+  .press-bed { width:min(94%,260px); margin-top:36px; }
+  .press-message { margin:4px 0; }
 }

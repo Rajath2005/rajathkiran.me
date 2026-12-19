@@ -914,6 +914,19 @@ function upgradeProjectFallbackToCaseStudy() {
     }).catch(() => {});
   };
 
+  // Reuse the sheet morph, taking the old snapshot from the printed photo.
+  window.addEventListener('rk:open-print', event => {
+    const { dialog, source, link } = event.detail;
+    if (reduce.matches || !source.naturalWidth || link.dataset.embeddable === 'true') return;
+    event.preventDefault();
+    morph(source, () => {
+      dialog.close();
+      window.RK_OPEN('#projects');
+      replay(link);
+      return fallbackBox.querySelector('.cs-sheet-banner img, .claim-clip');
+    });
+  });
+
   document.addEventListener(
     'click',
     (e) => {

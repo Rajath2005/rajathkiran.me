@@ -22,7 +22,8 @@ export function turnPage(from, to, update) {
     window.scrollTo({ top: bookmarks.get(to) ?? 0, behavior: 'instant' });
   }
 
-  if (!document.startViewTransition || reducedMotion.matches || document.hidden) {
+  if (!document.startViewTransition || reducedMotion.matches || document.hidden ||
+      document.querySelector('.project-modal-container.cs-morphing')) {
     showPage();
     return;
   }
