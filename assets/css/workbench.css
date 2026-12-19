@@ -1,0 +1,106 @@
+/* Only requested by the experimental About hero. */
+.wb, .wb-terminal, .wb [hidden] { display:none; }
+.about-text a.wb-artifact {
+  display:flex !important; align-items:center; justify-content:center; gap:10px;
+  color:var(--accent-text) !important; font-size:13px; text-decoration:none !important;
+  min-height:46px; line-height:1.4; margin-bottom:16px; text-align:left;
+}
+.wb-artifact img { object-fit:cover; border:1px solid currentColor; border-radius:4px; }
+.wb-artifact b { text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:639px) {
+  .about-text a.wb-artifact { flex-direction:column; gap:4px; padding:8px 0; }
+}
+@media (min-width:1100px) {
+  .about:has(.wb) { --bench-h:clamp(490px,37vw,555px); }
+  .about:has(.wb) .craft-hero-greeting { font-size:min(6.25vw,81px) !important; }
+  .about:has(.wb) .craft-hero-lede { max-width:41%; }
+  .about:has(.wb) .craft-cta-row { max-width:42%; gap:10px; margin-bottom:0; }
+  .about:has(.wb) .craft-cta-row button { padding-inline:clamp(12px,1.25vw,24px); font-size:14px; }
+  .about:has(.wb) .rk-desk {
+    position:relative; top:auto; right:auto; width:41%; height:118px; margin:8px 0 48px;
+  }
+  /* Reserve the whole sheet next to the greeting, including its taped edge. */
+  .about:has(.wb)::before {
+    content:""; float:right; width:1px; height:calc(var(--bench-h) + 26px);
+  }
+  .about:has(.wb) .craft-proof-bento { clear:both; }
+  .about .desk-tools:has(.wb) {
+    position:absolute; left:auto; top:30px; right:3%; width:50%; height:var(--bench-h);
+    z-index:2; color:var(--ink-primary);
+  }
+  .desk-tools:has(.wb)::before { display:none; }
+  .wb {
+    display:flex; flex-direction:column; align-items:stretch; height:100%;
+    padding:0 14px 12px; margin:0; border:1px solid #92826669; border-radius:4px 5px 16px 3px;
+    background:linear-gradient(to right, transparent 26px,#ed9e8a55 26px 27px,transparent 27px),
+      repeating-linear-gradient(transparent 0 25px,#737ab624 25px 26px),#fff9e9;
+    box-shadow:1px 2px #ad9980, 3px 5px #f5ecd9, 4px 6px #baaf99, 4px 12px 18px #39275220;
+    color:#29243d;
+  }
+  .wb::before {
+    content:""; position:absolute; width:94px; height:22px; left:34%; top:-11px;
+    transform:rotate(-4deg); background:#e8cc91ac; border-inline:2px dashed #b0916359;
+  }
+  .wb h3 { margin:0; padding-left:21px; color:#5945ad; font:700 12px/56px 'JetBrains Mono',monospace; }
+  .wb h3 span { display:inline; color:#29243d; font:700 25px Caveat,cursive; margin-left:8px; }
+  .desk-tools:has(.wb) :is(.desk-terminal,.print-project) {
+    position:absolute; z-index:3; inset:6px 12px auto auto; width:auto; height:44px;
+    padding:0 6px; background:none; filter:none; transform:none !important;
+    color:#39305e; font:700 13px 'Plus Jakarta Sans',sans-serif;
+  }
+  .desk-tools:has(.wb) .print-project { right:120px; }
+  .desk-tools:has(.wb) :is(.desk-terminal svg,.desk-terminal::before,.press) { display:none; }
+  .desk-tools:has(.wb) .press-tag, .wb-terminal {
+    display:inline; position:static; translate:none; rotate:none; transform:none !important;
+    font:inherit; border:none; border-radius:0; padding:0; box-shadow:none;
+    background:linear-gradient(transparent 80%,#cebffd 80%);
+  }
+  .wb-stage { flex:1; min-height:0; position:relative; }
+  .wb-stage :is(svg,canvas) { position:absolute; inset:0; width:100%; height:100%; }
+  .wb-stage:has(canvas) > svg:not(.wb-stars) { display:none; }
+  .wb-stage .desk-face, .wb-stage .desk-eyes { animation:none; }
+  .wb-stage canvas[data-pick] { cursor:pointer; }
+  .wb-controls, #wb-parts { display:flex; align-items:center; justify-content:center; gap:8px; }
+  .wb-controls { min-height:54px; }
+  #wb-parts[hidden], .wb .wb-controls[hidden] { display:none; }
+  .wb-controls button {
+    min-height:42px; padding:0 10px; color:#29243d; border:1.5px solid #29243d; border-radius:18px;
+    background:#fffdf6; box-shadow:0 2px #29243d; font:700 13px 'Plus Jakarta Sans',sans-serif;
+  }
+  .wb-controls .wb-toggle { background:#5945c6; color:white; padding:0 20px; font-size:15px; }
+  .wb-controls button:hover, .wb-controls button[aria-pressed=true] { color:#29243d; background:#ffde83; }
+  .wb-controls button:active { translate:0 2px; box-shadow:none; }
+  #wb-parts { border:none; margin:0; padding:0; }
+  #wb-parts legend { position:absolute; clip-path:inset(50%); }
+  .wb-note { min-height:50px; display:grid; place-items:center; text-align:center; font:600 14px/1.4 'Plus Jakarta Sans',sans-serif; }
+  .wb-note .wb-artifact b, .wb-note .wb-artifact span { color:#4d3786; }
+  .wb[data-open="false"] .wb-note {
+    font:600 20px Caveat,cursive; color:#685988;
+  }
+  .wb[data-open="false"] .wb-toggle { padding-inline:28px; }
+  .wb-stage .wb-stars {
+    pointer-events:none; position:absolute; inset:0; width:100%; height:100%; color:#322743;
+    transition:opacity .14s ease-out;
+  }
+  .wb[data-open="true"] .wb-stars { opacity:0; }
+  .wb-controls button::before { font:600 12px 'JetBrains Mono',monospace; color:#6044a2; }
+  #wb-parts button:first-of-type::before { content:"1 "; }
+  #wb-parts button:nth-of-type(2)::before { content:"2 "; }
+  #wb-parts button:nth-of-type(3)::before { content:"3 "; }
+  .wb-pin {
+    position:absolute; transform:translate(-50%,-50%) rotate(-6deg);
+    pointer-events:none; background:#fff9e9; color:#493686;
+    border:1.5px solid #28233c; border-radius:47% 56% 55% 50%;
+    font:700 20px/24px Caveat,cursive; width:26px; text-align:center;
+    box-shadow:1px 1px #29243d;
+  }
+  .wb-pin.picked { background:#ffde83; }
+  @media (max-width:1200px) {
+    .wb-controls button { padding-inline:8px; }
+    .wb-controls .wb-toggle { padding-inline:12px; }
+    .about:has(.wb) .craft-cta-row button { padding-inline:10px; font-size:13px; }
+  }
+  .wb .wb-artifact { margin:0 !important; color:#4c369d !important; }
+  .about-text .wb .wb-artifact strong { display:inline; color:#29243d !important; }
+  .desk-tools:has(.wb) :focus-visible { outline:3px solid #4e35ba; outline-offset:3px; }
+}
