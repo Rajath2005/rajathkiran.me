@@ -206,7 +206,18 @@ const injectProjectTags = () => {
 /* ===================================================
    CERTIFICATES RENDERING
 =================================================== */
+const deepLearningCredentials = [
+    { id: 27, issuer: 'DeepLearning.AI', title: 'Agentic AI', featured: true,
+      record: 'Course certificate', issued: 'December 19, 2026',
+      verify: 'https://www.deeplearning.ai/certificates/8cd60109-4139-47ff-8459-eaf3adfaf76e' },
+    { id: 28, issuer: 'DeepLearning.AI', title: 'Building Agentic RAG with LlamaIndex', featured: true,
+      record: 'Accomplishment',
+      course: 'https://www.deeplearning.ai/courses/building-agentic-rag-with-llamaindex',
+      verify: 'https://www.deeplearning.ai/accomplishments/6d7b8c4c-0673-4869-af7e-ee65be7c4996?accomplishmentId=6d7b8c4c-0673-4869-af7e-ee65be7c4996&usp=sharing' }
+];
+
 const ALL_CERTIFICATES = [
+    ...deepLearningCredentials,
     { id: 1, issuer: 'IEEE', title: 'I² Connect competition winner', featured: true },
     { id: 16, issuer: 'Scaler', title: 'Node.js Certification Course', featured: true },
     { id: 8, issuer: 'freeCodeCamp', title: 'Responsive Web Design', featured: true },
@@ -243,6 +254,17 @@ const certPreview = c => c.pdf && c.id !== 18 ? `assets/images/credentials/${c.p
 function renderCertificates() {
     const container = document.getElementById('dynamic-certificates-container');
     if (!container) return;
+    const projectLinks = document.createElement('aside');
+    projectLinks.className = 'project-credentials';
+    projectLinks.innerHTML = `<strong>DeepLearning.AI credentials</strong>
+        ${deepLearningCredentials.map(c => `<a href="${c.verify}" data-read-cert="${c.id}" aria-haspopup="dialog">${c.title}</a>`).join('')}`;
+    document.querySelector('section.projects .filter-list')?.before(projectLinks);
+
+    const ribbon = `<svg aria-hidden="true" width="44" height="52" viewBox="0 0 44 52" fill="none"
+        stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M11 30 6 49l9-5 5 6 2-13 4 13 5-6 8 4-6-18"/>
+        <circle cx="22" cy="19" r="17"/><path d="m13 19 6 6 12-13"/>
+    </svg>`;
     container.innerHTML = `
         <div class="cert-index">
             <input type="search" aria-label="Find a certificate by title or issuer" placeholder="Search title or issuer">
@@ -255,7 +277,8 @@ function renderCertificates() {
               ${ALL_CERTIFICATES.filter(c => Boolean(c.featured) === !group).map(c => `
                 <li class="certificate-item ${c.featured ? 'premium-cert-item' : ''}">
                   <button type="button" data-cert="${c.id}" aria-haspopup="dialog">
-                    <img class="cert-img-wrapper" loading="lazy" src="${certPreview(c)}" alt="">
+                    ${c.record ? `<span class="credential-cover">${ribbon}${c.record}</span>`
+                        : `<img class="cert-img-wrapper" loading="lazy" src="${certPreview(c)}" alt="">`}
                     <span>${c.issuer}</span>
                     <b>${c.title}</b>
                   </button>
@@ -272,21 +295,27 @@ function renderCertificates() {
     const dialog = document.getElementById('cert-reader');
     const page = dialog.querySelector('.cert-page');
     const image = page.querySelector('img');
+    const details = document.createElement('div');
+    details.className = 'credential-details';
+    page.append(details);
     const zoom = dialog.querySelector('[data-zoom]');
     let expanded = false;
     let results = [];
     let current;
-    let timelineLink;
-    const readingList = () => timelineLink ? ALL_CERTIFICATES : results;
+    let sourceLink;
+    function readingList() {
+        if (!sourceLink) return results;
+        return sourceLink.closest('.project-credentials') ? deepLearningCredentials : ALL_CERTIFICATES;
+    }
 
     function filter() {
         const query = search.value.trim().toLowerCase();
         results = ALL_CERTIFICATES.filter(c => query.split(/\s+/).every(word =>
-            (c.title + ' ' + c.issuer).toLowerCase().includes(word)));
+            [c.title, c.issuer, c.record].join(' ').toLowerCase().includes(word)));
         const featured = results.filter(c => c.featured).length;
         categories[0].hidden = !featured;
         categories[1].hidden = featured === results.length;
-        count.textContent = results.length === 1 ? '1 certificate' : results.length + ' certificates';
+        count.textContent = results.length === 1 ? '1 credential' : results.length + ' credentials';
         cards.forEach((card, i) => {
             const cert = ALL_CERTIFICATES[i];
             const collapsed = !query && !expanded && results.indexOf(cert) >= featured + 4;
@@ -329,13 +358,24 @@ function renderCertificates() {
             links.append(a);
         }
         if (cert.pdf) link('Open PDF', `assets/images/certificate-${cert.pdf}.pdf`);
-        if (cert.id !== cert.pdf) link('Open image', certImage(cert));
+        if (!cert.record && cert.id !== cert.pdf) link('Open image', certImage(cert));
         if (cert.verify) link('Verify with issuer', cert.verify);
-        image.alt = cert.title + ' — ' + cert.issuer;
-        image.src = certPreview(cert);
+        if (cert.course) link('View course', cert.course);
+        image.hidden = zoom.hidden = Boolean(cert.record);
+        details.hidden = !cert.record;
+        if (cert.record) {
+            image.removeAttribute('src');
+            details.innerHTML = `${ribbon}<strong>${cert.issuer} · ${cert.record}</strong>
+                <b>${cert.title}</b>
+                <span>Rajath Kiran${cert.issued ? ' · Issued ' + cert.issued : ''}</span>
+                <small>ID ${new URL(cert.verify).pathname.split('/').pop()}</small>`;
+        } else {
+            image.alt = cert.title + ' — ' + cert.issuer;
+            image.src = certPreview(cert);
+        }
         if (!dialog.open) dialog.showModal();
         magnify(false);
-        if (direction && image.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (direction && !image.hidden && image.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
             image.getAnimations().forEach(animation => animation.cancel());
             image.animate([{ transform: `translateX(${direction * 5}%) rotate(${direction}deg)`, opacity: .5 },
                 { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' });
@@ -348,7 +388,7 @@ function renderCertificates() {
         const cert = ALL_CERTIFICATES.find(c => c.id === Number(link.dataset.readCert));
         if (!cert) return;
         e.preventDefault();
-        timelineLink = link;
+        sourceLink = link;
         show(cert);
     });
     function step(delta) {
@@ -372,9 +412,9 @@ function renderCertificates() {
         if (e.target === dialog) dialog.close();
     });
     dialog.addEventListener('close', () => {
-        if (timelineLink) {
-            timelineLink.focus({ preventScroll: true });
-            timelineLink = null;
+        if (sourceLink) {
+            sourceLink.focus({ preventScroll: true });
+            sourceLink = null;
             return;
         }
         const card = cards[ALL_CERTIFICATES.indexOf(current)];

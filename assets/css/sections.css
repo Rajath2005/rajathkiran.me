@@ -644,7 +644,7 @@ article.contact .faq-toggle:focus-visible { outline-offset: -4px; }
   border-radius: inherit;
   scroll-margin: 100px;
 }
-[data-cert] img {
+[data-cert] .credential-cover, [data-cert] img {
   display: block;
   width: 100%;
   aspect-ratio: 1.45;
@@ -652,6 +652,48 @@ article.contact .faq-toggle:focus-visible { outline-offset: -4px; }
   border-radius: 7px;
   margin-bottom: 7px;
 }
+.project-credentials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-bottom: 20px;
+  padding: 10px 16px;
+  border-left: 3px solid var(--accent-purple);
+  background: var(--tint-3);
+  color: var(--ink-primary);
+  font-size: 15px;
+}
+.project-credentials a {
+  color: var(--accent-text);
+  font-weight: 600;
+  padding-block: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.project-credentials a:hover { text-decoration-thickness: 2px; }
+#cert-reader [hidden] { display: none; }
+[data-cert] .credential-cover, .credential-details {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  color: var(--accent-text);
+  background: repeating-linear-gradient(transparent 0 25px, var(--border-subtle) 25px 26px), var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+.credential-cover svg, .credential-details svg { transform: rotate(-9deg); }
+.credential-details {
+  margin: auto;
+  max-width: 640px;
+  padding: clamp(16px, 4vw, 44px);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.credential-details b { font-size: clamp(20px, 3vw, 32px); color: var(--ink-primary); }
+.credential-details span, .credential-details small { color: var(--ink-primary); }
+.credential-details small { font-family: 'JetBrains Mono', monospace; }
 [data-cert]:is(:hover,:focus-visible) b { text-decoration: underline 2px var(--accent-purple); text-underline-offset: 3px; }
 #resume-credentials :focus-visible, #cert-reader :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
 #resume-credentials [data-cert]:focus-visible, #cert-reader .cert-page:focus-visible { outline-offset: -4px; }
