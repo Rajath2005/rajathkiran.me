@@ -34,8 +34,6 @@ const CASE_STUDY_DATA = {
   }
 };
 
-const workbench = new URLSearchParams(location.search).get('workbench') === '1';
-
 export function initEditorialCraft() {
   let savedTheme = 'light';
   try { savedTheme = localStorage.getItem('rk_theme_mode') || 'light'; } catch { /* Private browsing */ }
@@ -45,22 +43,10 @@ export function initEditorialCraft() {
 
   mountLightDarkDock(savedTheme);
   initNotebookRulers();
-  if (!workbench) initCursorGlowCanvas();
+  initCursorGlowCanvas();
   initGurjotCursor();
   enhanceHeroAndProofBento();
-  if (workbench) {
-    const sheet = document.createElement('link');
-    sheet.rel = 'stylesheet';
-    sheet.href = './assets/css/workbench.css';
-    const styles = new Promise((resolve, reject) => {
-      sheet.onload = resolve;
-      sheet.onerror = reject;
-    });
-    document.head.append(sheet);
-    Promise.all([import('./workbench.js'), styles])
-      .then(([module]) => module.setup())
-      .catch(error => console.warn('Workbench unavailable', error));
-  } else initHintNote();
+  initHintNote();
   initIdentityBar();
   mountHeroBuilderDeck();
   decorateHeroProjectBadges();
@@ -1898,7 +1884,7 @@ function enableMiniatures() {
     schedule();
   }).observe(computer);
 }
-if (!workbench) window.addEventListener('load', enableMiniatures, { once:true });
+window.addEventListener('load', enableMiniatures, { once:true });
 
 // Keep the taped edge anchored. Sample the pointer only while it crosses paper.
 function paperResponse() {
