@@ -216,7 +216,36 @@ body.rk-lock .navbar { visibility: hidden; }
 .rk-chip3:focus-visible, .rk-pile-shake:focus-visible { outline: 3px solid var(--accent-purple); outline-offset: 3px; }
 .rk-pile.is-static .rk-pile-box { height: auto; display: flex; flex-wrap: wrap; gap: 10px; padding: 16px; }
 .rk-pile.is-static .rk-pile-box li { position: static; }
-.rk-pile-info { margin: 14px 0 0; min-height: 22px; font-size: 14px; color: var(--ink-secondary); }
+/* Both notes occupy the same grid cell so even wrapped text reserves its space. */
+.rk-pile-info { display: grid; margin: 16px 0 0; font-size: 14px; color: var(--ink-secondary); }
+.rk-pile-info > * { grid-area: 1 / 1; transition: none; }
+.rk-pile-info > p { margin: 0; }
+.rk-pile-info.has-proof > p { visibility: hidden; }
+.rk-skill-proof {
+  transition: none; visibility: hidden; position: relative; justify-self: start; width: min(100%, 380px);
+  display: grid; grid-template-columns: 24% 1fr; align-items: center; gap: 14px;
+  padding: 12px; border: 1.5px solid var(--border-strong); border-radius: 4px 9px 5px 6px;
+  background: var(--surface-card); box-shadow: 2px 3px var(--border-strong);
+  color: var(--ink-secondary); line-height: 1.4;
+}
+.rk-pile-info.has-proof .rk-skill-proof { visibility: visible; }
+.rk-skill-proof::before {
+  content: ''; position: absolute; top: -7px; left: 7%; width: 62px; height: 15px;
+  transform: rotate(-6deg); background: #ffdb86cd; border-inline: 1px dashed #95724177;
+}
+.rk-skill-proof img { width: 100%; height: auto; border: 1px solid var(--border-subtle); border-radius: 3px; }
+.rk-skill-proof strong { font: 700 14px/1.5 'JetBrains Mono', monospace; }
+.rk-proof-note { display: block; margin: 3px 0 5px; }
+.rk-skill-proof b { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.rk-skill-proof:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rk-skill-proof { transform: translateY(-8px); opacity: 0; }
+  .rk-pile-info.has-proof .rk-skill-proof {
+    transform: none; opacity: 1;
+    transition: transform 200ms cubic-bezier(.23,1,.32,1), opacity 150ms ease-out;
+  }
+  .rk-skill-proof:active { translate: 0 2px; box-shadow: 1px 1px var(--border-strong); }
+}
 .rk-pile-info strong { display: inline; color: var(--ink-primary); }
 
 @media (min-width: 1001px) { .rk-drawer-grid { grid-template-columns: 1.35fr 1fr 1fr 1fr 1fr; } .rk-tile { padding: 16px; } }
