@@ -24,13 +24,64 @@ function goToPage(name) {
   link?.click();
 }
 
+function projectReturnControl() {
+  const candidates = [lastFocus, ...document.querySelectorAll(
+    '.craft-pal-trigger, .craft-pal-bar-btn, [data-filter-btn].active, .rk-filter-toggle, .project-item > a, [data-nav-link].active'
+  )];
+  return candidates.find(el => {
+    if (!el?.isConnected || !el.matches('button, a[href], input') || !el.getClientRects().length) return false;
+    const rect = el.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < innerHeight && getComputedStyle(el).visibility === 'visible';
+  });
+}
+
+function openFilteredProject(card) {
+  const control = projectReturnControl();
+  control?.focus({ preventScroll: true });
+  if (!card.hasAttribute('data-project-url')) {
+    toast('This external project is outside your current filters.');
+    return;
+  }
+
+  // Use the same card activation and hash handling as a timeline deep link.
+  // Re-selecting the Projects tab here would reset its scroll bookmark.
+  const y = window.scrollY;
+  const modal = document.querySelector('[data-project-modal-container]');
+  card.click();
+  if (!modal?.classList.contains('active')) return;
+  const onClose = new MutationObserver(() => {
+    if (modal.classList.contains('active')) return;
+    onClose.disconnect();
+    window.scrollTo({ top: y, behavior: 'instant' });
+    control?.focus({ preventScroll: true });
+  });
+  onClose.observe(modal, { attributes: true, attributeFilter: ['class'] });
+}
+
 function revealProject(li) {
-  goToPage('Projects');
-  setTimeout(() => {
-    li.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    li.classList.add('craft-pal-flash');
-    setTimeout(() => li.classList.remove('craft-pal-flash'), 1800);
-  }, 380);
+  const page = li.closest('article.projects');
+  const card = li.querySelector(':scope > a');
+  if (!page || !card) return;
+  if (!page.classList.contains('active')) goToPage('Projects');
+
+  requestAnimationFrame(function reveal() {
+    if (document.documentElement.dataset.vtDir) {
+      requestAnimationFrame(reveal);
+      return;
+    }
+    if (!page.classList.contains('active')) return;
+    if (!card.getClientRects().length) {
+      openFilteredProject(card);
+      return;
+    }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.focus({ preventScroll: true });
+    card.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'center' });
+    if (!reduced) {
+      li.classList.add('craft-pal-flash');
+      setTimeout(() => li.classList.remove('craft-pal-flash'), 1800);
+    }
+  });
 }
 
 async function copyEmail() {
