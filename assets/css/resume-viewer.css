@@ -236,3 +236,24 @@ body.viewer-root { background: var(--bg-canvas); color: var(--ink-secondary); fo
   .skeleton-shimmer, body[data-document-state="ready"] .pdf-canvas, .toast { animation: none !important; }
   .viewer-toolbar, .pdf-canvas { transition: none !important; }
 }
+
+body[data-document-state="unavailable"] :is(.tb-center, .pdf-canvas, .skeleton) { display: none; }
+.viewer-fallback {
+  max-width: 32rem;
+  margin: 10vh auto;
+  padding: 28px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  border-radius: 18px;
+  box-shadow: var(--shadow-offset);
+}
+.viewer-fallback h1 { color: var(--ink-primary); font-size: 24px; }
+.viewer-fallback p { margin: 12px 0 24px; line-height: 1.6; }
+.viewer-fallback a {
+  display: inline-block;
+  font-weight: 700;
+  padding: 12px 18px;
+  border-radius: 30px;
+  background: var(--accent-pill-bg);
+  color: var(--accent-pill-text);
+}

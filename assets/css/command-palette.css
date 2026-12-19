@@ -2,7 +2,7 @@
 .craft-pal {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 10002;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -65,7 +65,7 @@
   border: 1.5px solid var(--border-subtle);
   border-bottom-width: 2.5px;
   border-radius: 6px;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   background: var(--surface-subtle);
 }
 

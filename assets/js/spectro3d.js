@@ -1,110 +1,242 @@
-/**
- * COPD case study: a 3D view of the kind of input the screening model reads, a 128-band log-Mel spectrogram of breathing.
- * The surface is GENERATED in the browser (breath envelope + a wheeze band + sparse crackles) and is labelled as an illustration.
- * It is not patient data. Three.js (self-hosted) loads only when the viewer scrolls into view; phones, reduced motion
- * and browsers without WebGL get a flat 2D rendering of the same surface instead.
- */
-(function () {
-  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var COARSE = window.matchMedia('(pointer: coarse)').matches || innerWidth < 700;
-  var COLS = 128, ROWS = 64; // time x frequency bands (the model uses 128 mel bands)
+import { rate, seconds, frames, bands, synthesize, spectrum } from './breath-signal.js';
 
-  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
-  function surface() {
-    var r = rng(2017), h = new Float32Array(COLS * ROWS), crackles = [];
-    for (var k = 0; k < 26; k++) crackles.push([r(), 0.15 + r() * 0.7, 0.35 + r() * 0.65]);
-    for (var i = 0; i < COLS; i++) {
-      var t = i / (COLS - 1), cyc = t * 3, ph = cyc - Math.floor(cyc);
-      var env = Math.pow(Math.sin(Math.PI * Math.min(1, ph * 1.15)), 2) * (ph < 0.87 ? 1 : 0.1); // breath in and out, a short pause between
-      var exhale = ph > 0.45 && ph < 0.85 ? 1 : 0;
-      for (var j = 0; j < ROWS; j++) {
-        var f = j / (ROWS - 1);
-        var v = env * Math.exp(-3.1 * f) * (0.8 + 0.2 * Math.sin(f * 40 + t * 9));
-        v += exhale * env * 0.55 * Math.exp(-Math.pow((f - 0.32) / 0.025, 2)); // wheeze: a narrow band that appears on the way out
-        crackles.forEach(function (c) { var dt = (t - c[0]) / 0.006, df = (f - c[1]) / 0.03; v += c[2] * 0.7 * Math.exp(-(dt * dt + df * df)); });
-        h[i * ROWS + j] = Math.max(0, v);
-      }
-    }
-    return h;
-  }
-  function ramp(v) { // indigo -> purple -> warm gold
-    var a = [[24, 22, 56], [108, 92, 231], [255, 212, 94]], x = Math.min(1, v * 1.15), s = x < 0.5 ? 0 : 1, u = x < 0.5 ? x * 2 : (x - 0.5) * 2;
-    return [0, 1, 2].map(function (k) { return (a[s][k] + (a[s + 1][k] - a[s][k]) * u) / 255; });
-  }
-
-  function flat(canvas, h) {
-    var ctx = canvas.getContext('2d'), w = canvas.width, hh = canvas.height, img = ctx.createImageData(w, hh);
-    for (var y = 0; y < hh; y++) for (var x = 0; x < w; x++) {
-      var i = Math.min(COLS - 1, Math.floor(x / w * COLS)), j = Math.min(ROWS - 1, Math.floor((1 - y / hh) * ROWS)), c = ramp(h[i * ROWS + j]), o = (y * w + x) * 4;
-      img.data[o] = c[0] * 255; img.data[o + 1] = c[1] * 255; img.data[o + 2] = c[2] * 255; img.data[o + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-  }
-
-  function make() {
-    var fig = document.createElement('figure');
-    fig.className = 'rk-spectro';
-    fig.innerHTML = '<figcaption><strong>What the screening model reads</strong><span>An illustration generated in your browser: three breaths as a 128-band log-Mel spectrogram, with a wheeze band and short crackles. It is not patient data.</span></figcaption>' +
-      '<div class="rk-spectro-stage"><canvas role="img" aria-label="Three-dimensional illustration of a breathing spectrogram: time runs left to right, frequency front to back, and height is energy. Peaks mark each breath, a narrow ridge marks a wheeze, and small spikes mark crackles."></canvas>' +
-      '<div class="rk-spectro-axes" aria-hidden="true"><span>time</span><span>frequency</span></div></div>' +
-      '<div class="rk-spectro-bar"><button type="button" class="rk-spectro-btn" aria-pressed="false">Pause</button><span class="rk-spectro-hint">Drag to turn it</span></div>';
-    return fig;
-  }
-
-  function start(fig) {
-    var canvas = fig.querySelector('canvas'), stage = fig.querySelector('.rk-spectro-stage'), btn = fig.querySelector('.rk-spectro-btn'), hint = fig.querySelector('.rk-spectro-hint');
-    var h = surface();
-    function fallback() {
-      canvas.width = 480; canvas.height = 220; flat(canvas, h); btn.hidden = true; hint.textContent = 'Time runs left to right, frequency bottom to top'; stage.classList.add('is-flat');
-    }
-    if (RM || COARSE) { fallback(); return; }
-    var gl = document.createElement('canvas'); if (!(gl.getContext('webgl2') || gl.getContext('webgl'))) { fallback(); return; }
-    import('../vendor/three.module.js').then(function (THREE) {
-      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-      var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 2, 0.1, 50);
-      var geo = new THREE.PlaneGeometry(6, 3, COLS - 1, ROWS - 1); geo.rotateX(-Math.PI / 2);
-      var pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
-      for (var i = 0; i < COLS; i++) for (var j = 0; j < ROWS; j++) {
-        var idx = j * COLS + i, v = h[i * ROWS + (ROWS - 1 - j)], c = ramp(v);
-        pos.setY(idx, v * 1.7); col[idx * 3] = c[0]; col[idx * 3 + 1] = c[1]; col[idx * 3 + 2] = c[2];
-      }
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-      var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, metalness: 0.05, flatShading: true }));
-      var wire = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.07 }));
-      var group = new THREE.Group(); group.add(mesh, wire); scene.add(group);
-      var head = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.6, 3.1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16 })); head.position.y = 1.1; group.add(head);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.75)); var dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(3, 6, 4); scene.add(dl);
-
-      var rotY = -0.55, tilt = 0.5, drag = null, paused = false, visible = true, last = performance.now(), tPlay = 0;
-      function size() { var w = stage.clientWidth, hh = Math.max(220, Math.round(w * 0.46)); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, hh, false); canvas.style.width = w + 'px'; canvas.style.height = hh + 'px'; camera.aspect = w / hh; camera.updateProjectionMatrix(); }
-      size(); window.addEventListener('resize', size);
-      canvas.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, r: rotY, t: tilt }; canvas.setPointerCapture(e.pointerId); stage.classList.add('is-drag'); });
-      canvas.addEventListener('pointermove', function (e) { if (!drag) return; rotY = drag.r + (e.clientX - drag.x) * 0.008; tilt = Math.max(0.15, Math.min(1.1, drag.t + (e.clientY - drag.y) * 0.005)); });
-      var up = function () { drag = null; stage.classList.remove('is-drag'); }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-      btn.addEventListener('click', function () { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause'; btn.setAttribute('aria-pressed', String(paused)); });
-      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { threshold: 0.1 }).observe(stage);
-
-      (function loop(now) {
-        requestAnimationFrame(loop);
-        if (!visible || document.hidden || !fig.isConnected) return;
-        var dt = Math.min(0.05, (now - last) / 1000); last = now;
-        if (!paused) { if (!drag) rotY += dt * 0.12; tPlay = (tPlay + dt * 0.16) % 1; }
-        head.position.x = (tPlay - 0.5) * 6;
-        group.rotation.y = rotY; camera.position.set(0, 3.2 * Math.sin(tilt) + 1, 6.3 * Math.cos(tilt * 0.4)); camera.lookAt(0, 0.5, 0);
-        renderer.render(scene, camera);
-      })(performance.now());
-    }).catch(fallback);
-  }
-
-  window.addEventListener('rk:sheet', function (e) {
-    var t = String((e.detail && e.detail.title) || '').toLowerCase(); if (t.indexOf('copd') !== 0) return;
-    setTimeout(function () {
-      var host = document.querySelector('.craft-case-study-sheet'); if (!host || host.querySelector('.rk-spectro')) return;
-      var anchor = host.querySelector('.rk-diagram') || host.querySelector('.cs-sheet-grid'); if (!anchor) return;
-      var fig = make(); anchor.parentNode.insertBefore(fig, anchor.nextSibling);
-      if (!('IntersectionObserver' in window)) { start(fig); return; }
-      var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); start(fig); } }, { rootMargin: '120px' });
-      io.observe(fig);
-    }, 90);
+const views = [
+  ['Breath','The waveform shows amplitude over time. Listen for a tone in the second breath and three brief clicks in the third.'],
+  ['Spectrum','The same signal split into 128 Mel bands. Brighter peaks carry more energy. Look for the narrow ridge at 5 seconds.'],
+  ['Results','Reported on ICBHI 2017 with patient-level splits. Screening separates healthy and COPD recordings. Severity covers four classes.']
+];
+function ramp(value) {
+  const stops=[[29,25,65],[120,99,244],[255,212,94]];
+  const x=Math.min(2,value*2.5), i=x<1?0:1;
+  return stops[i].map((c,j)=>c+(stops[i+1][j]-c)*(x-i));
+}
+function drawFlat(canvas, data) {
+  canvas.width=frames; canvas.height=bands;
+  const ctx=canvas.getContext('2d'), image=ctx.createImageData(frames,bands);
+  data.forEach((v,k)=>{
+    const x=Math.floor(k/bands), y=bands-1-(k%bands);
+    image.data.set([...ramp(v),255],4*(y*frames+x));
   });
-})();
+  ctx.putImageData(image,0,0);
+}
+function drawWave(canvas, pcm) {
+  canvas.width=900; canvas.height=360;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#211b44'; ctx.fillRect(0,0,900,360);
+  for (let i=0; i<900; i++) {
+    if (i%50===0) { ctx.fillStyle='#484171'; ctx.fillRect(i,0,1,360); }
+    const stride=pcm.length/canvas.width;
+    const chunk=pcm.subarray(i*stride,(i+1)*stride);
+    const top=Math.max(...chunk), bottom=Math.min(...chunk);
+    ctx.fillStyle=['#aa99ff','#8beed4','#ffd471'][Math.floor(i/300)];
+    ctx.fillRect(i,180-300*top,1,1+300*(top-bottom));
+  }
+}
+
+// Render only on a changed view, a scrub, or user-initiated playback.
+function surface(T, canvas, data) {
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+  const scene=new T.Scene(), camera=new T.OrthographicCamera(-3.8,3.8,2.3,-2.3,.1,40);
+  const geo=new T.PlaneGeometry(6,3,frames-1,bands-1);
+  geo.rotateX(-Math.PI/2);
+  const colors=new Float32Array(data.length*3);
+  for(let i=0;i<frames;i++) for(let j=0;j<bands;j++){
+    const idx=(bands-1-j)*frames+i, value=data[i*bands+j];
+    geo.attributes.position.setY(idx,value*1.8);
+    colors.set(ramp(value).map(c=>c/255),idx*3);
+  }
+  geo.setAttribute('color',new T.BufferAttribute(colors,3));
+  const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
+  scene.add(mesh);
+  const cursor=new T.Mesh(new T.PlaneGeometry(3,2),new T.MeshBasicMaterial({
+    color:0xfff6da,transparent:true,opacity:.24,side:T.DoubleSide
+  }));
+  cursor.rotation.y=Math.PI/2;
+  cursor.position.y=1;
+  scene.add(cursor);
+  camera.position.set(0,7,8);
+  camera.lookAt(0,.6,0);
+  renderer.setSize(800,480,false);
+  return {
+    draw(angle,time) {
+      cursor.position.x=6*(time/seconds-.5);
+      scene.rotation.y=angle;
+      renderer.render(scene,camera);
+    },
+    dispose() {
+      for(const obj of [mesh,cursor]) { obj.geometry.dispose(); obj.material.dispose(); }
+      renderer.dispose();
+      if (!canvas.isConnected) renderer.forceContextLoss();
+    }
+  };
+}
+
+export function breathLab(sheet,modal) {
+  const cover=sheet.querySelector('.cs-sheet-banner-wrap');
+  const fig=document.createElement('figure');
+  fig.className='claim-demo breath-lab';
+  fig.innerHTML=`
+    <span class="cs-tape" aria-hidden="true"></span>
+    <div class="claim-story">
+      <h4>SHWASA · Anatomy of a breath</h4>
+      <div class="claim-steps" role="group" aria-label="Explore the research">
+        ${views.map(([label])=>`<button type="button" aria-controls="breath-display">
+          <span class="claim-object" aria-hidden="true"></span><span class="claim-label">${label}</span>
+        </button>`).join('')}
+      </div>
+      <p class="claim-note" aria-live="polite"></p>
+    </div>
+    <div class="claim-clip lab-monitor" id="breath-display">
+      <div class="lab-head"><strong></strong><button type="button" class="lab-flat" hidden>2D</button></div>
+      <div class="lab-plot">
+        <canvas class="lab-wave" hidden role="img" aria-label="Synthetic waveform of three breaths with short spikes in the third"></canvas>
+        <canvas class="lab-map" role="img" aria-label="Spectrogram of three synthetic breaths. Time runs left to right and frequency increases upwards."></canvas>
+        <canvas class="lab-solid" hidden role="img" aria-label="Rotatable spectrogram. Height and brightness show energy, horizontal position shows time and depth shows frequency."></canvas>
+        <i aria-hidden="true"></i>
+      </div>
+      <div class="lab-axis" aria-hidden="true"></div>
+      <div class="lab-controls">
+        <button type="button" class="lab-play">Listen</button>
+        <input aria-label="Time in synthetic recording" type="range" min="0" max="9" step=".05" value="0">
+        <span>0.0 s</span>
+      </div>
+      <div class="lab-results" hidden>
+        <span>Screening accuracy <b>87.73%</b></span>
+        <span>Screening AUC <b>0.93</b></span>
+        <span>Severity accuracy <b>91.58%</b></span>
+        <small>920 recordings · 6,898 respiratory cycles</small>
+      </div>
+    </div>
+    <figcaption><span>Synthetic audio · No patient data · Research only</span>
+      <a href="./copd-detection.html">Study notes</a><a target="_blank" rel="noopener">Screenshot</a>
+    </figcaption>`;
+  const get=s=>fig.querySelector(s);
+  get('a[target]').href=cover.querySelector('img').src;
+  cover.replaceWith(fig);
+  const pcm=synthesize(), data=spectrum(pcm);
+  const map=get('.lab-map'), wave=get('.lab-wave'), solid=get('.lab-solid');
+  drawWave(wave,pcm);
+  drawFlat(map,data);
+  const buttons=[...fig.querySelectorAll('.claim-steps button')];
+  const play=get('.lab-play'), slider=get('input'), toggle=get('.lab-flat');
+  const media=matchMedia('(prefers-reduced-motion:no-preference) and (pointer:fine) and (min-width: 851px)');
+  let index=1, angle=-.34, flat=false, plot, drag, time=0, frame, source, audio, startTime, disposed=false;
+  function draw(){
+    if(!solid.hidden && plot) plot.draw(angle,time);
+    get('.lab-plot i').style.left=(100*time/seconds)+'%';
+    get('.lab-controls span').textContent=time.toFixed(1)+' s';
+    slider.value=time;
+  }
+  function select(i){
+    index=i;
+    if(i===2) pause();
+    buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+    get('.claim-note').textContent=views[i][1];
+    get('.lab-results').hidden=i!==2;
+    get('.lab-controls').hidden=get('.lab-plot').hidden=i===2;
+    wave.hidden=i!==0;
+    solid.hidden=i!==1 || !plot || flat;
+    map.hidden=i!==1 || !solid.hidden;
+    toggle.hidden=i!==1 || !plot;
+    toggle.textContent=flat?'Show 3D':'Show 2D';
+    get('.lab-head strong').textContent=i===2?'Reported results':i===0?'Amplitude · 16 kHz':
+      solid.hidden?'Log-Mel · 128 bands':'Log-Mel · Drag to rotate';
+    get('.lab-axis').hidden=i===2;
+    get('.lab-axis').textContent = i===0 ? 'Amplitude ↑   ·   Time →' :
+      solid.hidden ? 'Frequency ↑   ·   Time →' : 'Height = energy   ·   Depth = frequency';
+    get('.lab-plot i').hidden=!solid.hidden;
+    draw();
+  }
+  buttons.forEach((b,i)=>{
+    b.onclick=()=>select(i);
+    b.onpointermove=e=>{
+      if(!media.matches) return;
+      const r=b.getBoundingClientRect();
+      b.style.setProperty('--view',Math.min(4,Math.max(0,Math.floor((e.clientX-r.left)*5/r.width)))*25+'%');
+    };
+    b.onpointerleave=()=>b.style.removeProperty('--view');
+  });
+  toggle.onclick=()=>{flat=!flat; select(index);};
+  function rotate(value){ angle=value; draw(); }
+  solid.onpointerdown=e=>{
+    solid.setPointerCapture(e.pointerId);
+    drag={x:e.clientX,angle};
+  };
+  solid.onpointermove=e=>{ if(drag) rotate(drag.angle+(e.clientX-drag.x)*.012); };
+  solid.onlostpointercapture=()=>{drag=null;};
+  solid.tabIndex=0;
+  solid.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
+  solid.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.stopPropagation(); e.preventDefault();
+    rotate(angle+(e.key==='ArrowLeft'?-.2:.2));
+  };
+  function pause(){
+    cancelAnimationFrame(frame);
+    if(source){source.onended=null;source.stop();source.disconnect();source=null;}
+    play.textContent='Listen';
+  }
+  let lastDraw=-Infinity;
+  function tick(now=performance.now()){
+    time=Math.min(seconds,audio.currentTime-startTime);
+    if(now-lastDraw>=33){ draw(); lastDraw=now; }
+    if(time<seconds) frame=requestAnimationFrame(tick);
+  }
+  function listen(){
+    pause();
+    audio ??= new AudioContext();
+    audio.resume().catch(pause);
+    if(time>=seconds) time=0;
+    const buffer=audio.createBuffer(1,pcm.length,rate);
+    buffer.copyToChannel(pcm,0);
+    source=audio.createBufferSource();
+    source.buffer=buffer;
+    source.connect(audio.destination);
+    source.onended=()=>{pause();time=seconds;draw();};
+    lastDraw=-Infinity;
+    startTime=audio.currentTime-time;
+    source.start(0,time);
+    play.textContent='Pause';
+    tick();
+  }
+  if(!window.AudioContext) play.hidden=true;
+  play.onclick=()=>source?pause():listen();
+  slider.oninput=()=>{pause();time=Number(slider.value);draw();};
+  function reset(){
+    const old=plot;
+    plot=null;
+    old?.dispose();
+    select(index);
+  }
+  async function load(){
+    if(disposed || modal.classList.contains('cs-morphing')) return;
+    if(!media.matches){reset();return;}
+    try {
+      const T=await import('../vendor/three.module.js');
+      if(disposed || plot || !media.matches) return;
+      plot=surface(T,solid,data);
+      select(index);
+    } catch {reset();}
+  }
+  select(index);
+  load();
+  media.addEventListener('change',load);
+  solid.addEventListener('webglcontextlost',()=>{ if(plot) reset(); });
+  const visibility=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting) pause();});
+  visibility.observe(fig);
+  const hide=()=>{if(document.hidden)pause();};
+  document.addEventListener('visibilitychange',hide);
+  const watcher=new MutationObserver(()=>{
+    if(modal.classList.contains('active') && fig.isConnected) {
+      if(!plot && media.matches) load();
+      return;
+    }
+    disposed=true;
+    watcher.disconnect();visibility.disconnect();
+    media.removeEventListener('change',load);
+    document.removeEventListener('visibilitychange',hide);
+    pause(); audio?.close(); solid.remove();plot?.dispose();plot=null;
+  });
+  watcher.observe(modal,{attributes:true,attributeFilter:['class']});
+  watcher.observe(sheet,{childList:true});
+}

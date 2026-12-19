@@ -22,9 +22,8 @@
   <link rel="canonical" href="https://rajathkiran.me/resume.html" />
   <link rel="icon" href="./assets/images/favicons/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicons/favicon-32x32.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/css/fonts.css">
   <link rel="stylesheet" href="./assets/css/style.min.css?v=1.3">
   <link rel="stylesheet" href="./assets/css/standalone.css?v=1.0">
   <link rel="stylesheet" href="./assets/css/resume-viewer.css">
@@ -101,6 +100,11 @@
 
   <main class="viewer-main">
     <div id="canvasContainer" class="canvas-container">
+      <div class="viewer-fallback" hidden>
+        <h1>Rajath Kiran A</h1>
+        <p>The preview couldn’t load. You can still read the original résumé.</p>
+        <a href="./assets/resumes/Rajath_Kiran_A_Resume.pdf">Open résumé PDF</a>
+      </div>
       <canvas id="pdfCanvas" class="pdf-canvas" role="img" aria-label="Resume PDF"></canvas>
       <div id="skeleton" class="skeleton" aria-hidden="true">
         <div class="skeleton-shimmer"></div>
@@ -110,7 +114,7 @@
 
   <div id="toast-container" class="toast-container"></div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.9.179/pdf.min.js"></script>
+  <script src="./assets/vendor/pdfjs-3.9.179/pdf.min.js" integrity="sha384-heDsQANpNdbM5alo+Ngz8BlT0GChzoztNKD3p80SBsDm82w0n/E0YyS7ZCcs/y54" crossorigin="anonymous"></script>
   <script src="./assets/js/resume-viewer.js" defer></script>
 </body>
 </html>

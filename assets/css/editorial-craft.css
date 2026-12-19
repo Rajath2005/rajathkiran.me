@@ -243,12 +243,14 @@ body[data-theme="dark"] .notebook-ruler {
   }
 }
 
-/* Hide default cursor on desktop */
-@media (min-width: 769px) {
-
-  body,
-  body * {
-    cursor: none !important;
+/* Native dialogs paint above every document z-index. Only replace the
+   system pointer when the custom arrow can actually be seen. */
+body { cursor: auto; }
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+  body:has(> .gurjot-cursor:not([hidden])):not(.rk-lock, .craft-pal-lock,
+    :has(dialog[open], [role="dialog"].active, .modal-container.active)) {
+    &, & * { cursor: none !important; }
+    & > .gurjot-cursor { display: flex; }
   }
 }
 
@@ -276,13 +278,16 @@ body[data-theme="dark"] #bg-canvas {
 /* ============================================================================
    ALWAYS-VISIBLE GURJOT-STYLE CURSOR (Arrow + Pill Label)
 ============================================================================ */
+.gurjot-cursor[hidden] { display: none; }
+.gurjot-cursor.near-right .gurjot-cursor__label { position: absolute; right: calc(100% + 8px); }
+.gurjot-cursor.near-bottom .gurjot-cursor__label { translate: 0 -32px; }
 .gurjot-cursor {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 999999;
   pointer-events: none;
-  display: flex;
+  display: none;
   align-items: flex-start;
   gap: 6px;
   will-change: transform;
@@ -335,13 +340,6 @@ body[data-theme="dark"] #bg-canvas {
 /* Hover state: arrow scales slightly */
 .gurjot-cursor.hovering .gurjot-cursor__arrow {
   transform: scale(0.85);
-}
-
-/* Hide on mobile/touch devices */
-@media (max-width: 768px) {
-  .gurjot-cursor {
-    display: none !important;
-  }
 }
 
 /* Legacy pill cursor — hidden, replaced by gurjot-cursor */
@@ -1650,8 +1648,11 @@ section.projects .project-item:nth-child(4n+4)>a {
   background: var(--tint-2);
 }
 
-.craft-proof-card:hover {
-  transform: translateY(-4px);
+.craft-proof-top span:last-child { font-size: 18px; line-height: 1; }
+.craft-proof-card:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 4px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .craft-proof-top span:last-child { transition: transform .18s ease; }
+  .craft-proof-card:hover .craft-proof-top span:last-child { transform: translate(2px, -2px); }
 }
 
 .craft-proof-top {
@@ -1666,7 +1667,7 @@ section.projects .project-item:nth-child(4n+4)>a {
 }
 
 .craft-proof-value {
-  font-size: 28px;
+  font-size: 36px;
   font-weight: 800;
   color: var(--ink-primary);
   letter-spacing: -0.03em;
@@ -1680,9 +1681,9 @@ section.projects .project-item:nth-child(4n+4)>a {
 }
 
 .craft-proof-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-secondary);
-  line-height: 1.35;
+  line-height: 1.45;
 }
 
 /* --- B. Editorial Case-Study Drawer (Replaces "Preview Not Available") --- */
@@ -2487,8 +2488,8 @@ section.projects .project-item.active>a {
 /* Scroll reveal base state */
 .scroll-reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+  transform: translateY(12px);
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -2759,20 +2760,21 @@ article.contact>header .article-title {
 
   .craft-deck-stage {
     position: relative;
-    height: 330px;
+    height: 400px;
     width: 100%;
     margin: 10px 0 18px;
     display: flex !important;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     user-select: none;
     perspective: 1000px;
   }
 
   .craft-deck-card {
     position: absolute;
-    width: 100%;
+    top: 8px;
+    width: calc(100% - 12px);
     max-width: 310px;
     height: 315px;
     background: var(--surface-card);
@@ -2784,8 +2786,7 @@ article.contact>header .article-title {
     flex-direction: column;
     justify-content: space-between;
     cursor: pointer;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-    will-change: transform;
+    transition: none;
   }
 
   .craft-deck-card[data-pos="0"] {
@@ -2805,8 +2806,31 @@ article.contact>header .article-title {
     background: var(--tint-1);
   }
 
-  .craft-deck-card:hover[data-pos="0"] {
-    transform: translate3d(0, -6px, 0) rotate(0deg) scale(1.02);
+  .craft-deck-card[inert] { pointer-events: none; }
+  .deck-card-foot span:last-child { color: var(--accent-text); font-size: 13px; }
+  .deck-controls { display: flex; gap: 16px; align-items: center; color: var(--ink-primary); }
+  .deck-controls output { font: 600 13px 'JetBrains Mono', monospace; }
+  .deck-controls button {
+    min-height: 44px; padding: 0 18px; border-radius: 24px;
+    border: 1.5px solid var(--border-strong); box-shadow: 0 3px var(--border-strong);
+    background: var(--surface-card); color: inherit; font-size: 14px; font-weight: 700;
+    transition: none;
+  }
+  .craft-deck-stage :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .deck-controls button:active { transform: translateY(2px); box-shadow: 0 1px var(--border-strong); }
+    .craft-deck-card[data-pos="0"] {
+      transition: transform 300ms cubic-bezier(.22,1,.36,1), box-shadow 200ms ease-out;
+      box-shadow: var(--shadow-offset), 0 9px 14px #22164126;
+    }
+    .craft-deck-card.tucking { animation: deck-tuck 300ms ease-out; }
+    @keyframes deck-tuck {
+      0% { z-index: 4; transform: translate3d(0,0,0) rotate(-1.5deg); }
+      40% { z-index: 4; transform: translate3d(-18px,-5px,0) rotate(-5deg) scale(.97); }
+      41% { z-index: 1; }
+      100% { z-index: 1; transform: translate3d(-14px,22px,-40px) rotate(-4deg) scale(.9); }
+    }
   }
 
   .deck-card-img {
@@ -3014,13 +3038,16 @@ article.contact>header .article-title {
    HERO v3: letter-rise greeting, pen-stroke underline, lede, CTAs, story fold
 ============================================================================ */
 .craft-hero-greeting {
-  font-size: clamp(46px, 7.2vw, 72px) !important;
+  font-size: clamp(42px, 7.4vw, 90px) !important;
   margin-bottom: 18px !important;
 }
 
-.craft-hero-line {
-  display: block;
-}
+.craft-hero-line { display: block; }
+.craft-hero-line:first-child { font-size: .69em; }
+article.about > header { padding-top: 0 !important; }
+article.about .about-text { position: static; animation: none; }
+article.about .craft-scribble { width: 100% !important; max-width: none; height: .17em; }
+
 
 .craft-word {
   display: inline-block;
@@ -3029,19 +3056,14 @@ article.contact>header .article-title {
 
 .craft-letter {
   display: inline-block;
-  animation: craftLetterRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: craftInk .16s ease-out backwards;
   animation-delay: calc(var(--i) * 38ms + 80ms);
 }
 
-@keyframes craftLetterRise {
-  from {
-    opacity: 0;
-    transform: translateY(0.45em) rotate(-4deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* Leave space for the overhang of the handwritten capitals. */
+@keyframes craftInk {
+  from { clip-path: inset(-30% 130% -30% -30%); }
+  to   { clip-path: inset(-30% -40% -30% -30%); }
 }
 
 .craft-hero-name {
@@ -3062,9 +3084,8 @@ article.contact>header .article-title {
 .craft-scribble path {
   fill: none;
   stroke: var(--accent-purple);
-  stroke-width: 4;
+  stroke-width: 3.5;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: craftScribbleDraw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.95s forwards;
@@ -3076,11 +3097,12 @@ article.contact>header .article-title {
   }
 }
 
-.craft-hero-lede {
-  font-size: clamp(18px, 2.2vw, 22px) !important;
+.about-text .craft-hero-lede {
+  font-size: clamp(16px, 1.52vw, 19px) !important;
   line-height: 1.5 !important;
   font-weight: 500;
-  max-width: 34em;
+  max-width: min(48%, 29em);
+  text-wrap: pretty;
   margin: 10px 0 22px !important;
   color: var(--ink-primary) !important;
   animation: heroFadeUp 0.6s ease-out 0.5s both;
@@ -3105,7 +3127,7 @@ article.contact>header .article-title {
   flex-wrap: wrap;
   gap: 14px;
   align-items: center;
-  margin-bottom: 30px;
+  margin-bottom: 42px;
   animation: heroFadeUp 0.6s ease-out 0.6s both;
 }
 
@@ -3222,6 +3244,29 @@ article.contact>header .article-title {
 .craft-proof-bento {
   margin-bottom: 26px !important;
 }
+@media (max-width: 940px) {
+  .about-text .craft-hero-lede { max-width: 34em; }
+  .craft-proof-bento { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  .craft-hero-greeting { font-size: min(14vw, 72px) !important; }
+  .craft-hero-line:first-child { font-size: .77em; }
+  .about-text .craft-hero-lede { font-size: 15px !important; }
+  .craft-cta-row { flex-wrap: nowrap; gap: 10px; }
+  .craft-cta-row button {
+    justify-content: center;
+    padding: 11px 4px !important;
+    font-size: clamp(11px, 3.35vw, 14px) !important;
+    flex: 1;
+    gap: 4px;
+  }
+  .craft-proof-card { padding: 14px 12px; justify-content: start; gap: 10px; }
+  .craft-proof-top { font-size: 10px; }
+  .craft-proof-label { line-height: 1.4; }
+  .craft-proof-value { font-size: 26px; }
+  .craft-proof-sub { font-size: 11.5px; }
+}
+
 
 /* ============================================================================
    CASE-STUDY SHEET v2: tint, tape, status stamp, prev/next, card<->sheet morph
@@ -3230,7 +3275,7 @@ article.contact>header .article-title {
   background: color-mix(in srgb, var(--cs-tint, transparent) 45%, var(--surface-card));
   transition: opacity 0.12s ease;
 }
-.craft-case-study-sheet.cs-swap { opacity: 0; }
+html:has([data-project-modal-container].active) { overflow: hidden; }
 
 .cs-sheet-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
@@ -3332,45 +3377,16 @@ article.contact>header .article-title {
 }
 
 /* ============================================================================
-   PAGE TURN: only the active page slides (direction follows tab order).
-   The identity bar, navbar and dock stay put.
-============================================================================ */
-article.active { view-transition-name: rk-page; }
-
-:root[data-vt-dir] article.active { animation: none; }
-
-:root[data-vt-dir] ::view-transition-old(rk-page),
-:root[data-vt-dir] ::view-transition-new(rk-page) {
-  animation-duration: 0.38s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  animation-fill-mode: both;
-}
-:root[data-vt-dir="forward"] ::view-transition-old(rk-page) { animation-name: rkOutLeft; }
-:root[data-vt-dir="forward"] ::view-transition-new(rk-page) { animation-name: rkInRight; }
-:root[data-vt-dir="back"] ::view-transition-old(rk-page) { animation-name: rkOutRight; }
-:root[data-vt-dir="back"] ::view-transition-new(rk-page) { animation-name: rkInLeft; }
-
-@keyframes rkOutLeft  { to   { opacity: 0; transform: translateX(-36px); } }
-@keyframes rkInRight  { from { opacity: 0; transform: translateX(36px); } }
-@keyframes rkOutRight { to   { opacity: 0; transform: translateX(36px); } }
-@keyframes rkInLeft   { from { opacity: 0; transform: translateX(-36px); } }
-
-@media (prefers-reduced-motion: reduce) {
-  :root[data-vt-dir] ::view-transition-old(rk-page),
-  :root[data-vt-dir] ::view-transition-new(rk-page) { animation: none; }
-}
-
-/* ============================================================================
    HINT NOTE: draggable sticky in the hero's empty right half (desktop only)
 ============================================================================ */
 .craft-hint-note {
   --note-tilt: 3deg;
   display: none;
   position: absolute;
-  top: 64px;
-  right: 56px;
-  width: 214px;
-  padding: 26px 20px 18px;
+  top: 72px;
+  right: 4%;
+  width: 186px;
+  padding: 26px 14px 16px;
   background: #fde68a; /* a sticky note stays yellow in both themes */
   color: #3b2f12;
   border: 1.5px solid #18181b;
@@ -3381,7 +3397,7 @@ article.active { view-transition-name: rk-page; }
   touch-action: none;
   user-select: none;
   z-index: 5;
-  animation: heroFadeUp 0.7s ease-out 1.3s both;
+  animation: heroFadeUp 0.5s ease-out .45s backwards;
 }
 
 @media (min-width: 1100px) {
@@ -3410,7 +3426,7 @@ article.active { view-transition-name: rk-page; }
 .craft-hint-text {
   margin: 0 !important;
   font-family: 'Caveat', cursive;
-  font-size: 22px !important;
+  font-size: 19px !important;
   font-weight: 700;
   line-height: 1.25 !important;
   color: #3b2f12 !important;

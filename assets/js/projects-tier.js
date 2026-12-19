@@ -28,6 +28,15 @@
     first.forEach(function (f) {
       var li = by[f[0]]; li.classList.add('is-featured');
       var content = li.querySelector('.project-content'), title = li.querySelector('.project-title');
+      // Pair a narrow demo capture with its app screen like two overlapping prints.
+      var detail = li.querySelector('.project-secondary-image');
+      var frame = li.querySelector('.project-img-wrapper');
+      if (detail && frame) {
+        var prints = document.createElement('div');
+        prints.className = 'rk-prints';
+        frame.before(prints);
+        prints.append(frame, detail);
+      }
       if (content && title && !content.querySelector('.rk-metrics')) {
         var m = document.createElement('div'); m.className = 'rk-metrics';
         m.innerHTML = f[1].map(function (x) { return '<span><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');

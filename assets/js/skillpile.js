@@ -32,13 +32,29 @@
     if (!drawer || drawer.querySelector('.rk-pile')) return;
     var small = window.innerWidth < 640;
     var list = SKILLS.slice(0, small ? 12 : SKILLS.length);
+    var sockets = SKILLS.find(function (skill) { return skill[0] === 'WebSockets'; });
+    if (!list.includes(sockets)) list.unshift(sockets);
     var wrap = document.createElement('div');
     wrap.className = 'rk-pile' + (RM ? ' is-static' : '');
     wrap.innerHTML = '<div class="rk-pile-head"><h4>Skill pile</h4><p>Drag them, throw them, or pick one to see where I used it.</p>' +
       '<button type="button" class="rk-pile-shake">Drop again</button></div><ul class="rk-pile-box"></ul>' +
-      '<p class="rk-pile-info" role="status" aria-live="polite">Nothing picked yet.</p>';
+      '<div class="rk-pile-info" aria-live="polite" aria-atomic="true"><p>Nothing picked yet.</p></div>';
     drawer.appendChild(wrap);
     var box = wrap.querySelector('.rk-pile-box'), info = wrap.querySelector('.rk-pile-info'), shake = wrap.querySelector('.rk-pile-shake');
+
+    var note = info.querySelector('p');
+    var proof = document.createElement('a');
+    proof.className = 'rk-skill-proof';
+    proof.href = '#projects/shramik-nyay';
+    proof.innerHTML = '<img width="76" height="89" alt="" loading="lazy" src="assets/images/Shramik-Nyay-demo.webp">' +
+      '<span><strong>WebSockets</strong><span class="rk-proof-note"></span><b>Read case study →</b></span>';
+    proof.querySelector('.rk-proof-note').textContent = sockets[1];
+    proof.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.RK_OPEN) return;
+      event.preventDefault();
+      window.RK_OPEN(proof.hash);
+    });
+    info.appendChild(proof);
 
     var items = list.map(function (s, i) {
       var li = document.createElement('li'), b = document.createElement('button');
@@ -48,11 +64,28 @@
     });
     function say(it) {
       items.forEach(function (o) { o.b.setAttribute('aria-pressed', String(o === it)); });
-      info.textContent = ''; var k = document.createElement('strong'); k.textContent = it.name + ': '; info.appendChild(k); info.appendChild(document.createTextNode(it.why));
+      var showProof = it.name === sockets[0];
+      info.classList.toggle('has-proof', showProof);
+      if (!showProof) {
+        var label = document.createElement('strong');
+        label.textContent = it.name + ': ';
+        note.replaceChildren(label, it.why);
+      }
       window.dispatchEvent(new CustomEvent('rk:star', { detail: items.indexOf(it) }));
     }
-    items.forEach(function (it) { it.b.addEventListener('click', function () { if (!it.moved) say(it); }); });
-    if (RM) { shake.hidden = true; return; }
+    items.forEach(function (it) { it.b.addEventListener('click', function (event) { if (!event.detail || !it.moved) say(it); }); });
+    if (RM) {
+      shake.hidden = true;
+      // Static chips can still receive a mouse click after a drag.
+      var socketChip = items.find(function (it) { return it.name === sockets[0]; });
+      socketChip.b.addEventListener('pointerdown', function (start) {
+        socketChip.moved = false;
+        socketChip.b.onpointermove = function (event) {
+          if (event.buttons && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 6) socketChip.moved = true;
+        };
+      });
+      return;
+    }
 
     var W = 0, H = 0, running = false, still = 0, z = 1;
     function measure() { W = box.clientWidth; H = box.clientHeight; items.forEach(function (it) { it.w = it.li.offsetWidth; it.h = it.li.offsetHeight; }); }

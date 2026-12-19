@@ -65,7 +65,6 @@ const attachKeyboardShortcuts = () => {
         }
         if (e.key === 'Escape') {
             document.getElementById('ai-chat-panel')?.classList.remove('active');
-            document.getElementById('modal')?.classList.remove('active');
             document.querySelectorAll('.modal-container.active, .project-modal-container.active').forEach(el => el.classList.remove('active'));
             return;
         }
@@ -208,167 +207,212 @@ const injectProjectTags = () => {
    CERTIFICATES RENDERING
 =================================================== */
 const ALL_CERTIFICATES = [
-    { id: 1, title: 'IEEE I2 Connect Competition Winning Cert', src: 'assets/images/certificate-1.webp', thumb: 'assets/images/certificate-1.webp', isPremium: true },
-    { id: 16, title: 'Node JS Certification', src: 'assets/images/certificate-16.webp', thumb: 'assets/images/certificate-16.webp', isPremium: true },
-    { id: 8, title: 'Responsive Web Design', src: 'assets/images/certificate-8.webp', thumb: 'assets/images/certificate-8.webp', isPremium: true },
-    { id: 26, title: 'Professional Certification', src: 'assets/images/certificate-26.pdf', thumb: 'assets/images/icon-pdf-placeholder.png', isPdf: true, isPremium: true },
-    { id: 6, title: 'Infosys SpringBoard', src: 'assets/images/certificate-6.webp', thumb: 'assets/images/certificate-6.webp', isPremium: true },
-    { id: 2, title: 'Aura 2K24 Competition Winner', src: 'assets/images/certificate-2.webp', thumb: 'assets/images/certificate-2.webp', isPremium: true },
-    { id: 19, title: 'Technical Certification', src: 'assets/images/certificate-19.pdf', thumb: 'assets/images/icon-pdf-placeholder.png', isPdf: true, isPremium: true },
-    { id: 24, title: 'Advanced Certification', src: 'assets/images/certificate-24.pdf', thumb: 'assets/images/icon-pdf-placeholder.png', isPdf: true, isPremium: true },
-    { id: 25, title: 'Specialized Training', src: 'assets/images/certificate-25.pdf', thumb: 'assets/images/icon-pdf-placeholder.png', isPdf: true, isPremium: true },
-    { id: 5, title: 'Linux for Beginners Certifications', src: 'assets/images/certificate-5.webp', thumb: 'assets/images/certificate-5.webp', isPremium: true },
-    { id: 7, title: 'Fundamental of CSS', src: 'assets/images/certificate-7.webp', thumb: 'assets/images/certificate-7.webp', isPremium: false },
-    { id: 9, title: 'Basic CSS', src: 'assets/images/certificate-9.webp', thumb: 'assets/images/certificate-9.webp', isPremium: false },
-    { id: 10, title: 'Intro to Cybersecurity', src: 'assets/images/certificate-10.webp', thumb: 'assets/images/certificate-10.webp', isPremium: false },
-    { id: 11, title: 'Git Sheet', src: 'assets/images/certificate-11.webp', thumb: 'assets/images/certificate-11.webp', isPremium: false },
-    { id: 12, title: 'Open Source', src: 'assets/images/certificate-12.webp', thumb: 'assets/images/certificate-12.webp', isPremium: false },
-    { id: 13, title: 'Fundamentals of HTML', src: 'assets/images/certificate-13.webp', thumb: 'assets/images/certificate-13.webp', isPremium: false },
-    { id: 14, title: 'CHATGPT', src: 'assets/images/certificate-14.webp', thumb: 'assets/images/certificate-14.webp', isPremium: false },
-    { id: 15, title: 'Code360 Masterclass', src: 'assets/images/certificate-15.webp', thumb: 'assets/images/certificate-15.webp', isPremium: false },
-    { id: 17, title: 'Certificate 17', src: 'assets/images/certificate-17.pdf', thumb: 'assets/images/icon-pdf-placeholder.png', isPdf: true, isPremium: false },
-    { id: 18, title: 'Certificate 18', src: 'assets/images/certificate-18.webp', thumb: 'assets/images/certificate-18.webp', isPremium: false },
-    { id: 20, title: 'Certificate 20', src: 'assets/images/certificate-20.pdf', thumb: 'assets/images/icon-pdf-placeholder.png', isPdf: true, isPremium: false },
-    { id: 21, title: 'Certificate 21', src: 'assets/images/certificate-21.pdf', thumb: 'assets/images/icon-pdf-placeholder.png', isPdf: true, isPremium: false },
-    { id: 22, title: 'Certificate 22', src: 'assets/images/certificate-22.pdf', thumb: 'assets/images/icon-pdf-placeholder.png', isPdf: true, isPremium: false },
-    { id: 23, title: 'Certificate 23', src: 'assets/images/certificate-23.pdf', thumb: 'assets/images/icon-pdf-placeholder.png', isPdf: true, isPremium: false },
+    { id: 27, issuer: 'DeepLearning.AI', title: 'Agentic AI', featured: true,
+      verify: 'https://www.deeplearning.ai/certificates/8cd60109-4139-47ff-8459-eaf3adfaf76e' },
+    { id: 28, issuer: 'DeepLearning.AI', title: 'Building Agentic RAG with LlamaIndex', featured: true,
+      record: 'Accomplishment',
+      course: 'https://www.deeplearning.ai/courses/building-agentic-rag-with-llamaindex',
+      verify: 'https://www.deeplearning.ai/accomplishments/6d7b8c4c-0673-4869-af7e-ee65be7c4996?accomplishmentId=6d7b8c4c-0673-4869-af7e-ee65be7c4996&usp=sharing' },
+    { id: 1, issuer: 'IEEE', title: 'I² Connect competition winner', featured: true },
+    { id: 16, issuer: 'Scaler', title: 'Node.js Certification Course', featured: true },
+    { id: 8, issuer: 'freeCodeCamp', title: 'Responsive Web Design', featured: true },
+    { id: 26, issuer: 'NPTEL · IIT Madras', title: 'The Joy of Computing Using Python', pdf: 26, featured: true },
+    { id: 6, issuer: 'Infosys Springboard', title: 'Programming Using C++', featured: true },
+    { id: 2, issuer: 'VCET', title: 'Aura 2K24 Competition Winner', featured: true },
+    { id: 19, issuer: 'Google · Coursera', title: 'Google AI Essentials', pdf: 19, featured: true,
+      verify: 'https://coursera.org/verify/specialization/7BMIAEGXGLWQ' },
+    { id: 24, issuer: 'Cisco Networking Academy', title: 'Introduction to Cybersecurity', pdf: 24, featured: true },
+    { id: 25, issuer: 'Google · Coursera', title: 'Google Prompting Essentials', pdf: 25, featured: true,
+      verify: 'https://coursera.org/verify/specialization/MPVHJ1TG2546' },
+    { id: 5, issuer: 'Infosys Springboard', title: 'Linux for Beginners', featured: true },
+    { id: 7, issuer: 'Code360', title: 'Fundamentals of CSS' },
+    { id: 9, issuer: 'HackerRank', title: 'CSS (Basic)' },
+    { id: 10, issuer: 'HP LIFE', title: 'Introduction to Cybersecurity Awareness', pdf: 20 },
+    { id: 11, issuer: 'IBM SkillsBuild', title: 'Git Cheat Sheet – 50 Git Commands You Should Know' },
+    { id: 12, issuer: 'IBM SkillsBuild', title: 'What Is Open Source?' },
+    { id: 13, issuer: 'Code360', title: 'Fundamentals of HTML' },
+    { id: 14, issuer: 'Code360', title: 'ChatGPT' },
+    { id: 15, issuer: 'Coding Ninjas', title: 'Code360 Masterclass' },
+    { id: 17, issuer: 'Anthropic', title: 'Claude 101', pdf: 17 },
+    { id: 18, issuer: 'Wilco', title: 'Enhanced Development with GitHub Copilot Integration', pdf: 23 },
+    { id: 21, issuer: 'Google · Coursera', title: 'Introduction to AI', pdf: 21,
+      verify: 'https://coursera.org/verify/2QH89N64PVSE' },
+    { id: 22, issuer: 'Anthropic', title: 'Introduction to Model Context Protocol', pdf: 22,
+      verify: 'https://verify.skilljar.com/c/y9k3bsdhp66y' }
 ];
 
-const renderCertificates = () => {
+// All PDFs are single-page. Local renderings also work without a PDF plug-in.
+// HP LIFE and Wilco each have both an original image and an original PDF.
+const certImage = c => `assets/images/certificate-${c.id}.webp`;
+const certPreview = c => c.pdf && c.id !== 18 ? `assets/images/credentials/${c.pdf}.webp` : certImage(c);
+
+function renderCertificates() {
     const container = document.getElementById('dynamic-certificates-container');
     if (!container) return;
-
-    let html = `
-        <div class="cert-category">
-            <h4 class="cert-category-title" style="margin-bottom: 20px; font-size: 18px; color: var(--white-2); display: flex; align-items: center; gap: 8px;"><ion-icon name="trophy" style="color: var(--orange-yellow-crayola);"></ion-icon> Premium & Featured</h4>
-            <ul class="certificate-list">
-    `;
-
-    ALL_CERTIFICATES.filter(c => c.isPremium).forEach(cert => {
-        html += buildCertItem(cert, true);
-    });
-
-    html += `
+    const ribbon = `<svg aria-hidden="true" width="44" height="52" viewBox="0 0 44 52" fill="none"
+        stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M11 30 6 49l9-5 5 6 2-13 4 13 5-6 8 4-6-18"/>
+        <circle cx="22" cy="19" r="17"/><path d="m13 19 6 6 12-13"/>
+    </svg>`;
+    container.innerHTML = `
+        <div class="cert-index">
+            <input type="search" aria-label="Find a certificate by title or issuer" placeholder="Search title or issuer">
+            <span role="status"></span>
+        </div>
+        ${['Premium & Featured', 'Foundational Skills'].map((title, group) => `
+          <div class="cert-category">
+            <h4 class="cert-category-title">${title}</h4>
+            <ul class="certificate-list" id="cert-list-${group}">
+              ${ALL_CERTIFICATES.filter(c => Boolean(c.featured) === !group).map(c => `
+                <li class="certificate-item ${c.featured ? 'premium-cert-item' : ''}">
+                  <button type="button" data-cert="${c.id}" aria-haspopup="dialog">
+                    ${c.record ? `<span class="credential-cover">${ribbon}${c.record}</span>`
+                        : `<img class="cert-img-wrapper" loading="lazy" src="${certPreview(c)}" alt="">`}
+                    <span>${c.issuer}</span>
+                    <b>${c.title}</b>
+                  </button>
+                </li>`).join('')}
             </ul>
-        </div>
-        <div class="cert-category" style="margin-top: 40px;">
-            <h4 class="cert-category-title" style="margin-bottom: 20px; font-size: 18px; color: var(--light-gray); display: flex; align-items: center; gap: 8px;"><ion-icon name="medal"></ion-icon> Foundational Skills</h4>
-            <div style="position: relative;">
-                <ul class="certificate-list" id="foundational-certs-list" style="max-height: 380px; overflow: hidden; position: relative; transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1);">
-    `;
+          </div>`).join('')}
+        <button type="button" id="view-more-certs-btn" aria-controls="cert-list-1"></button>`;
 
-    ALL_CERTIFICATES.filter(c => !c.isPremium).forEach(cert => {
-        html += buildCertItem(cert, false);
-    });
+    const search = container.querySelector('input');
+    const count = container.querySelector('[role=status]');
+    const more = container.querySelector('#view-more-certs-btn');
+    const cards = [...container.querySelectorAll('[data-cert]')];
+    const categories = container.querySelectorAll('.cert-category');
+    const dialog = document.getElementById('cert-reader');
+    const page = dialog.querySelector('.cert-page');
+    const image = page.querySelector('img');
+    const details = document.createElement('div');
+    details.className = 'credential-details';
+    page.append(details);
+    const zoom = dialog.querySelector('[data-zoom]');
+    let expanded = false;
+    let results = [];
+    let current;
+    let sourceLink;
+    const readingList = () => sourceLink ? ALL_CERTIFICATES : results;
 
-    html += `
-                </ul>
-                <div class="cert-fade-overlay" id="cert-fade-overlay" style="position: absolute; bottom: 0; left: 0; right: 0; height: 150px; background: linear-gradient(to top, var(--eerie-black-2), transparent); pointer-events: none;"></div>
-            </div>
-            <button class="form-btn" id="view-more-certs-btn" style="margin: 20px auto 0; max-width: max-content; display: flex; align-items: center; gap: 8px; padding: 12px 24px;">
-                <ion-icon name="chevron-down"></ion-icon> <span>View More</span>
-            </button>
-        </div>
-    `;
-
-    container.innerHTML = html;
-
-    // Hover effects
-    document.querySelectorAll('.cert-img-wrapper').forEach(wrapper => {
-        wrapper.addEventListener('mouseenter', () => wrapper.querySelector('.cert-overlay').style.opacity = '1');
-        wrapper.addEventListener('mouseleave', () => wrapper.querySelector('.cert-overlay').style.opacity = '0');
-    });
-
-    // View more toggle
-    const viewMoreBtn = document.getElementById('view-more-certs-btn');
-    const foundationalList = document.getElementById('foundational-certs-list');
-    const fadeOverlay = document.getElementById('cert-fade-overlay');
-
-    if (viewMoreBtn) {
-        viewMoreBtn.addEventListener('click', () => {
-            if (foundationalList.style.maxHeight === '380px' || foundationalList.style.maxHeight === '') {
-                foundationalList.style.maxHeight = '3000px';
-                fadeOverlay.style.opacity = '0';
-                viewMoreBtn.querySelector('ion-icon').setAttribute('name', 'chevron-up');
-                viewMoreBtn.querySelector('span').textContent = 'View Less';
-            } else {
-                foundationalList.style.maxHeight = '380px';
-                fadeOverlay.style.opacity = '1';
-                viewMoreBtn.querySelector('ion-icon').setAttribute('name', 'chevron-down');
-                viewMoreBtn.querySelector('span').textContent = 'View More';
-                setTimeout(() => foundationalList.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
-            }
+    function filter() {
+        const query = search.value.trim().toLowerCase();
+        results = ALL_CERTIFICATES.filter(c => query.split(/\s+/).every(word =>
+            [c.title, c.issuer, c.record].join(' ').toLowerCase().includes(word)));
+        const featured = results.filter(c => c.featured).length;
+        categories[0].hidden = !featured;
+        categories[1].hidden = featured === results.length;
+        count.textContent = results.length === 1 ? '1 credential' : results.length + ' credentials';
+        cards.forEach((card, i) => {
+            const cert = ALL_CERTIFICATES[i];
+            const collapsed = !query && !expanded && results.indexOf(cert) >= featured + 4;
+            card.parentElement.hidden = !results.includes(cert) || collapsed;
         });
+        more.hidden = Boolean(query) || results.length <= featured + 4;
+        more.textContent = expanded ? 'Show fewer' : 'Show all foundational skills';
+        more.setAttribute('aria-expanded', String(expanded));
     }
-};
+    search.addEventListener('input', filter);
+    more.addEventListener('click', () => {
+        expanded = !expanded;
+        filter();
+        if (!expanded) categories[1].scrollIntoView({ block: 'start', behavior: 'instant' });
+        else cards.filter(c => c.closest('#cert-list-1'))[4]?.focus();
+    });
+    filter();
 
-const buildCertItem = (cert, isPremium) => `
-    <li class="certificate-item ${isPremium ? 'premium-cert-item' : ''}">
-        <div class="cert-img-wrapper" onclick="openCertModal('${cert.src}', '${cert.title}', ${cert.isPdf || false})" style="cursor: pointer; position: relative; background: var(--eerie-black-2); display: flex; align-items: center; justify-content: center; min-height: 160px; border-radius: 12px; overflow: hidden; border: 1px solid var(--jet);">
-            ${cert.isPdf ? `<ion-icon name="document-text" style="font-size: 48px; color: var(--light-gray);"></ion-icon>` : `<img src="${cert.thumb}" alt="" class="thumbnail" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'">`}
-            <div class="cert-overlay" style="position: absolute; inset: 0; background: hsla(0,0%,0%,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s;">
-                <ion-icon name="${cert.isPdf ? 'document-text' : 'expand'}" style="color: white; font-size: 32px;"></ion-icon>
-            </div>
-        </div>
-        <p>${cert.title} ${isPremium ? '<ion-icon name="ribbon" style="color: var(--orange-yellow-crayola); margin-left: 5px;"></ion-icon>' : ''}</p>
-    </li>
-`;
-
-/* ===================================================
-   CERTIFICATE MODAL
-=================================================== */
-window.openCertModal = (src, title, isPdf) => {
-    const modal = document.getElementById('modal');
-    const modalImage = document.getElementById('modal-image');
-    const modalIframe = document.getElementById('modal-iframe');
-    const modalLoader = document.getElementById('cert-modal-loader');
-    const captionText = document.getElementById('caption');
-
-    if (!modal) return;
-
-    modal.classList.add('active');
-    if (captionText) captionText.innerHTML = title;
-    if (modalLoader) modalLoader.style.display = "block";
-    if (modalImage) modalImage.style.display = "none";
-    if (modalIframe) modalIframe.style.display = "none";
-
-    if (isPdf && modalIframe) {
-        modalIframe.src = src;
-        modalIframe.onload = () => {
-            if (modalLoader) modalLoader.style.display = "none";
-            modalIframe.style.display = "block";
-        };
-        setTimeout(() => {
-            if (modalLoader) modalLoader.style.display = "none";
-            modalIframe.style.display = "block";
-        }, 1500);
-    } else if (modalImage) {
-        modalImage.src = src;
-        modalImage.onload = () => {
-            if (modalLoader) modalLoader.style.display = "none";
-            modalImage.style.display = "block";
-        };
+    function magnify(on) {
+        zoom.setAttribute('aria-pressed', String(on));
+        zoom.textContent = on ? 'Fit' : 'Zoom';
+        page.classList.toggle('is-zoomed', on);
+        page.scrollLeft = (page.scrollWidth - page.clientWidth) / 2;
+        page.scrollTop = (page.scrollHeight - page.clientHeight) / 2;
     }
-};
-
-document.addEventListener('DOMContentLoaded', () => {
-    const closeBtn = document.getElementById('cert-modal-close');
-    const modal = document.getElementById('modal');
-    const modalIframe = document.getElementById('modal-iframe');
-
-    if (closeBtn && modal) {
-        closeBtn.onclick = function () {
-            modal.classList.remove('active');
-            if (modalIframe) modalIframe.src = '';
+    function show(cert, direction = 0) {
+        current = cert;
+        const index = readingList().indexOf(cert);
+        dialog.querySelector('h3').textContent = cert.title;
+        dialog.querySelector('.cert-position').textContent = `${index + 1} / ${readingList().length} · ${cert.issuer}`;
+        dialog.querySelectorAll('[data-step]').forEach(btn => btn.disabled = readingList().length === 1);
+        const links = dialog.querySelector('.cert-links');
+        links.replaceChildren();
+        function link(label, url) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = label;
+            links.append(a);
         }
-        modal.onclick = function (e) {
-            if (e.target === modal) {
-                modal.classList.remove('active');
-                if (modalIframe) modalIframe.src = '';
-            }
+        if (cert.pdf) link('Open PDF', `assets/images/certificate-${cert.pdf}.pdf`);
+        if (!cert.record && cert.id !== cert.pdf) link('Open image', certImage(cert));
+        if (cert.verify) link('Verify with issuer', cert.verify);
+        if (cert.course) link('View course', cert.course);
+        image.hidden = zoom.hidden = Boolean(cert.record);
+        details.hidden = !cert.record;
+        if (cert.record) {
+            image.removeAttribute('src');
+            details.innerHTML = `${ribbon}<strong>${cert.issuer} · ${cert.record}</strong>
+                <b>${cert.title}</b>
+                <span>Rajath Kiran${cert.issued ? ' · Issued ' + cert.issued : ''}</span>
+                <small>ID ${new URL(cert.verify).pathname.split('/').pop()}</small>`;
+        } else {
+            image.alt = cert.title + ' — ' + cert.issuer;
+            image.src = certPreview(cert);
+        }
+        if (!dialog.open) dialog.showModal();
+        magnify(false);
+        if (direction && !image.hidden && image.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            image.getAnimations().forEach(animation => animation.cancel());
+            image.animate([{ transform: `translateX(${direction * 5}%) rotate(${direction}deg)`, opacity: .5 },
+                { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' });
         }
     }
-});
+    cards.forEach((card, i) => card.addEventListener('click', () => show(ALL_CERTIFICATES[i])));
+    document.addEventListener('click', e => {
+        const link = e.target.closest('[data-read-cert]');
+        if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const cert = ALL_CERTIFICATES.find(c => c.id === Number(link.dataset.readCert));
+        if (!cert) return;
+        e.preventDefault();
+        sourceLink = link;
+        show(cert);
+    });
+    function step(delta) {
+        const results = readingList();
+        const n = results.length;
+        if (n > 1) show(results[(results.indexOf(current) + delta + n) % n], delta);
+    }
+    dialog.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', () => step(Number(btn.dataset.step))));
+    zoom.addEventListener('click', () => magnify(!page.classList.contains('is-zoomed')));
+    image.addEventListener('click', () => zoom.click());
+    dialog.addEventListener('keydown', e => {
+        e.stopPropagation();
+        if (e.altKey || e.metaKey || e.ctrlKey || page.classList.contains('is-zoomed')) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            step(e.key === 'ArrowLeft' ? -1 : 1);
+        }
+    });
+    dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => {
+        if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+        if (sourceLink) {
+            sourceLink.focus({ preventScroll: true });
+            sourceLink = null;
+            return;
+        }
+        const card = cards[ALL_CERTIFICATES.indexOf(current)];
+        if (card.parentElement.hidden) {
+            expanded = true;
+            filter();
+        }
+        card.focus({ preventScroll: true });
+        const rect = card.getBoundingClientRect();
+        if (rect.bottom < 90 || rect.top > innerHeight - 90) card.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+}
 
 /* ===================================================
    FAQ ACCORDION
