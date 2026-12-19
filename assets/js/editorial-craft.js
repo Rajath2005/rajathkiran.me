@@ -1597,76 +1597,66 @@ function mountHeroBuilderDeck() {
 
   const deckStage = document.createElement('div');
   deckStage.className = 'craft-deck-stage';
-  deckStage.innerHTML = `
-    <div class="craft-deck-card" data-pos="0">
-      <div class="deck-card-img">
-        <img src="assets/images/COPD-Project.webp" alt="SHWASA COPD AI" loading="lazy">
-      </div>
+  deckStage.setAttribute('role', 'group');
+  deckStage.setAttribute('aria-label', 'Project photos');
+  const headings = [...document.querySelectorAll('.project-item .project-title')];
+  const prints = [
+    ['SHWASA', 'VTU major project', 'SHWASA: COPD screening from breath sounds', 'ICBHI 2017 Dataset'],
+    ['AyuDost AI', 'Production app, 20+ contributors', 'AyuDost — 10-Step Pinecone + Gemini RAG', 'Full-Stack Healthcare'],
+    ['Microservices on GKE', 'Google Cloud', 'Microservices on GKE', 'Kubernetes']
+  ];
+  const cards = [];
+  for (const [name, tag, title, caption] of prints) {
+    const project = headings.find(h => h.textContent.trim() === name)?.closest('a[data-project-url]');
+    const photo = project?.querySelector('.project-img-wrapper img');
+    if (!photo) continue;
+    const card = document.createElement('a');
+    card.className = 'craft-deck-card';
+    card.href = '#projects/' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    card.setAttribute('aria-label', 'Open project: ' + name);
+    card.innerHTML = `
+      <div class="deck-card-img"><img alt="" loading="lazy" draggable="false"></div>
       <div>
-        <span class="deck-card-tag">VTU major project</span>
-        <div class="deck-card-title">SHWASA: COPD screening from breath sounds</div>
+        <span class="deck-card-tag">${tag}</span>
+        <div class="deck-card-title">${title}</div>
       </div>
-      <div class="deck-card-foot">
-        <span>ICBHI 2017 Dataset</span>
-        <span>Tap to shuffle ↻</span>
-      </div>
-    </div>
-
-    <div class="craft-deck-card" data-pos="1">
-      <div class="deck-card-img">
-        <img src="assets/images/AyuDost-AI.webp" alt="AyuDost 10-Step RAG" loading="lazy">
-      </div>
-      <div>
-        <span class="deck-card-tag">Production app, 20+ contributors</span>
-        <div class="deck-card-title">AyuDost — 10-Step Pinecone + Gemini RAG</div>
-      </div>
-      <div class="deck-card-foot">
-        <span>Full-Stack Healthcare</span>
-        <span>Tap to shuffle ↻</span>
-      </div>
-    </div>
-
-    <div class="craft-deck-card" data-pos="2">
-      <div class="deck-card-img">
-        <img src="assets/images/gke.webp" alt="Google Cloud GKE" loading="lazy">
-      </div>
-      <div>
-        <span class="deck-card-tag">68 Google Cloud badges, Gold League</span>
-        <div class="deck-card-title">GKE Microservices & Cloud Intelligence</div>
-      </div>
-      <div class="deck-card-foot">
-        <span>Kubernetes & Spanner</span>
-        <span>Tap to shuffle ↻</span>
-      </div>
-    </div>
-  `;
-
-  splitWrap.appendChild(deckStage);
-
-  deckStage.setAttribute('role', 'button');
-  deckStage.tabIndex = 0;
-  const describeDeck = () => {
-    const front = deckStage.querySelector('[data-pos="0"] .deck-card-title');
-    deckStage.setAttribute('aria-label', `${front.textContent}. Shuffle projects`);
-  };
-  describeDeck();
-  deckStage.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+      <div class="deck-card-foot"><span>${caption}</span><span>Open project →</span></div>`;
+    card.querySelector('img').src = photo.src;
+    card.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.RK_OPEN) return;
       event.preventDefault();
-      deckStage.click();
-    }
-  });
-
-  // Click or Tap to shuffle the 3D Polaroid Stack with spring physics
-  const cards = Array.from(deckStage.querySelectorAll('.craft-deck-card'));
-  deckStage.addEventListener('click', () => {
-    cards.forEach((card) => {
-      const current = parseInt(card.getAttribute('data-pos'), 10);
-      const next = (current + 2) % 3; // Cycles front card to back
-      card.setAttribute('data-pos', String(next));
+      window.RK_OPEN(card.hash);
     });
-    describeDeck();
+    cards.push(card);
+  }
+  if (!cards.length) return;
+
+  const controls = document.createElement('div');
+  controls.className = 'deck-controls';
+  controls.innerHTML = '<output aria-live="polite" aria-atomic="true"></output><button type="button">Next photo ↻</button>';
+  const counter = controls.querySelector('output');
+  const next = controls.querySelector('button');
+  next.hidden = cards.length < 2;
+  let front = 0;
+  function stack() {
+    cards.forEach((card, i) => {
+      card.dataset.pos = (i - front + cards.length) % cards.length;
+      card.inert = i !== front;
+      card.setAttribute('aria-hidden', String(card.inert));
+      card.tabIndex = card.inert ? -1 : 0;
+    });
+    counter.textContent = `${front + 1} / ${cards.length}`;
+    counter.setAttribute('aria-label', counter.textContent + ', ' + cards[front].querySelector('.deck-card-title').textContent);
+  }
+  next.addEventListener('click', () => {
+    // Update the link and count synchronously, even mid-tuck.
+    cards.forEach((card, i) => card.classList.toggle('tucking', i === front));
+    front = (front + 1) % cards.length;
+    stack();
   });
+  stack();
+  deckStage.append(...cards, controls);
+  splitWrap.appendChild(deckStage);
 }
 
 // ============================================================================

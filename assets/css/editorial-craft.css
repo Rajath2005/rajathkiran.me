@@ -2760,20 +2760,21 @@ article.contact>header .article-title {
 
   .craft-deck-stage {
     position: relative;
-    height: 330px;
+    height: 400px;
     width: 100%;
     margin: 10px 0 18px;
     display: flex !important;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     user-select: none;
     perspective: 1000px;
   }
 
   .craft-deck-card {
     position: absolute;
-    width: 100%;
+    top: 8px;
+    width: calc(100% - 12px);
     max-width: 310px;
     height: 315px;
     background: var(--surface-card);
@@ -2785,8 +2786,7 @@ article.contact>header .article-title {
     flex-direction: column;
     justify-content: space-between;
     cursor: pointer;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-    will-change: transform;
+    transition: none;
   }
 
   .craft-deck-card[data-pos="0"] {
@@ -2806,8 +2806,31 @@ article.contact>header .article-title {
     background: var(--tint-1);
   }
 
-  .craft-deck-card:hover[data-pos="0"] {
-    transform: translate3d(0, -6px, 0) rotate(0deg) scale(1.02);
+  .craft-deck-card[inert] { pointer-events: none; }
+  .deck-card-foot span:last-child { color: var(--accent-text); font-size: 13px; }
+  .deck-controls { display: flex; gap: 16px; align-items: center; color: var(--ink-primary); }
+  .deck-controls output { font: 600 13px 'JetBrains Mono', monospace; }
+  .deck-controls button {
+    min-height: 44px; padding: 0 18px; border-radius: 24px;
+    border: 1.5px solid var(--border-strong); box-shadow: 0 3px var(--border-strong);
+    background: var(--surface-card); color: inherit; font-size: 14px; font-weight: 700;
+    transition: none;
+  }
+  .craft-deck-stage :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .deck-controls button:active { transform: translateY(2px); box-shadow: 0 1px var(--border-strong); }
+    .craft-deck-card[data-pos="0"] {
+      transition: transform 300ms cubic-bezier(.22,1,.36,1), box-shadow 200ms ease-out;
+      box-shadow: var(--shadow-offset), 0 9px 14px #22164126;
+    }
+    .craft-deck-card.tucking { animation: deck-tuck 300ms ease-out; }
+    @keyframes deck-tuck {
+      0% { z-index: 4; transform: translate3d(0,0,0) rotate(-1.5deg); }
+      40% { z-index: 4; transform: translate3d(-18px,-5px,0) rotate(-5deg) scale(.97); }
+      41% { z-index: 1; }
+      100% { z-index: 1; transform: translate3d(-14px,22px,-40px) rotate(-4deg) scale(.9); }
+    }
   }
 
   .deck-card-img {
