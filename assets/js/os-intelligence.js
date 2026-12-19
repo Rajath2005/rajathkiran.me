@@ -208,7 +208,6 @@ const injectProjectTags = () => {
 =================================================== */
 const ALL_CERTIFICATES = [
     { id: 27, issuer: 'DeepLearning.AI', title: 'Agentic AI', featured: true,
-      record: 'Course certificate', issued: 'December 19, 2026',
       verify: 'https://www.deeplearning.ai/certificates/8cd60109-4139-47ff-8459-eaf3adfaf76e' },
     { id: 28, issuer: 'DeepLearning.AI', title: 'Building Agentic RAG with LlamaIndex', featured: true,
       record: 'Accomplishment',
