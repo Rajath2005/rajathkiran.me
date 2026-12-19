@@ -652,26 +652,6 @@ article.contact .faq-toggle:focus-visible { outline-offset: -4px; }
   border-radius: 7px;
   margin-bottom: 7px;
 }
-.project-credentials {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 20px;
-  margin-bottom: 20px;
-  padding: 10px 16px;
-  border-left: 3px solid var(--accent-purple);
-  background: var(--tint-3);
-  color: var(--ink-primary);
-  font-size: 15px;
-}
-.project-credentials a {
-  color: var(--accent-text);
-  font-weight: 600;
-  padding-block: 12px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.project-credentials a:hover { text-decoration-thickness: 2px; }
 #cert-reader [hidden] { display: none; }
 [data-cert] .credential-cover, .credential-details {
   display: grid;

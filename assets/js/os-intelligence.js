@@ -206,18 +206,14 @@ const injectProjectTags = () => {
 /* ===================================================
    CERTIFICATES RENDERING
 =================================================== */
-const deepLearningCredentials = [
+const ALL_CERTIFICATES = [
     { id: 27, issuer: 'DeepLearning.AI', title: 'Agentic AI', featured: true,
       record: 'Course certificate', issued: 'December 19, 2026',
       verify: 'https://www.deeplearning.ai/certificates/8cd60109-4139-47ff-8459-eaf3adfaf76e' },
     { id: 28, issuer: 'DeepLearning.AI', title: 'Building Agentic RAG with LlamaIndex', featured: true,
       record: 'Accomplishment',
       course: 'https://www.deeplearning.ai/courses/building-agentic-rag-with-llamaindex',
-      verify: 'https://www.deeplearning.ai/accomplishments/6d7b8c4c-0673-4869-af7e-ee65be7c4996?accomplishmentId=6d7b8c4c-0673-4869-af7e-ee65be7c4996&usp=sharing' }
-];
-
-const ALL_CERTIFICATES = [
-    ...deepLearningCredentials,
+      verify: 'https://www.deeplearning.ai/accomplishments/6d7b8c4c-0673-4869-af7e-ee65be7c4996?accomplishmentId=6d7b8c4c-0673-4869-af7e-ee65be7c4996&usp=sharing' },
     { id: 1, issuer: 'IEEE', title: 'I² Connect competition winner', featured: true },
     { id: 16, issuer: 'Scaler', title: 'Node.js Certification Course', featured: true },
     { id: 8, issuer: 'freeCodeCamp', title: 'Responsive Web Design', featured: true },
@@ -254,12 +250,6 @@ const certPreview = c => c.pdf && c.id !== 18 ? `assets/images/credentials/${c.p
 function renderCertificates() {
     const container = document.getElementById('dynamic-certificates-container');
     if (!container) return;
-    const projectLinks = document.createElement('aside');
-    projectLinks.className = 'project-credentials';
-    projectLinks.innerHTML = `<strong>DeepLearning.AI credentials</strong>
-        ${deepLearningCredentials.map(c => `<a href="${c.verify}" data-read-cert="${c.id}" aria-haspopup="dialog">${c.title}</a>`).join('')}`;
-    document.querySelector('section.projects .filter-list')?.before(projectLinks);
-
     const ribbon = `<svg aria-hidden="true" width="44" height="52" viewBox="0 0 44 52" fill="none"
         stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
         <path d="M11 30 6 49l9-5 5 6 2-13 4 13 5-6 8 4-6-18"/>
@@ -303,10 +293,7 @@ function renderCertificates() {
     let results = [];
     let current;
     let sourceLink;
-    function readingList() {
-        if (!sourceLink) return results;
-        return sourceLink.closest('.project-credentials') ? deepLearningCredentials : ALL_CERTIFICATES;
-    }
+    const readingList = () => sourceLink ? ALL_CERTIFICATES : results;
 
     function filter() {
         const query = search.value.trim().toLowerCase();
