@@ -1,0 +1,170 @@
+/* A small circuit drawn on the same graph paper as the notebook. */
+.cloud-lab {
+  container-type: inline-size;
+  position: relative;
+  padding: 10px clamp(12px, 2vw, 22px) 16px;
+  background-color: #f9f7ff;
+  background-image: radial-gradient(#574cb025 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 18px;
+  box-shadow: 0 3px var(--border-strong);
+  --cable: #827c9f;
+  --ink-line: #28213d;
+}
+[data-theme="dark"] .cloud-lab {
+  background-color: #1b1a2a;
+  background-image: radial-gradient(#d0c8ff20 1px, transparent 1px);
+  --cable: #9692ad;
+}
+.cloud-lab [hidden] { display: none !important; }
+.cloud-lab .cs-sheet-banner-wrap { margin-top: 20px; }
+.lab-top, .lab-buttons, .lab-mode, .cloud-lab button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lab-top { justify-content: space-between; padding-right: 32px; }
+.lab-mode {
+  color: var(--ink-secondary);
+  font: 700 12px/1.35 'JetBrains Mono', monospace;
+}
+.lab-mode::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink-line);
+  background: #76e1b8;
+  border-radius: 50%;
+}
+#lab-question {
+  color: var(--ink-primary);
+  font: 700 clamp(24px, 4.2cqi, 34px)/1.08 Caveat, cursive;
+  text-align: center;
+  text-wrap: balance;
+}
+.cloud-lab button {
+  -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
+  justify-content: center;
+  color: var(--ink-primary);
+  font: 700 14px/1.25 'Plus Jakarta Sans', sans-serif;
+  border-radius: 25px;
+  padding: 6px 15px;
+  text-align: center;
+}
+.cloud-lab [data-lab-art] {
+  color: var(--accent-text);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-inline: 5px;
+}
+.cloud-lab button:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+.lab-map { display: block; width: 100%; max-width: 800px; margin: 0 auto; }
+.lab-map.compact { display: none; }
+.lab-device { --light:#ede6ff; --front:#bbabff; --shade:#8676cd; --lamp:#92ffdc; }
+.lab-device.mint { --light:#ddfff5; --front:#92e5cf; --shade:#57ae9e; }
+.lab-device.gold { --light:#fff2bc; --front:#ffcf70; --shade:#e59955; }
+.lab-device.rose { --light:#ffddd8; --front:#ff9b94; --shade:#db6f72; --lamp:#ff5243; }
+.lab-device.muted { --light:#eceaf3; --front:#c6c2d4; --shade:#9391a7; --lamp:#79748a; }
+.lab-machine {
+  fill: var(--front);
+  stroke: var(--ink-line);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-shadow { fill:#51438130; }
+.lab-wire path { fill:none; stroke: var(--cable); stroke-width: 2.2; stroke-dasharray: 5 5; }
+.lab-wire.lit path { stroke:var(--accent-text); stroke-width: 3; stroke-dasharray: none; }
+.lab-wire circle { fill:#ffd659; stroke:var(--ink-line); stroke-width: 2; }
+.lab-map text {
+  font: 800 17px 'Plus Jakarta Sans', sans-serif;
+  text-anchor: middle;
+  fill: var(--ink-primary);
+}
+.lab-map .lab-state {
+  fill: var(--ink-secondary);
+  font: 700 15px 'JetBrains Mono', monospace;
+}
+.lab-meters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 auto;
+  border-block: 1px dashed var(--cable);
+  padding: 10px 0;
+}
+.lab-meters div { display: flex; gap: 10px; justify-content: center; align-items: center; }
+.lab-meters div + div { border-left: 1px dashed var(--cable); }
+.lab-meters dt { font-size: 13px; color: var(--ink-secondary); }
+.lab-meters dd { color: var(--ink-primary); font: 700 18px/1.2 'JetBrains Mono', monospace; margin: 0; }
+.lab-buttons { justify-content: center; flex-wrap: wrap; gap: 12px; margin: 16px 0 12px; }
+.cloud-lab [data-lab-action] {
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 3px var(--border-strong);
+}
+.cloud-lab [data-lab-action]:first-child { background: #5940cb; color: white; }
+.cloud-lab [data-lab-reset] span:first-child { font: 22px/1 system-ui; }
+.cloud-lab button:disabled { opacity: .55; box-shadow: none; cursor: not-allowed; }
+.cloud-lab button:enabled:hover { color: var(--accent-pill-text); background: var(--accent-pill-bg); }
+.cloud-lab button:enabled:active { transform: translateY(2px); box-shadow: none; }
+.cloud-note {
+  margin: 0 auto;
+  max-width: 74ch;
+  min-height: 3em;
+  font: 500 14px/1.5 'Plus Jakarta Sans', sans-serif;
+  text-align: center;
+  color: var(--ink-primary);
+  text-wrap: pretty;
+}
+@container (max-width: 630px) {
+  .lab-map.wide { display: none; }
+  .lab-map.compact { display: block; max-width: 400px; }
+  .lab-map text { font-size: 16px; }
+  .lab-map .lab-state { font-size: 14px; }
+  .lab-meters div { flex-direction: column-reverse; gap: 3px; }
+  .lab-meters dt { font-size: 12px; }
+  .lab-buttons { gap: 10px; }
+  .cloud-lab button { padding-inline: 10px; font-size: 13px; }
+}
+@container (max-width: 450px) {
+  .lab-buttons { display:grid; grid-template-columns: 1fr 1fr; }
+  .lab-buttons:has(button:first-child:nth-last-child(3)) { grid-template-columns: 1fr 1fr 44px; gap: 6px; }
+  .lab-buttons button:nth-child(3)[data-lab-reset] span:last-child { display: none; }
+  .lab-mode { font-size: 11px; }
+  .lab-top { gap: 2px; }
+  .lab-top button { font-size: 12px; }
+  .lab-mode::before { display: none; }
+  .cloud-lab button { padding-inline: 5px; }
+  .cloud-note { text-align: left; min-height: 4.5em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-wire circle { display: none; }
+  .cloud-lab button:enabled:active { transform: none; }
+}
+
+/* Keep the circuit and controls side by side on a short, wide phone. */
+@media (max-height: 500px) {
+  @container (min-width: 490px) {
+    .lab-experiment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 14px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .lab-console { padding-right: 22px; }
+    .lab-map.wide { display: none; }
+    .lab-map.compact { display: block; max-width: min(270px, 69dvh); }
+    .lab-meters { width: 100%; padding: 4px 0; }
+    .lab-meters div { flex-direction: column-reverse; gap: 0; }
+    .lab-meters dd { font-size: 15px; }
+    .lab-meters dt { font-size: 12px; }
+    .lab-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+    .lab-buttons button:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+    .lab-buttons button { font-size: 13px; padding-inline: 4px; }
+    .cloud-note { text-align: left; font-size: 13px; }
+  }
+}

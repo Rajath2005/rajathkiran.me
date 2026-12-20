@@ -1,0 +1,159 @@
+/* The switch to dimensional objects happens only after the first successful frame. */
+.about .desk-terminal { position:relative; isolation:isolate; }
+/* Phosphor reflected on the paper, behind both the SVG and the modeled CRT. */
+.about .desk-terminal::before {
+  content:"";
+  position:absolute;
+  z-index:-2;
+  pointer-events:none;
+  left:-17%;
+  width:122%;
+  top:68%;
+  height:48%;
+  background:radial-gradient(ellipse closest-side, #8fffe85c, #66cdde2e 48%, transparent);
+  opacity:0;
+  transition:none;
+}
+body[data-theme="dark"] .about .desk-terminal::before { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .about .desk-terminal.spill-fade::before { transition:opacity 200ms ease-out; }
+}
+.modeled canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.desk-terminal.modeled canvas { z-index:-1; filter:drop-shadow(2px 6px 3px #25124826); }
+.modeled .crt-case { transform:none; }
+.modeled .crt-case > :not(.crt-display) { display:none; }
+.modeled .crt-display { filter:drop-shadow(0 0 3px #86ffd854); }
+.modeled .crt-display > path:first-child { stroke:#928cc7; opacity:.6; }
+.modeled.rk-desk-item canvas { transform-origin:50% 90%; transition:transform .24s cubic-bezier(.2,1.55,.45,1); }
+.modeled.rk-desk-item svg { position:relative; }
+.modeled.rk-desk-item:not([data-kind=branch]) svg > :not(text),
+.modeled.rk-desk-item[data-kind=branch] svg > circle:first-child { display:none; }
+.modeled.rk-desk-item text { translate:0 1px; }
+.modeled.rk-desk-item[data-kind=mug] text { translate:1px 1px; }
+.rk-desk-item.modeled:is(:hover,:focus-visible):not(.held) canvas { transform:translateY(-5px) rotate(-4deg); }
+.rk-desk-item.modeled:is([data-kind=key],[data-kind=tag],[data-kind=braces]):active :is(canvas,svg) { transform:translateY(3px) scaleY(.87); }
+.desk-terminal { --miniatures:1; }
+.modeled.rk-desk-item[data-kind=braces] text { font-size:25px; }
+.modeled.rk-desk-item[data-kind=mug] svg { overflow:visible; }
+.modeled.rk-desk-item[data-kind=mug] svg path:first-child {
+  display:block; transform:translateY(-9px); stroke:var(--ink-primary);
+}
+.modeled.rk-desk-item[data-kind=mug]:is(:hover,:focus-visible) svg path:first-child {
+  animation:steam-drift 1.2s ease-out infinite;
+}
+@keyframes steam-drift {
+  0% { opacity:0; transform:translateY(-6px); }
+  38% { opacity:1; }
+  100% { opacity:0; transform:translate(4px,-19px); }
+}
+
+/* Keep the drawn ink edge and add a short contact shadow plus soft falloff
+   away from the desk lamp. Restrict the elevation to loose sheets. */
+@media screen and (forced-colors:none) {
+  body {
+    --paper-edge:#18181b;
+    --paper-contact:#25183421;
+    --paper-shade:#34245214;
+    --paper-rim:#fffb;
+    --print-edge:#fffaf0;
+    --desk-pool:#f7d78e38;
+    --desk-contact:#2b154d30;
+  }
+  body[data-theme="dark"] {
+    --paper-edge:#000;
+    --paper-contact:#0007;
+    --paper-shade:#0005;
+    --paper-rim:#ffe9c817;
+    --print-edge:#dcd4c5;
+    --desk-pool:#ffbe702b;
+    --desk-contact:#0009;
+  }
+  :is(.craft-proof-card,.service-item,.cv-sheet,.certificate-item,.memory-note,
+      .blog-post-item > a,.stylized-map-card,.project-item > a[data-project-url]) {
+    --shadow-offset:0 4px var(--paper-edge), 1px 6px 4px -2px var(--paper-contact),
+      4px 11px 17px -6px var(--paper-shade), inset 1px 1px var(--paper-rim);
+  }
+  .desk-terminal {
+    background-image:
+      radial-gradient(ellipse 42% 6% at 53% 89%,var(--desk-contact),transparent),
+      radial-gradient(ellipse 65% 58% at 40% 53%,var(--desk-pool),transparent);
+  }
+}
+
+/* Masking tape has a torn edge on the short ends. The tape stays on the
+   stationery while the photographs pivot beneath it. */
+.craft-hint-tape, .desk-tools .rk-drawer-pill::before, .cs-tape, .cv-tape, .tl-tape,
+.service-item::after, .blog-post-item > a::after, .sk-slip::before,
+section.projects .project-item.active > a[data-project-url]::before {
+  clip-path:polygon(0 0,100% 0,98% 19%,100% 34%,98% 48%,100% 64%,98% 77%,100% 100%,0 100%,2% 81%,0 67%,2% 50%,0 33%,2% 14%);
+  background-image:repeating-linear-gradient(98deg,#8d74490a 0 1px,transparent 1px 3px),
+    linear-gradient(112deg, transparent 30%, #fff3 45%, transparent 54%),
+    linear-gradient(to bottom,#fff4,transparent 45%,#b99f6c30 50%,transparent 55%);
+  box-shadow:inset 0 1px #fff5, inset 0 -1px #614c342b;
+}
+.craft-hint-note {
+  --fold:18px;
+  transform-origin:50% 0;
+  background:transparent;
+  border:none;
+  box-shadow:none;
+  filter:drop-shadow(3px 4px 0 #211e35) drop-shadow(1px 8px 7px #1812271e);
+}
+.craft-hint-note::before, .craft-hint-note::after {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  border-radius:4px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - var(--fold)),calc(100% - var(--fold)) 100%,0 100%);
+}
+.craft-hint-note::before { background:#211e35; }
+.craft-hint-note::after {
+  inset:1.5px; border-radius:3px;
+  background:
+    linear-gradient(135deg,#b88e37,#ffefb0 40%,#fff4bc 49%,#845b10 51%,transparent 53%) bottom right/var(--fold) var(--fold) no-repeat,
+    radial-gradient(ellipse at bottom right,#bd792a66,transparent 36%),
+    linear-gradient(165deg,#ffe793,#fff0a7 75%,#ffdc67);
+}
+.craft-hint-note.is-dragging { box-shadow:none; filter:drop-shadow(7px 12px 6px #27163355); }
+@property --fold { syntax:'<length>'; inherits:true; initial-value:18px; }
+section.projects .project-item a[data-project-url] .project-img-wrapper .project-overlay {
+  opacity:0 !important; pointer-events:none;
+}
+section.projects .project-item a[data-project-url] :is(.project-img-wrapper img,.project-secondary-image) {
+  transform:none !important; filter:none !important;
+}
+section.projects .project-item a[data-project-url] :is(.project-img-wrapper,.project-secondary-image) {
+  transform-origin:50% 6%;
+  box-shadow:0 0 0 3px var(--print-edge,#fffaf0),0 0 0 4px #201e32,1px 6px 0 1px #22164330,1px 10px 13px #20133721;
+}
+section.projects .project-img-wrapper::after {
+  content:""; pointer-events:none; position:absolute; inset:0;
+  background:linear-gradient(112deg,transparent 22%,#ffffff26 48%,#fff3 51%,transparent 75%);
+  opacity:0;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .craft-hint-note:not(.is-dragging) {
+    transition:transform .34s cubic-bezier(.2,1.35,.4,1), --fold .28s ease, filter .24s,opacity .2s;
+  }
+  .craft-hint-note:is(:hover,:focus-within):not(.is-dragging,.is-leaving) {
+    --fold:28px;
+    transform:perspective(540px) rotate(var(--note-tilt)) rotateX(var(--paper-x,-8deg)) rotateY(var(--paper-y,0deg));
+    box-shadow:none;
+    filter:drop-shadow(3px 6px 0 #211e35) drop-shadow(2px 12px 7px #24183433);
+  }
+  section.projects .project-item a[data-project-url] :is(.project-img-wrapper,.project-secondary-image) {
+    transition:transform .32s cubic-bezier(.2,1.15,.35,1),box-shadow .3s,rotate .32s,translate .32s;
+  }
+  section.projects .project-img-wrapper::after { transition:opacity .28s,translate .48s; translate:-68% 0; }
+  section.projects .project-item a[data-project-url]:focus-visible :is(.project-img-wrapper,.project-secondary-image) {
+    translate:0 -4px; rotate:0deg;
+  }
+  .desk-tools .rk-drawer-pill:active { transform:perspective(340px) rotateX(-9deg); }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  section.projects .project-item a[data-project-url]:hover :is(.project-img-wrapper,.project-secondary-image) {
+    transform:perspective(920px) rotateX(var(--paper-x,4deg)) rotateY(var(--paper-y,0deg)) !important;
+    box-shadow:0 0 0 3px var(--print-edge,#fffaf0),0 0 0 4px #201e32,2px 7px 0 1px #22164326,3px 17px 16px #20133738;
+  }
+  section.projects .project-item a[data-project-url]:hover .project-img-wrapper::after {
+    translate:var(--gleam,12%) 0; opacity:1;
+  }
+}

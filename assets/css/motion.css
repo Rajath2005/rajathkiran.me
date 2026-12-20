@@ -13,7 +13,13 @@ ion-icon > svg * { vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: reduce) { ion-icon { transition: none !important; transform: none !important; } }
 
 /* Card tilt + paper glare (mouse only; set up by motion.js) */
-.rk-tilt { position: relative; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important; transition: transform .18s ease-out, background-color .2s ease; will-change: transform; }
+.rk-tilt { position: relative; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .rk-tilt:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px) !important;
+    transition: transform .16s ease-out, background-color .2s ease;
+  }
+}
 .rk-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .2s ease-out;
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 55%); mix-blend-mode: soft-light; }
 .rk-tilt:hover > .rk-glare { opacity: 1; }
@@ -29,3 +35,74 @@ body[data-theme="dark"] .rk-glare { background: radial-gradient(circle at var(--
 @media (max-width: 899px) { .rk-pen { display: none; } }
 @media print { .rk-pen, .rk-glare { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .rk-tilt { transform: none !important; } .rk-glare { display: none; } .rk-pen-pin { transition: none; } }
+
+/* Capture only the viewport so bookmarks on differently sized pages line up.
+   The empty strip supplies a separate layer for the moving paper edge. */
+html[data-vt-dir] {
+  --turn-time: 440ms;
+  --turn-ease: cubic-bezier(.36, .04, .22, 1);
+  --verso: #f1ecfa;
+}
+html[data-vt-dir]:has(body[data-theme="dark"]) { --verso: #343044; }
+html[data-vt-dir]::after {
+  content: "";
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 7vw;
+  pointer-events: none;
+  view-transition-name: rk-fold;
+}
+html[data-vt-dir] .navbar { view-transition-name: page-navigation; }
+html[data-vt-dir]::view-transition-group(page-navigation) { z-index: 3; animation: none; }
+html[data-vt-dir]::view-transition-old(page-navigation) { display: none; }
+html[data-vt-dir]::view-transition-new(page-navigation) { animation: none; }
+
+html:root[data-vt-dir]::view-transition-group(root),
+html:root[data-vt-dir]::view-transition-old(root),
+html:root[data-vt-dir]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html:root[data-vt-dir="forward"]::view-transition-old(root),
+html:root[data-vt-dir="back"]::view-transition-new(root) {
+  z-index: 1;
+  animation: turn-paper var(--turn-time) var(--turn-ease) both;
+}
+html:root[data-vt-dir]::view-transition-group(rk-fold) {
+  z-index: 2;
+  transform-origin: top left;
+  clip-path: inset(var(--fold-top, 0px) 0 0);
+  background: linear-gradient(90deg, transparent, #21143638 34%, var(--verso) 35%,
+    var(--verso) 43%, #20133442 50%, transparent);
+  animation: turn-edge var(--turn-time) var(--turn-ease) both;
+}
+html:root[data-vt-dir="back"]::view-transition-new(root),
+html:root[data-vt-dir="back"]::view-transition-group(rk-fold) {
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(.78, 0, .64, .96);
+}
+@keyframes turn-paper {
+  from { clip-path: polygon(0 0, 100% 0, 107% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, -7% 0, 0 100%, 0 100%); }
+}
+@keyframes turn-edge {
+  from { transform: translateX(96.5vw) skewX(atan2(7vw, 100dvh)); opacity: 0; }
+  18%, 82% { opacity: 1; }
+  to { transform: translateX(-10.5vw) skewX(atan2(7vw, 100dvh)); opacity: 0; }
+}
+
+/* Removing data-vt-dir must not restart the legacy article fade. */
+@supports (view-transition-name: rk-page) {
+  body[data-active-module] article.active { animation: none; }
+}
+
+/* On return the greeting has already been written. */
+body[data-active-module="about"] .about :is(
+  .craft-hero-greeting, .about-text, .craft-proof-bento, .craft-marquee-strip,
+  .craft-letter, .craft-hero-lede, .craft-cta-row, .craft-hint-note, .craft-scribble path, .craft-hero-lede mark
+) {
+  animation: none;
+}
+
+body[data-active-module="about"] .craft-scribble path { stroke-dashoffset: 0; }
+body[data-active-module="about"] .craft-hero-lede mark { background-size: 100% 100%; }
