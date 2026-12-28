@@ -222,6 +222,7 @@
     reduced.addEventListener('change', layout);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  // Phones use the same buttons as the desktop desk. Only the physics
+  // needs a wide viewport, which layout() checks before starting it.
+  init();
 })();

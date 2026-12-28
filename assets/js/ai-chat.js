@@ -111,6 +111,9 @@ export function initAIChat() {
   const newBtn = document.getElementById('ai-chat-new');
   if (!btn || !panel || !log || !form || !input || !closeBtn) { console.warn('Chat: elements missing'); return; }
 
+  const portrait = panel.querySelector('.rk-chat-avatar[data-src]');
+  if (portrait) portrait.src = portrait.dataset.src;
+
   let state = load();
   let busy = false;
   btn.setAttribute('aria-controls', 'ai-chat-panel');

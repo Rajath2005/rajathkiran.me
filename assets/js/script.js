@@ -3,7 +3,7 @@
 /**
  * Standardize Imports - ES Modules best practice
  */
-import { turnPage } from './animations.js?v=1.1';
+import { turnPage } from './animations.js?v=1.2';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -125,6 +125,8 @@ testimonialsItems.forEach((item, index) => {
     if (modalImg && avatar) {
       modalImg.src = avatar.src;
       modalImg.alt = avatar.alt;
+    } else if (modalImg?.dataset.src && !modalImg.src) {
+      modalImg.src = modalImg.dataset.src;
     }
     if (modalTitle && title) modalTitle.innerHTML = title.innerHTML;
     if (modalText && text) modalText.innerHTML = text.innerHTML;
@@ -382,21 +384,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     });
-
-    let isScrollingIndicator = false;
-    window.addEventListener('scroll', () => {
-      if (!isScrollingIndicator) {
-        window.requestAnimationFrame(() => {
-          if (window.scrollY > 50) {
-            scrollIndicator.classList.add('hidden');
-          } else {
-            scrollIndicator.classList.remove('hidden');
-          }
-          isScrollingIndicator = false;
-        });
-        isScrollingIndicator = true;
-      }
-    }, { passive: true });
   }
 });
 
@@ -779,7 +766,9 @@ const initScrollFeatures = () => {
   const progressBar = document.getElementById('scroll-progress-bar');
   const backToTopBtn = document.getElementById('back-to-top');
 
-  // A compositor-only scale keeps progress updates out of layout.
+  const indicator = document.getElementById('scroll-indicator');
+  const nativeProgress = CSS.supports('animation-timeline: scroll(root block)');
+  // CSS tracks the scroll range, including when a filter changes the page height.
   if (progressBar) {
     progressBar.style.width = '100%';
     progressBar.style.transformOrigin = 'left';
@@ -787,15 +776,24 @@ const initScrollFeatures = () => {
   }
 
   let frame;
+  let wasVisible;
+  let wasHidden;
   function updateProgress() {
     frame = null;
-    const distance = document.documentElement.scrollHeight - window.innerHeight;
-    const fraction = distance > 0 ? window.scrollY / distance : 0;
-    if (progressBar) {
+    const top = window.scrollY;
+    if (!nativeProgress && progressBar) {
+      const distance = document.documentElement.scrollHeight - window.innerHeight;
+      const fraction = distance > 0 ? top / distance : 0;
       progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, fraction))})`;
     }
+    if (indicator && wasHidden !== (top > 50)) {
+      wasHidden = top > 50;
+      indicator.classList.toggle('hidden', wasHidden);
+    }
     if (backToTopBtn) {
-      const visible = window.scrollY > 300;
+      const visible = top > 300;
+      if (visible === wasVisible) return;
+      wasVisible = visible;
       backToTopBtn.style.opacity = visible ? '1' : '0';
       backToTopBtn.style.visibility = visible ? 'visible' : 'hidden';
       backToTopBtn.style.transform = visible ? 'translateY(0)' : 'translateY(10px)';
@@ -809,7 +807,7 @@ const initScrollFeatures = () => {
   updateProgress();
   window.addEventListener('scroll', scheduleProgress, { passive: true });
   window.addEventListener('resize', scheduleProgress);
-  if (window.ResizeObserver) new ResizeObserver(scheduleProgress).observe(document.body);
+  if (!nativeProgress && window.ResizeObserver) new ResizeObserver(scheduleProgress).observe(document.body);
 
   // Back to Top Click
   if (backToTopBtn) {

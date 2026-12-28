@@ -556,7 +556,7 @@ html:has(.duck-note[open]) { overflow:hidden; }
 @media (max-width:1099px) {
   .rk-desk {
     display:flex; position:static; justify-content:center; width:100%; height:auto;
-    margin:0 auto 22px; gap:clamp(6px,3vw,24px);
+    margin:0 auto 22px; gap:clamp(6px,3vw,24px); min-height:64px;
   }
   .rk-desk-edge { display:none; }
   .rk-desk .rk-desk-item {

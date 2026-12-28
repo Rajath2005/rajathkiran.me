@@ -1,4 +1,3 @@
-import { putturClock } from './puttur.js';
 import { library } from './library.js';
 import { breathLab } from './spectro3d.js';
 import { claimDemo } from './claim-demo.js';
@@ -464,8 +463,6 @@ function initIdentityBar() {
   sheet.id = sheet.id || 'identity-contacts';
   btn.setAttribute('aria-controls', sheet.id);
   btn.setAttribute('aria-expanded', 'false');
-  const label = btn.querySelector('span');
-  if (label) label.textContent = 'Contacts';
 
   const sync = () => btn.setAttribute('aria-expanded', String(sidebar.classList.contains('active')));
   new MutationObserver(sync).observe(sidebar, { attributes: true, attributeFilter: ['class'] });
@@ -483,7 +480,9 @@ function initIdentityBar() {
 }
 
 function countUpProof(root) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // On phones these enter during the first swipe. Keep the final numbers
+  // instead of invalidating text layout before each scroll progress read.
+  if (matchMedia('(max-width: 768px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches) return;
   root.querySelectorAll('.craft-proof-value').forEach((el) => {
     const match = el.textContent.match(/\d+/);
     if (!match) return;
@@ -496,7 +495,8 @@ function countUpProof(root) {
     const tick = (now) => {
       const t = Math.min(Math.max((now - start) / duration, 0), 1);
       const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = `${before}${Math.round(target * eased)}${after}`;
+      const value = `${before}${Math.round(target * eased)}${after}`;
+      if (el.textContent !== value) el.textContent = value;
       if (t < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -505,11 +505,9 @@ function countUpProof(root) {
 
 // Reuse the drawer's terminal on the cover. Read layout once per frame while
 // the pointer is over the illustration or the draggable desk objects.
-function setupDeskTools(actions) {
+function setupDeskTools() {
   const tools = document.querySelector('.desk-tools');
   if (!tools) return;
-  actions.after(tools, document.querySelector('.rk-desk'));
-  tools.hidden = false;
   const computer = tools.querySelector('.desk-terminal');
   computer.addEventListener('click', () => window.RK_TERMINAL?.open());
   const cover = tools.closest('article');
@@ -535,67 +533,45 @@ function setupDeskTools(actions) {
 }
 
 function enhanceHeroAndProofBento() {
-  const aboutTitle = document.querySelector('article.about > header .article-title');
-  if (aboutTitle && !aboutTitle.hasAttribute('data-crafted')) {
-    aboutTitle.setAttribute('data-crafted', 'true');
-    aboutTitle.className = 'craft-hero-greeting';
-    aboutTitle.setAttribute('aria-label', "Hi, I'm Rajath Kiran A.");
-    let letterIndex = 0;
-    const splitWords = (text) =>
-      text
-        .split(' ')
-        .map((word) => {
-          const letters = [...word]
-            .map((ch) => `<span class="craft-letter" aria-hidden="true" style="--i:${letterIndex++}">${ch}</span>`)
-            .join('');
-          return `<span class="craft-word" aria-hidden="true">${letters}</span>`;
-        })
-        .join(' ');
-    aboutTitle.innerHTML =
-      `<span class="craft-hero-line">${splitWords("Hi, I'm")}</span>` +
-      `<span class="craft-hero-line craft-hero-name">${splitWords('Rajath Kiran A.')}` +
-      `<svg class="craft-scribble" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">` +
-      `<path pathLength="1" d="M3 9 C 60 2, 120 12, 180 6 S 280 3, 317 8"/></svg></span>`;
+  // The heading is readable before modules load. Only split it for desktop ink motion.
+  const aboutTitle = document.querySelector('article.about > header .craft-hero-greeting');
+  if (aboutTitle && !aboutTitle.dataset.crafted &&
+      matchMedia('(min-width: 769px) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    aboutTitle.dataset.crafted = 'true';
+    let index = 0;
+    for (const line of aboutTitle.querySelectorAll('.craft-hero-line')) {
+      const text = line.firstChild;
+      const words = text.textContent.split(' ').map(word => {
+        const span = document.createElement('span');
+        span.className = 'craft-word';
+        span.setAttribute('aria-hidden', 'true');
+        for (const ch of word) {
+          const letter = document.createElement('span');
+          letter.className = 'craft-letter';
+          letter.style.setProperty('--i', index++);
+          letter.textContent = ch;
+          span.append(letter);
+        }
+        return span;
+      });
+      text.replaceWith(...words.flatMap((word, i) => i ? [' ', word] : [word]));
+    }
   }
 
   const aboutText = document.querySelector('article.about .about-text');
-  if (aboutText && !document.getElementById('craft-hero-cta')) {
-    const ctaBtn = document.createElement('button');
-    ctaBtn.id = 'craft-hero-cta';
-    ctaBtn.type = 'button';
-    ctaBtn.className = 'craft-cta-pill';
-    ctaBtn.innerHTML = `<span>See my projects</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>`;
+  if (aboutText && !aboutText.dataset.enhanced) {
+    aboutText.dataset.enhanced = 'true';
+    const ctaBtn = aboutText.querySelector('#craft-hero-cta');
     ctaBtn.addEventListener('click', () => {
       document.querySelectorAll('[data-nav-link]').forEach((nav) => {
         if (nav.textContent.trim().toLowerCase() === 'projects') nav.click();
       });
     });
 
-    const askBtn = document.createElement('button');
-    askBtn.type = 'button';
-    askBtn.className = 'craft-ghost-pill';
-    askBtn.innerHTML = `<span>Ask about Rajath</span>`;
+    const askBtn = aboutText.querySelector('.craft-cta-row .craft-ghost-pill');
     askBtn.addEventListener('click', () => document.getElementById('ai-chat-btn')?.click());
 
-    // Fold the long bio into a disclosure: still in the DOM for SEO and agents.
-    const story = document.createElement('details');
-    story.className = 'craft-story';
-    story.innerHTML = `<summary><span>The longer story</span><span class="craft-story-plus" aria-hidden="true">+</span></summary>`;
-    const storyBody = document.createElement('div');
-    storyBody.className = 'craft-story-body';
-    [...aboutText.children].forEach((node) => storyBody.appendChild(node));
-    story.appendChild(storyBody);
-
-    const lede = document.createElement('p');
-    lede.className = 'craft-hero-lede';
-    lede.innerHTML = `I build <mark>AI healthcare products</mark> and cloud-native systems, and I care how they feel to use.`;
-
-    const ctaRow = document.createElement('div');
-    ctaRow.className = 'craft-cta-row';
-    ctaRow.append(ctaBtn, askBtn);
-
-    aboutText.append(lede, ctaRow, story);
-    setupDeskTools(ctaRow);
+    setupDeskTools();
 
     // Wins strip: dated, checkable items from the resume (replaces a scrolling list of role labels)
     const wins = document.createElement('section');
@@ -611,38 +587,7 @@ function enhanceHeroAndProofBento() {
     wins.addEventListener('click', (e) => { if (e.target.closest('.rk-win') && window.RK_OPEN) window.RK_OPEN('#resume'); });
     aboutText.insertAdjacentElement('afterend', wins);
 
-    // Proof-of-Work Bento Grid right below Marquee
-    const bento = document.createElement('div');
-    bento.className = 'craft-proof-bento';
-    bento.innerHTML = `
-      <a href="https://www.skills.google/public_profiles/09886862-52b8-44a4-86a5-9559a3952dd0" target="_blank" class="craft-proof-card craft-proof-lead">
-        <div class="craft-proof-top"><span>Google Cloud</span><span aria-hidden="true">↗</span></div>
-        <div class="craft-proof-value">68</div>
-        <span class="craft-proof-stamp" aria-hidden="true">Gold League</span>
-        <div class="craft-proof-label">Google Cloud Arcade Badges</div>
-        <div class="craft-proof-sub">Gold League. GKE, HTTP(S) Load Balancing, Spanner & Pub/Sub</div>
-      </a>
-      <a href="https://www.naukri.com/code360/profile/rajathajeru" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>DSA and logic</span><span aria-hidden="true">↗</span></div>
-        <div class="craft-proof-value">2× #1</div>
-        <div class="craft-proof-label">VTU University Rank</div>
-        <div class="craft-proof-sub">Code360 Leaderboard & 170+ LeetCode solved</div>
-      </a>
-      <a href="https://github.com/Rajath2005" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>Open source</span><span aria-hidden="true">↗</span></div>
-        <div class="craft-proof-value">80+</div>
-        <div class="craft-proof-label">GitHub Repositories</div>
-        <div class="craft-proof-sub">Production web apps, ML models & CLI tools</div>
-      </a>
-      <a href="https://shwasa.vercel.app/" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>Healthcare AI</span><span aria-hidden="true">↗</span></div>
-        <div class="craft-proof-value">3 Live</div>
-        <div class="craft-proof-label">Healthcare AI Systems</div>
-        <div class="craft-proof-sub">SHWASA (COPD), AyuDost RAG & MediQ Platform</div>
-      </a>
-    `;
-    // Proof cards go directly under the CTAs (above the fold), before the long bio.
-    aboutText.insertBefore(bento, aboutText.querySelector('.craft-story'));
+    const bento = aboutText.querySelector('.craft-proof-bento');
     if ('IntersectionObserver' in window) {
       const seen = new IntersectionObserver((en) => {
         if (en[0].isIntersecting) { seen.disconnect(); countUpProof(bento); }
@@ -983,6 +928,7 @@ function initStickyStackDepthEffect() {
   }
 
   const projectList = document.querySelector('section.projects .project-list');
+  if (!projectList) return;
   const clearDepth = () => {
     dotsContainer.classList.remove('visible');
     projectList.querySelectorAll('.project-item > a:first-child').forEach((link) => {
@@ -990,20 +936,21 @@ function initStickyStackDepthEffect() {
       link.style.removeProperty('filter');
     });
   };
-  if (projectList) new MutationObserver(clearDepth).observe(projectList, { attributeFilter: ['class'] });
+  new MutationObserver(clearDepth).observe(projectList, { attributeFilter: ['class'] });
 
+  const projectsArticle = projectList.closest('article.projects');
+  const narrow = matchMedia('(max-width: 640px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  narrow.addEventListener('change', clearDepth);
+  reduced.addEventListener('change', clearDepth);
   window.addEventListener('scroll', () => {
-    const projectsArticle = document.querySelector('article.projects');
-    if (!projectsArticle || !projectsArticle.classList.contains('active')) {
+    if (!projectsArticle?.classList.contains('active')) {
       dotsContainer.classList.remove('visible');
       return;
     }
-
-    const cards = Array.from(projectsArticle.querySelectorAll('.project-item.active:not(.rk-miss)'));
-    if (projectsArticle.querySelector('.rk-grid-on') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      dotsContainer.classList.remove('visible');
-      return;
-    }
+    // The mobile list has no stack or dots. Grid view never uses them either.
+    if (narrow.matches || reduced.matches || projectList.classList.contains('rk-grid')) return;
+    const cards = Array.from(projectList.querySelectorAll('.project-item.active:not(.rk-miss)'));
     const bounds = cards.map(card => card.getBoundingClientRect());
 
     // Sync progress dots count
@@ -1144,9 +1091,6 @@ function initCopyEmailAndLiveClock() {
       }, 2400);
     });
   });
-
-  const card = document.querySelector('.stylized-map-card');
-  if (card) putturClock(card);
 }
 
 function numberProjectCaseStudies() {
@@ -1621,7 +1565,7 @@ function mountHeroBuilderDeck() {
         <div class="deck-card-title">${title}</div>
       </div>
       <div class="deck-card-foot"><span>${caption}</span><span>Open project →</span></div>`;
-    card.querySelector('img').src = photo.src;
+    card.querySelector('img').dataset.src = photo.src;
     card.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.RK_OPEN) return;
       event.preventDefault();
@@ -1657,6 +1601,22 @@ function mountHeroBuilderDeck() {
   stack();
   deckStage.append(...cards, controls);
   splitWrap.appendChild(deckStage);
+
+  // Chrome's native lazy-load margin reaches all three prints on a cold
+  // phone visit. Start the stack shortly before it enters the viewport.
+  function loadPhotos() {
+    for (const img of deckStage.querySelectorAll('img[data-src]')) {
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+    }
+  }
+  if (!('IntersectionObserver' in window)) return loadPhotos();
+  const nearby = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearby.disconnect();
+    loadPhotos();
+  }, { rootMargin: '280px 0px' });
+  nearby.observe(deckStage);
 }
 
 // ============================================================================
@@ -1724,7 +1684,7 @@ function initSpringSlidingPills() {
       selection.observe(item, { attributeFilter: ['class'] });
       layout.observe(item);
     });
-    sync();
+    // ResizeObserver supplies initial geometry after layout.
   };
 
   attachGlider('.navbar-list', '.navbar-link');
