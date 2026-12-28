@@ -18,7 +18,11 @@
     connectedCallback() { this.render(); }
     attributeChangedCallback() { this.render(); }
     render() {
-      var r = resolve(this.getAttribute('name'));
+      // Attribute upgrade, connection and moving cards can all call render.
+      const name = this.getAttribute('name');
+      if (this.renderedName === name) return;
+      this.renderedName = name;
+      var r = resolve(name);
       if (!this.hasAttribute('aria-label') && !this.hasAttribute('aria-hidden')) this.setAttribute('aria-hidden', 'true');
       this.removeAttribute('role');
       if (!r) { this.innerHTML = ''; return; }

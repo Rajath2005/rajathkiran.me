@@ -1,4 +1,3 @@
-import { putturClock } from './puttur.js';
 import { library } from './library.js';
 import { breathLab } from './spectro3d.js';
 import { claimDemo } from './claim-demo.js';
@@ -483,7 +482,9 @@ function initIdentityBar() {
 }
 
 function countUpProof(root) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // On phones these enter during the first swipe. Keep the final numbers
+  // instead of invalidating text layout before each scroll progress read.
+  if (matchMedia('(max-width: 768px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches) return;
   root.querySelectorAll('.craft-proof-value').forEach((el) => {
     const match = el.textContent.match(/\d+/);
     if (!match) return;
@@ -496,7 +497,8 @@ function countUpProof(root) {
     const tick = (now) => {
       const t = Math.min(Math.max((now - start) / duration, 0), 1);
       const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = `${before}${Math.round(target * eased)}${after}`;
+      const value = `${before}${Math.round(target * eased)}${after}`;
+      if (el.textContent !== value) el.textContent = value;
       if (t < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -535,27 +537,29 @@ function setupDeskTools(actions) {
 }
 
 function enhanceHeroAndProofBento() {
-  const aboutTitle = document.querySelector('article.about > header .article-title');
-  if (aboutTitle && !aboutTitle.hasAttribute('data-crafted')) {
-    aboutTitle.setAttribute('data-crafted', 'true');
-    aboutTitle.className = 'craft-hero-greeting';
-    aboutTitle.setAttribute('aria-label', "Hi, I'm Rajath Kiran A.");
-    let letterIndex = 0;
-    const splitWords = (text) =>
-      text
-        .split(' ')
-        .map((word) => {
-          const letters = [...word]
-            .map((ch) => `<span class="craft-letter" aria-hidden="true" style="--i:${letterIndex++}">${ch}</span>`)
-            .join('');
-          return `<span class="craft-word" aria-hidden="true">${letters}</span>`;
-        })
-        .join(' ');
-    aboutTitle.innerHTML =
-      `<span class="craft-hero-line">${splitWords("Hi, I'm")}</span>` +
-      `<span class="craft-hero-line craft-hero-name">${splitWords('Rajath Kiran A.')}` +
-      `<svg class="craft-scribble" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">` +
-      `<path pathLength="1" d="M3 9 C 60 2, 120 12, 180 6 S 280 3, 317 8"/></svg></span>`;
+  // The heading is readable before modules load. Only split it for desktop ink motion.
+  const aboutTitle = document.querySelector('article.about > header .craft-hero-greeting');
+  if (aboutTitle && !aboutTitle.dataset.crafted &&
+      matchMedia('(min-width: 769px) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    aboutTitle.dataset.crafted = 'true';
+    let index = 0;
+    for (const line of aboutTitle.querySelectorAll('.craft-hero-line')) {
+      const text = line.firstChild;
+      const words = text.textContent.split(' ').map(word => {
+        const span = document.createElement('span');
+        span.className = 'craft-word';
+        span.setAttribute('aria-hidden', 'true');
+        for (const ch of word) {
+          const letter = document.createElement('span');
+          letter.className = 'craft-letter';
+          letter.style.setProperty('--i', index++);
+          letter.textContent = ch;
+          span.append(letter);
+        }
+        return span;
+      });
+      text.replaceWith(...words.flatMap((word, i) => i ? [' ', word] : [word]));
+    }
   }
 
   const aboutText = document.querySelector('article.about .about-text');
@@ -577,24 +581,11 @@ function enhanceHeroAndProofBento() {
     askBtn.innerHTML = `<span>Ask about Rajath</span>`;
     askBtn.addEventListener('click', () => document.getElementById('ai-chat-btn')?.click());
 
-    // Fold the long bio into a disclosure: still in the DOM for SEO and agents.
-    const story = document.createElement('details');
-    story.className = 'craft-story';
-    story.innerHTML = `<summary><span>The longer story</span><span class="craft-story-plus" aria-hidden="true">+</span></summary>`;
-    const storyBody = document.createElement('div');
-    storyBody.className = 'craft-story-body';
-    [...aboutText.children].forEach((node) => storyBody.appendChild(node));
-    story.appendChild(storyBody);
-
-    const lede = document.createElement('p');
-    lede.className = 'craft-hero-lede';
-    lede.innerHTML = `I build <mark>AI healthcare products</mark> and cloud-native systems, and I care how they feel to use.`;
-
     const ctaRow = document.createElement('div');
     ctaRow.className = 'craft-cta-row';
     ctaRow.append(ctaBtn, askBtn);
 
-    aboutText.append(lede, ctaRow, story);
+    aboutText.querySelector('.craft-story').before(ctaRow);
     setupDeskTools(ctaRow);
 
     // Wins strip: dated, checkable items from the resume (replaces a scrolling list of role labels)
@@ -983,6 +974,7 @@ function initStickyStackDepthEffect() {
   }
 
   const projectList = document.querySelector('section.projects .project-list');
+  if (!projectList) return;
   const clearDepth = () => {
     dotsContainer.classList.remove('visible');
     projectList.querySelectorAll('.project-item > a:first-child').forEach((link) => {
@@ -990,20 +982,21 @@ function initStickyStackDepthEffect() {
       link.style.removeProperty('filter');
     });
   };
-  if (projectList) new MutationObserver(clearDepth).observe(projectList, { attributeFilter: ['class'] });
+  new MutationObserver(clearDepth).observe(projectList, { attributeFilter: ['class'] });
 
+  const projectsArticle = projectList.closest('article.projects');
+  const narrow = matchMedia('(max-width: 640px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  narrow.addEventListener('change', clearDepth);
+  reduced.addEventListener('change', clearDepth);
   window.addEventListener('scroll', () => {
-    const projectsArticle = document.querySelector('article.projects');
-    if (!projectsArticle || !projectsArticle.classList.contains('active')) {
+    if (!projectsArticle?.classList.contains('active')) {
       dotsContainer.classList.remove('visible');
       return;
     }
-
-    const cards = Array.from(projectsArticle.querySelectorAll('.project-item.active:not(.rk-miss)'));
-    if (projectsArticle.querySelector('.rk-grid-on') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      dotsContainer.classList.remove('visible');
-      return;
-    }
+    // The mobile list has no stack or dots. Grid view never uses them either.
+    if (narrow.matches || reduced.matches || projectList.classList.contains('rk-grid')) return;
+    const cards = Array.from(projectList.querySelectorAll('.project-item.active:not(.rk-miss)'));
     const bounds = cards.map(card => card.getBoundingClientRect());
 
     // Sync progress dots count
@@ -1144,9 +1137,6 @@ function initCopyEmailAndLiveClock() {
       }, 2400);
     });
   });
-
-  const card = document.querySelector('.stylized-map-card');
-  if (card) putturClock(card);
 }
 
 function numberProjectCaseStudies() {
@@ -1724,7 +1714,7 @@ function initSpringSlidingPills() {
       selection.observe(item, { attributeFilter: ['class'] });
       layout.observe(item);
     });
-    sync();
+    // ResizeObserver supplies initial geometry after layout.
   };
 
   attachGlider('.navbar-list', '.navbar-link');

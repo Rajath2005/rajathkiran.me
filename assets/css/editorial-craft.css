@@ -2437,7 +2437,38 @@ section.projects .project-item.active>a {
     filter 0.4s ease,
     box-shadow 0.4s ease !important;
   transform-origin: 50% 0;
-  will-change: transform, filter;
+}
+
+@media (max-width: 640px) {
+  article.projects {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* The sticky pill is opaque. Blurring every card behind it is invisible. */
+  .navbar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  section.projects .project-item.scroll-reveal {
+    opacity: 1;
+    transition: none;
+  }
+  section.projects .project-img-wrapper img {
+    transition: none !important;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: scroll(root block)) {
+  @keyframes notebook-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  #scroll-progress-bar {
+    transform: scaleX(0);
+    animation: notebook-progress linear both;
+    animation-timeline: scroll(root block);
+  }
 }
 
 /* Scroll progress dots (right-edge tracker) */
@@ -3210,7 +3241,8 @@ article.about .craft-scribble { width: 100% !important; max-width: none; height:
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 768px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .craft-hero-greeting,
   .craft-letter,
   .craft-hero-lede,
   .craft-cta-row {

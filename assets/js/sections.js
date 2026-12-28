@@ -62,7 +62,42 @@ function setupBlogIndex() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  setupResumeIndex();
-  setupBlogIndex();
+// Both deep links and tab clicks activate the same article. Keep tab-only
+// code off the first load and preserve its state across subsequent visits.
+function onFirstVisit(page, mount) {
+  const article = document.querySelector('article.' + page);
+  const observer = new MutationObserver(check);
+  function check() {
+    if (!article.classList.contains('active')) return;
+    observer.disconnect();
+    mount(article);
+  }
+  observer.observe(article, { attributeFilter: ['class'] });
+  check();
+}
+
+onFirstVisit('resume', async article => {
+  try {
+    const { initResume } = await import('./resume-studio.js?v=2');
+    initResume();
+    setupResumeIndex();
+  } catch (error) {
+    console.warn('Using the HTML résumé', error);
+    const fallback = await import('./animations.js?v=1.2');
+    fallback.initTimelineLineAnimation(article);
+    fallback.initHorizontalJourney(article);
+  }
 });
+
+onFirstVisit('contact', async article => {
+  const card = article.querySelector('.stylized-map-card');
+  if (!card) return;
+  try {
+    const { putturClock } = await import('./puttur.js');
+    putturClock(card);
+  } catch (error) {
+    console.warn('Using the static location card', error);
+  }
+});
+
+setupBlogIndex();

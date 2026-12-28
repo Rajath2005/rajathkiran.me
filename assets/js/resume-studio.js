@@ -481,7 +481,7 @@ function buildStudio() {
 // ----------------------------------------------------------------------------
 // Behaviour
 // ----------------------------------------------------------------------------
-function init() {
+export function initResume() {
   const article = document.querySelector('article.resume');
   if (!article || document.getElementById('resume-studio')) return;
 
@@ -783,7 +783,7 @@ function init() {
 
   let queued = false;
   const onScroll = () => {
-    if (queued) return;
+    if (queued || !article.classList.contains('active')) return;
     queued = true;
     requestAnimationFrame(() => { queued = false; drawTo(currentPen()); });
   };
@@ -804,6 +804,3 @@ function init() {
   paint();
   showDetail();
 }
-
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-else init();

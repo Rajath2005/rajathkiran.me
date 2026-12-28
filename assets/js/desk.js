@@ -222,6 +222,12 @@
     reduced.addEventListener('change', layout);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  // The throwable objects are desktop-only. Build once, including on resize.
+  function start() {
+    if (!wide.matches) return;
+    wide.removeEventListener('change', start);
+    init();
+  }
+  wide.addEventListener('change', start);
+  start();
 })();

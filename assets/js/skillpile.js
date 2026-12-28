@@ -30,7 +30,7 @@
   function init() {
     var drawer = document.querySelector('.rk-drawer');
     if (!drawer || drawer.querySelector('.rk-pile')) return;
-    var small = window.innerWidth < 640;
+    var small = window.matchMedia('(max-width: 639px)').matches;
     var list = SKILLS.slice(0, small ? 12 : SKILLS.length);
     var sockets = SKILLS.find(function (skill) { return skill[0] === 'WebSockets'; });
     if (!list.includes(sockets)) list.unshift(sockets);

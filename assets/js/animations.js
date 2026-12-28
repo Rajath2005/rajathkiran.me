@@ -51,15 +51,6 @@ reducedMotion.addEventListener('change', () => {
   if (reducedMotion.matches) activeTurn?.skipTransition();
 });
 
-// Resume Studio replaces the original journey. Only initialize the fallback
-// when it will actually be visible. Card reveals belong to editorial-craft.js.
-document.addEventListener('DOMContentLoaded', () => {
-  const resume = document.querySelector('article.resume');
-  if (!resume || resume.classList.contains('studio-on')) return;
-  initTimelineLineAnimation(resume);
-  initHorizontalJourney(resume);
-});
-
 export const initHorizontalJourney = (context = document) => {
     // Check if the wrapper exists in the provided context or globally
     const wrapper = context.querySelector('#journey-wrapper');
@@ -131,9 +122,10 @@ export const initHorizontalJourney = (context = document) => {
     window._journeyScrollAttached = true;
 
     window.addEventListener('scroll', () => {
-        const currentWrapper = document.querySelector('#journey-wrapper');
-        const currentTrack = document.querySelector('#journey-track');
-        const currentPanels = document.querySelectorAll('.journey-panel');
+        if (!parentArticle?.classList.contains('active')) return;
+        const currentWrapper = wrapper;
+        const currentTrack = track;
+        const currentPanels = panels;
 
         if (!currentWrapper || !currentTrack) return;
 

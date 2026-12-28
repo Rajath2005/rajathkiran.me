@@ -60,9 +60,10 @@
     art.style.position = 'relative';
     art.appendChild(svg);
     var pins = [];
+    var wide = window.matchMedia('(min-width: 900px)');
 
     function layout() {
-      if (window.innerWidth < 900 || !art.classList.contains('active')) return;
+      if (!wide.matches || !art.classList.contains('active')) return;
       var box = art.getBoundingClientRect();
       if (box.height < 400) return;
       var heads = art.querySelectorAll('.service-title, .testimonials-title, .coding-profiles-title, .craft-footer-eyebrow');
@@ -97,7 +98,7 @@
     layout();
     var ticking = false;
     window.addEventListener('scroll', function () {
-      if (ticking || reduce.matches || window.innerWidth < 900 || !art.classList.contains('active')) return;
+      if (ticking || reduce.matches || !wide.matches || !art.classList.contains('active')) return;
       ticking = true;
       requestAnimationFrame(function () { ticking = false; draw(art.getBoundingClientRect()); });
     }, { passive: true });
