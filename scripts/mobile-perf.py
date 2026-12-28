@@ -24,6 +24,14 @@ def sample(browser, url, projects):
         "uploadThroughput": 200000,
     })
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+    page.add_init_script("""
+        window.startupShift = 0;
+        new PerformanceObserver(list => {
+            for (const entry of list.getEntries()) {
+                if (!entry.hadRecentInput) window.startupShift += entry.value;
+            }
+        }).observe({type: 'layout-shift'});
+    """)
     if projects:
         cdp.send("Performance.enable")
         page.goto(url, wait_until="domcontentloaded")
@@ -44,6 +52,8 @@ def sample(browser, url, projects):
         page.wait_for_timeout(2000)
         resources = page.evaluate("""performance.getEntriesByType('resource')
             .reduce((sum, entry) => sum + entry.encodedBodySize, 0)""")
+        shift = page.evaluate("window.startupShift")
+        assert page.locator(".rk-desk-item:visible").count() == 3, "Missing mobile desk actions"
     scroll, slow = page.evaluate("""([distance, count]) => new Promise(resolve => {
         let last = performance.now(), frames = 0, slow = 0;
         const start = last;
@@ -60,7 +70,7 @@ def sample(browser, url, projects):
         assert page.evaluate("window.scrollY") == 4050, "Projects scroll did not finish"
         results = [startup, size, scroll, slow, script_ms(cdp) - before]
     else:
-        results = [hero, resources, scroll, slow]
+        results = [hero, resources, scroll, slow, shift]
     page.close()
     return results
 
@@ -79,4 +89,7 @@ if __name__ == "__main__":
         print("Median of 3 cold loads")
         for label, values in zip(labels, zip(*results)):
             print(label, round(median(values)))
+        if not args.projects:
+            # A median can mask late hero insertion on a single cold load.
+            print("Worst startup layout shift", round(max(run[-1] for run in results), 4))
         chrome.close()

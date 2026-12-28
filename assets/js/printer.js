@@ -12,21 +12,9 @@ const projects = [
   return { title, caption, link, image, route: '#projects/' + slug };
 }).filter(Boolean);
 
-const machine = `<span class="press" aria-hidden="true">
-  <span class="press-lid"><i></i></span>
-  <span class="press-side"></span>
-  <span class="press-front"><span class="press-lamp"></span><span class="press-key"></span><span class="press-grille"></span>
-    <span class="press-slot"></span>
-  </span>
-</span>`;
-
 function installPrinter(tools) {
-  const launch = document.createElement('button');
-  launch.type = 'button';
-  launch.className = 'print-project';
-  launch.setAttribute('aria-haspopup', 'dialog');
-  launch.innerHTML = machine + '<span class="press-tag">Print a project</span>';
-  tools.append(launch);
+  const launch = tools.querySelector('.print-project');
+  const machine = launch.querySelector('.press').outerHTML;
 
   const display = tools.querySelector('.crt-display');
   const preview = document.createElementNS('http://www.w3.org/2000/svg', 'image');

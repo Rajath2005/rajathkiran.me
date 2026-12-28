@@ -60,7 +60,7 @@
 <link rel="stylesheet" href="./assets/css/resume-studio.css?v=1.0">
   <link rel="stylesheet" href="./assets/css/motion.css">
   <link rel="stylesheet" href="./assets/css/ai-chat.css">
-  <link rel="stylesheet" href="./assets/css/playground.css?v=proof1">
+  <link rel="stylesheet" href="./assets/css/playground.css?v=proof2">
 <link rel="stylesheet" href="./assets/css/identity-bar.css?v=1.0">
 <link rel="stylesheet" href="./assets/css/projects.css">
 <link rel="stylesheet" href="./assets/css/sections.css">
@@ -628,7 +628,7 @@
         <p class="sidebar-tagline">Building thoughtful software across full-stack development, AI/ML, cloud engineering, and user experience.</p>
 
         <button class="info_more-btn" data-sidebar-btn>
-          <span>Show Contacts</span>
+          <span>Contacts</span>
 
           <ion-icon name="chevron-down"></ion-icon>
         </button>
@@ -779,56 +779,6 @@
 
 
 
-        <div class="desk-tools" hidden>
-          <button class="desk-terminal" type="button" aria-label="Open interactive terminal" aria-haspopup="dialog">
-            <svg viewBox="0 0 300 248" fill="none" stroke="#211e35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <!-- The power lead and the ink shadow sit behind the case. -->
-              <ellipse cx="149" cy="218" rx="116" ry="10" fill="#7562e0" fill-opacity=".16" stroke="none"/>
-              <path d="M208 192c51 9 67-30 46-35-24-6-20 62 36 44" stroke-width="4"/>
-              <g class="crt-case" transform="rotate(-4 140 128)">
-                <path fill="#8d7bcf" d="M58 173h170v28q0 10-10 10H62z"/>
-                <path fill="#e3dcff" d="M54 170h145v40H54z"/>
-                <path fill="#aaa0ea" d="M61 37l40-9h113q17 0 17 17v119q0 12-9 15l-37 10z"/>
-                <path fill="#f1edff" d="M58 37l43-10h111q9 0 14 6l-38 12z"/>
-                <path d="M214 63v26m6-28v26m-12-22v26m-6-24v26" stroke-width="3"/>
-                <rect x="42" y="37" width="155" height="152" rx="16" fill="#c9bdff"/>
-                <path d="M49 84V55q0-11 11-11h109" stroke="#f9f6ff" stroke-width="5"/>
-                <rect x="56" y="52" width="127" height="96" rx="15" fill="#9582e1"/>
-                <rect class="desk-glass" x="61" y="58" width="117" height="85" rx="13" fill="#26243f"/>
-                <g class="crt-display">
-                <path d="M68 85v-9q0-10 10-10h26" stroke="#595278" stroke-width="3.6"/>
-                <g class="desk-face" stroke="#adf4d6" stroke-width="6">
-                  <path class="desk-eyes" d="M98 87v13m42-13v13"/>
-                  <path class="desk-smile" d="M110 111q9 11 19 0" stroke-width="4"/>
-                  <path d="M82 106h7m61 0h7" stroke="#f9a9ae" stroke-width="5"/>
-                </g>
-                <g class="desk-readout" stroke="#adf4d6" stroke-width="3">
-                  <path/>
-                  <text x="119" y="125" text-anchor="middle" font-family="monospace" font-size="15" font-weight="bold" fill="#adf4d6" stroke="none"></text>
-                </g>
-                <path class="desk-prompt" stroke="#adf4d6" stroke-width="7" d="M94 87l15 13-15 13m27 0h23"/>
-                </g>
-                <path d="M127 163h49" stroke-width="5"/>
-                <path d="M155 172h13" stroke-width="3"/>
-                <circle cx="66" cy="167" r="5" fill="#82e7ae"/>
-                <path d="M81 164v6m6-6v6m6-6v6" stroke-width="2"/>
-                <path d="M54 196h140l-17 24H29v-8z" fill="#fff9e9"/>
-                <path d="M29 212h143l22-16v9l-18 16H34q-5 0-5-5z" fill="#ad9de3"/>
-                <path d="M56 201h117m-125 6h30m58 0h30" stroke-dasharray="6 5" stroke-width="3"/>
-                <path d="M85 207h42" stroke-width="3"/>
-              </g>
-              <g stroke="currentColor" stroke-width="2.5">
-                <path d="M23 55L8 49m24-8L21 26m28 5-3-16"/>
-                <path fill="#ffd366" d="M257 68q-2 20-16 22 15 1 16 20 2-19 16-20-14-2-16-22Z"/>
-                <path fill="#b7a6ff" d="M22 112q-1 14-11 15 10 2 11 14 1-12 11-14-10-1-11-15Z"/>
-                <path d="M278 50v13m-6-6h12"/>
-              </g>
-            </svg>
-          </button>
-          <button type="button" class="craft-ghost-pill rk-drawer-pill">Play with the desk drawer</button>
-        </div>
-
-        <div class="rk-desk" role="group" aria-label="Desk shortcuts" hidden></div>
         <dialog class="duck-note" closedby="any" aria-labelledby="duck-title">
           <form method="dialog"><button aria-label="Close debugging note" autofocus>×</button></form>
           <strong>Rubber duck debugging / 01</strong>
@@ -840,6 +790,97 @@
 
         <section class="about-text">
           <p class="craft-hero-lede">I build <mark>AI healthcare products</mark> and cloud-native systems, and I care how they feel to use.</p>
+          <div class="craft-cta-row">
+            <button id="craft-hero-cta" type="button" class="craft-cta-pill"><span>See my projects</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></button>
+            <button type="button" class="craft-ghost-pill"><span>Ask about Rajath</span></button>
+          </div>
+          <div class="desk-tools">
+            <button class="desk-terminal" type="button" aria-label="Open interactive terminal" aria-haspopup="dialog">
+              <svg viewBox="0 0 300 248" fill="none" stroke="#211e35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <!-- The power lead and the ink shadow sit behind the case. -->
+                <ellipse cx="149" cy="218" rx="116" ry="10" fill="#7562e0" fill-opacity=".16" stroke="none"/>
+                <path d="M208 192c51 9 67-30 46-35-24-6-20 62 36 44" stroke-width="4"/>
+                <g class="crt-case" transform="rotate(-4 140 128)">
+                  <path fill="#8d7bcf" d="M58 173h170v28q0 10-10 10H62z"/>
+                  <path fill="#e3dcff" d="M54 170h145v40H54z"/>
+                  <path fill="#aaa0ea" d="M61 37l40-9h113q17 0 17 17v119q0 12-9 15l-37 10z"/>
+                  <path fill="#f1edff" d="M58 37l43-10h111q9 0 14 6l-38 12z"/>
+                  <path d="M214 63v26m6-28v26m-12-22v26m-6-24v26" stroke-width="3"/>
+                  <rect x="42" y="37" width="155" height="152" rx="16" fill="#c9bdff"/>
+                  <path d="M49 84V55q0-11 11-11h109" stroke="#f9f6ff" stroke-width="5"/>
+                  <rect x="56" y="52" width="127" height="96" rx="15" fill="#9582e1"/>
+                  <rect class="desk-glass" x="61" y="58" width="117" height="85" rx="13" fill="#26243f"/>
+                  <g class="crt-display">
+                  <path d="M68 85v-9q0-10 10-10h26" stroke="#595278" stroke-width="3.6"/>
+                  <g class="desk-face" stroke="#adf4d6" stroke-width="6">
+                    <path class="desk-eyes" d="M98 87v13m42-13v13"/>
+                    <path class="desk-smile" d="M110 111q9 11 19 0" stroke-width="4"/>
+                    <path d="M82 106h7m61 0h7" stroke="#f9a9ae" stroke-width="5"/>
+                  </g>
+                  <g class="desk-readout" stroke="#adf4d6" stroke-width="3">
+                    <path/>
+                    <text x="119" y="125" text-anchor="middle" font-family="monospace" font-size="15" font-weight="bold" fill="#adf4d6" stroke="none"></text>
+                  </g>
+                  <path class="desk-prompt" stroke="#adf4d6" stroke-width="7" d="M94 87l15 13-15 13m27 0h23"/>
+                  </g>
+                  <path d="M127 163h49" stroke-width="5"/>
+                  <path d="M155 172h13" stroke-width="3"/>
+                  <circle cx="66" cy="167" r="5" fill="#82e7ae"/>
+                  <path d="M81 164v6m6-6v6m6-6v6" stroke-width="2"/>
+                  <path d="M54 196h140l-17 24H29v-8z" fill="#fff9e9"/>
+                  <path d="M29 212h143l22-16v9l-18 16H34q-5 0-5-5z" fill="#ad9de3"/>
+                  <path d="M56 201h117m-125 6h30m58 0h30" stroke-dasharray="6 5" stroke-width="3"/>
+                  <path d="M85 207h42" stroke-width="3"/>
+                </g>
+                <g stroke="currentColor" stroke-width="2.5">
+                  <path d="M23 55L8 49m24-8L21 26m28 5-3-16"/>
+                  <path fill="#ffd366" d="M257 68q-2 20-16 22 15 1 16 20 2-19 16-20-14-2-16-22Z"/>
+                  <path fill="#b7a6ff" d="M22 112q-1 14-11 15 10 2 11 14 1-12 11-14-10-1-11-15Z"/>
+                  <path d="M278 50v13m-6-6h12"/>
+                </g>
+              </svg>
+            </button>
+            <button type="button" class="craft-ghost-pill rk-drawer-pill">Play with the desk drawer</button>
+            <button type="button" class="print-project" aria-haspopup="dialog">
+              <span class="press" aria-hidden="true">
+                <span class="press-lid"><i></i></span>
+                <span class="press-side"></span>
+                <span class="press-front"><span class="press-lamp"></span><span class="press-key"></span><span class="press-grille"></span>
+                  <span class="press-slot"></span>
+                </span>
+              </span>
+              <span class="press-tag">Print a project</span>
+            </button>
+          </div>
+
+          <div class="rk-desk" role="group" aria-label="Desk shortcuts"></div>
+          <div class="craft-proof-bento">
+            <a href="https://www.skills.google/public_profiles/09886862-52b8-44a4-86a5-9559a3952dd0" target="_blank" class="craft-proof-card craft-proof-lead">
+              <div class="craft-proof-top"><span>Google Cloud</span><span aria-hidden="true">↗</span></div>
+              <div class="craft-proof-value">68</div>
+              <span class="craft-proof-stamp" aria-hidden="true">Gold League</span>
+              <div class="craft-proof-label">Google Cloud Arcade Badges</div>
+              <div class="craft-proof-sub">Gold League. GKE, HTTP(S) Load Balancing, Spanner & Pub/Sub</div>
+            </a>
+            <a href="https://www.naukri.com/code360/profile/rajathajeru" target="_blank" class="craft-proof-card">
+              <div class="craft-proof-top"><span>DSA and logic</span><span aria-hidden="true">↗</span></div>
+              <div class="craft-proof-value">2× #1</div>
+              <div class="craft-proof-label">VTU University Rank</div>
+              <div class="craft-proof-sub">Code360 Leaderboard & 170+ LeetCode solved</div>
+            </a>
+            <a href="https://github.com/Rajath2005" target="_blank" class="craft-proof-card">
+              <div class="craft-proof-top"><span>Open source</span><span aria-hidden="true">↗</span></div>
+              <div class="craft-proof-value">80+</div>
+              <div class="craft-proof-label">GitHub Repositories</div>
+              <div class="craft-proof-sub">Production web apps, ML models & CLI tools</div>
+            </a>
+            <a href="https://shwasa.vercel.app/" target="_blank" class="craft-proof-card">
+              <div class="craft-proof-top"><span>Healthcare AI</span><span aria-hidden="true">↗</span></div>
+              <div class="craft-proof-value">3 Live</div>
+              <div class="craft-proof-label">Healthcare AI Systems</div>
+              <div class="craft-proof-sub">SHWASA (COPD), AyuDost RAG & MediQ Platform</div>
+            </a>
+          </div>
           <details class="craft-story">
             <summary><span>The longer story</span><span class="craft-story-plus" aria-hidden="true">+</span></summary>
             <div class="craft-story-body">
@@ -2443,7 +2484,7 @@
   <script src="./assets/js/script.js?v=1.3" type="module"></script>
   <script src="./assets/js/animations.js?v=1.2" type="module"></script>
   <script src="./assets/js/os-intelligence.js?v=81c3c62" type="module"></script>
-  <script src="./assets/js/editorial-craft.js?v=2.2" type="module"></script>
+  <script src="./assets/js/editorial-craft.js?v=2.3" type="module"></script>
   <script src="./assets/js/command-palette.js?v=1.0" type="module"></script>
   <script src="./assets/js/contact-form.js" defer></script>
   <script src="./assets/js/sections.js?v=2" type="module"></script>
@@ -2453,8 +2494,8 @@
   <script src="./assets/js/keepsakes.js" defer></script>
   <script src="./assets/js/sound.js" defer></script>
   <script src="./assets/js/skillpile.js?v=2" defer></script>
-  <script src="./assets/js/desk.js?v=2" defer></script>
-  <script type="module" src="./assets/js/printer.js?v=2"></script>
+  <script src="./assets/js/desk.js?v=3" defer></script>
+  <script type="module" src="./assets/js/printer.js?v=3"></script>
   <script src="./assets/js/terminal.js" defer></script>
   <script src="./assets/js/sky.js" defer></script>
   <script src="./assets/js/tools.js" defer></script>

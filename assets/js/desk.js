@@ -222,12 +222,7 @@
     reduced.addEventListener('change', layout);
   }
 
-  // The throwable objects are desktop-only. Build once, including on resize.
-  function start() {
-    if (!wide.matches) return;
-    wide.removeEventListener('change', start);
-    init();
-  }
-  wide.addEventListener('change', start);
-  start();
+  // Phones use the same buttons as the desktop desk. Only the physics
+  // needs a wide viewport, which layout() checks before starting it.
+  init();
 })();

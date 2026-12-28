@@ -463,8 +463,6 @@ function initIdentityBar() {
   sheet.id = sheet.id || 'identity-contacts';
   btn.setAttribute('aria-controls', sheet.id);
   btn.setAttribute('aria-expanded', 'false');
-  const label = btn.querySelector('span');
-  if (label) label.textContent = 'Contacts';
 
   const sync = () => btn.setAttribute('aria-expanded', String(sidebar.classList.contains('active')));
   new MutationObserver(sync).observe(sidebar, { attributes: true, attributeFilter: ['class'] });
@@ -507,11 +505,9 @@ function countUpProof(root) {
 
 // Reuse the drawer's terminal on the cover. Read layout once per frame while
 // the pointer is over the illustration or the draggable desk objects.
-function setupDeskTools(actions) {
+function setupDeskTools() {
   const tools = document.querySelector('.desk-tools');
   if (!tools) return;
-  actions.after(tools, document.querySelector('.rk-desk'));
-  tools.hidden = false;
   const computer = tools.querySelector('.desk-terminal');
   computer.addEventListener('click', () => window.RK_TERMINAL?.open());
   const cover = tools.closest('article');
@@ -563,30 +559,19 @@ function enhanceHeroAndProofBento() {
   }
 
   const aboutText = document.querySelector('article.about .about-text');
-  if (aboutText && !document.getElementById('craft-hero-cta')) {
-    const ctaBtn = document.createElement('button');
-    ctaBtn.id = 'craft-hero-cta';
-    ctaBtn.type = 'button';
-    ctaBtn.className = 'craft-cta-pill';
-    ctaBtn.innerHTML = `<span>See my projects</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>`;
+  if (aboutText && !aboutText.dataset.enhanced) {
+    aboutText.dataset.enhanced = 'true';
+    const ctaBtn = aboutText.querySelector('#craft-hero-cta');
     ctaBtn.addEventListener('click', () => {
       document.querySelectorAll('[data-nav-link]').forEach((nav) => {
         if (nav.textContent.trim().toLowerCase() === 'projects') nav.click();
       });
     });
 
-    const askBtn = document.createElement('button');
-    askBtn.type = 'button';
-    askBtn.className = 'craft-ghost-pill';
-    askBtn.innerHTML = `<span>Ask about Rajath</span>`;
+    const askBtn = aboutText.querySelector('.craft-cta-row .craft-ghost-pill');
     askBtn.addEventListener('click', () => document.getElementById('ai-chat-btn')?.click());
 
-    const ctaRow = document.createElement('div');
-    ctaRow.className = 'craft-cta-row';
-    ctaRow.append(ctaBtn, askBtn);
-
-    aboutText.querySelector('.craft-story').before(ctaRow);
-    setupDeskTools(ctaRow);
+    setupDeskTools();
 
     // Wins strip: dated, checkable items from the resume (replaces a scrolling list of role labels)
     const wins = document.createElement('section');
@@ -602,38 +587,7 @@ function enhanceHeroAndProofBento() {
     wins.addEventListener('click', (e) => { if (e.target.closest('.rk-win') && window.RK_OPEN) window.RK_OPEN('#resume'); });
     aboutText.insertAdjacentElement('afterend', wins);
 
-    // Proof-of-Work Bento Grid right below Marquee
-    const bento = document.createElement('div');
-    bento.className = 'craft-proof-bento';
-    bento.innerHTML = `
-      <a href="https://www.skills.google/public_profiles/09886862-52b8-44a4-86a5-9559a3952dd0" target="_blank" class="craft-proof-card craft-proof-lead">
-        <div class="craft-proof-top"><span>Google Cloud</span><span aria-hidden="true">↗</span></div>
-        <div class="craft-proof-value">68</div>
-        <span class="craft-proof-stamp" aria-hidden="true">Gold League</span>
-        <div class="craft-proof-label">Google Cloud Arcade Badges</div>
-        <div class="craft-proof-sub">Gold League. GKE, HTTP(S) Load Balancing, Spanner & Pub/Sub</div>
-      </a>
-      <a href="https://www.naukri.com/code360/profile/rajathajeru" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>DSA and logic</span><span aria-hidden="true">↗</span></div>
-        <div class="craft-proof-value">2× #1</div>
-        <div class="craft-proof-label">VTU University Rank</div>
-        <div class="craft-proof-sub">Code360 Leaderboard & 170+ LeetCode solved</div>
-      </a>
-      <a href="https://github.com/Rajath2005" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>Open source</span><span aria-hidden="true">↗</span></div>
-        <div class="craft-proof-value">80+</div>
-        <div class="craft-proof-label">GitHub Repositories</div>
-        <div class="craft-proof-sub">Production web apps, ML models & CLI tools</div>
-      </a>
-      <a href="https://shwasa.vercel.app/" target="_blank" class="craft-proof-card">
-        <div class="craft-proof-top"><span>Healthcare AI</span><span aria-hidden="true">↗</span></div>
-        <div class="craft-proof-value">3 Live</div>
-        <div class="craft-proof-label">Healthcare AI Systems</div>
-        <div class="craft-proof-sub">SHWASA (COPD), AyuDost RAG & MediQ Platform</div>
-      </a>
-    `;
-    // Proof cards go directly under the CTAs (above the fold), before the long bio.
-    aboutText.insertBefore(bento, aboutText.querySelector('.craft-story'));
+    const bento = aboutText.querySelector('.craft-proof-bento');
     if ('IntersectionObserver' in window) {
       const seen = new IntersectionObserver((en) => {
         if (en[0].isIntersecting) { seen.disconnect(); countUpProof(bento); }
@@ -1611,7 +1565,7 @@ function mountHeroBuilderDeck() {
         <div class="deck-card-title">${title}</div>
       </div>
       <div class="deck-card-foot"><span>${caption}</span><span>Open project →</span></div>`;
-    card.querySelector('img').src = photo.src;
+    card.querySelector('img').dataset.src = photo.src;
     card.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.RK_OPEN) return;
       event.preventDefault();
@@ -1647,6 +1601,22 @@ function mountHeroBuilderDeck() {
   stack();
   deckStage.append(...cards, controls);
   splitWrap.appendChild(deckStage);
+
+  // Chrome's native lazy-load margin reaches all three prints on a cold
+  // phone visit. Start the stack shortly before it enters the viewport.
+  function loadPhotos() {
+    for (const img of deckStage.querySelectorAll('img[data-src]')) {
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+    }
+  }
+  if (!('IntersectionObserver' in window)) return loadPhotos();
+  const nearby = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearby.disconnect();
+    loadPhotos();
+  }, { rootMargin: '280px 0px' });
+  nearby.observe(deckStage);
 }
 
 // ============================================================================

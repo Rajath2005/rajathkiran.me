@@ -56,6 +56,7 @@ export function chapterPlayer(figure, modal, chapters, recording) {
   let suspended = false;
   let current = -1, chosen = null, url, visible = false;
   let autoStart = motion.matches && !navigator.connection?.saveData;
+  let deferred = !autoStart;
   function select(index) {
     if (suspended || index === current) return;
     current = index;
@@ -73,7 +74,8 @@ export function chapterPlayer(figure, modal, chapters, recording) {
     video.pause();
     chosen = i;
     select(i);
-    if (video.readyState >= 1) video.currentTime = chapters[i].frame;
+    if (deferred) loadRecording();
+    else if (video.readyState >= 1) video.currentTime = chapters[i].frame;
   }
   select(0);
   video.muted = true;
@@ -96,23 +98,41 @@ export function chapterPlayer(figure, modal, chapters, recording) {
     video.play().catch(() => {}); // Native controls remain usable if autoplay is blocked.
   }
   video.onloadedmetadata = () => {
+    deferred = false;
     if (chosen !== null) jump(chosen);
     else playOnce();
   };
   video.onerror = () => {
     if (!controller.signal.aborted) figure.querySelector('.claim-recovery').hidden = false;
   };
-  // A local blob supports precise seeks even on static servers without range requests.
-  fetch(recording,{signal:controller.signal}).then(response=>{
-    if (!response.ok) throw Error();
-    return response.blob();
-  }).then(blob=>{
-    if (controller.signal.aborted) return;
-    url = URL.createObjectURL(blob);
-    video.src = url;
-  }).catch(()=>{
-    if (!controller.signal.aborted) video.src = recording;
-  });
+  // Keep the native play button usable without transferring the recording
+  // when reduced motion or Save-Data rules out autoplay.
+  if (deferred) {
+    video.preload = 'none';
+    video.src = recording;
+  } else {
+    loadRecording();
+  }
+
+  function loadRecording() {
+    if (deferred) {
+      video.removeAttribute('src');
+      video.load();
+    }
+    deferred = false;
+    video.preload = 'metadata';
+    // A local blob supports precise seeks even on static servers without range requests.
+    fetch(recording,{signal:controller.signal}).then(response=>{
+      if (!response.ok) throw Error();
+      return response.blob();
+    }).then(blob=>{
+      if (controller.signal.aborted) return;
+      url = URL.createObjectURL(blob);
+      video.src = url;
+    }).catch(()=>{
+      if (!controller.signal.aborted) video.src = recording;
+    });
+  }
 
   const visibility = new IntersectionObserver(([entry])=>{
     visible = entry.intersectionRatio >= .4;
